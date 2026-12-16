@@ -1,0 +1,4 @@
+/target/
+/dist/
+*.wgt
+.DS_Store

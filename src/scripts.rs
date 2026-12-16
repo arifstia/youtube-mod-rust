@@ -1,0 +1,134 @@
+//! Teks script yang disuntikkan ke halaman YouTube hasil fetch.
+//! Berbasis script index.html asli, ditambah jam digital kecil (toggle).
+
+/// Script pertama: arahkan URL ke youtube.com/tv#<hash>, daftarkan tombol
+/// Exit/Red pada remote Tizen, teruskan Exit ke opener, dan tampilkan jam
+/// digital kecil di pojok kanan atas (toggle tombol Merah, disimpan di
+/// localStorage).
+pub fn inject_script(hash: &str) -> String {
+    const TEMPLATE: &str = r#"history.replaceState({}, '', 'https://www.youtube.com/tv#__HASH__');
+
+(function() {
+    var CLOCK_ID = 'ytmod-clock';
+    var KEY = 'ytmod_clock_enabled';
+    var EXIT = 10182;
+    var RED = 403;
+
+    try { tizen.tvinputdevice.registerKey('Exit'); } catch (_) {}
+    try { tizen.tvinputdevice.registerKey('ColorF0Red'); } catch (_) {}
+
+    function enabled() {
+        try { return localStorage.getItem(KEY) !== '0'; } catch (_) { return true; }
+    }
+    function setEnabled(v) {
+        try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (_) {}
+    }
+    function pad(n) { return n < 10 ? '0' + n : String(n); }
+    function fmt(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+
+    function ensureClock() {
+        var el = document.getElementById(CLOCK_ID);
+        if (el) return el;
+        el = document.createElement('div');
+        el.id = CLOCK_ID;
+        el.style.position = 'fixed';
+        el.style.top = '18px';
+        el.style.right = '24px';
+        el.style.zIndex = '2147483647';
+        el.style.padding = '4px 8px';
+        el.style.borderRadius = '4px';
+        el.style.background = 'rgba(0,0,0,0.45)';
+        el.style.color = '#fff';
+        el.style.fontFamily = 'Arial, sans-serif';
+        el.style.fontSize = '18px';
+        el.style.fontWeight = 'bold';
+        el.style.lineHeight = '1';
+        el.style.pointerEvents = 'none';
+        el.style.letterSpacing = '0.5px';
+        (document.body || document.documentElement).appendChild(el);
+        return el;
+    }
+
+    function render() {
+        var el = document.getElementById(CLOCK_ID);
+        if (!enabled()) {
+            if (el) el.style.display = 'none';
+            return;
+        }
+        el = ensureClock();
+        el.style.display = 'block';
+        var t = fmt(new Date());
+        if (el.textContent !== t) el.textContent = t;
+    }
+
+    function toast(msg) {
+        var t = document.createElement('div');
+        t.textContent = msg;
+        t.style.position = 'fixed';
+        t.style.top = '52px';
+        t.style.right = '24px';
+        t.style.zIndex = '2147483647';
+        t.style.padding = '6px 10px';
+        t.style.borderRadius = '4px';
+        t.style.background = 'rgba(0,0,0,0.75)';
+        t.style.color = '#fff';
+        t.style.fontFamily = 'Arial, sans-serif';
+        t.style.fontSize = '16px';
+        t.style.pointerEvents = 'none';
+        (document.body || document.documentElement).appendChild(t);
+        setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, 1500);
+    }
+
+    render();
+    setInterval(render, 1000);
+
+    document.addEventListener('keydown', function(evt) {
+        if (evt.keyCode === EXIT) {
+            window.opener.postMessage({action: 'exit'}, '*');
+            return;
+        }
+        if (evt.keyCode === RED) {
+            var on = !enabled();
+            setEnabled(on);
+            render();
+            toast(on ? 'Jam: ON' : 'Jam: OFF');
+        }
+    });
+})();"#;
+    TEMPLATE.replace("__HASH__", hash)
+}
+
+/// Script kedua (module): impor userScript dari paket @foxreis/tizentube.
+pub fn module_script_text() -> &'static str {
+    "import('https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.min.js')"
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn inject_script_contains_expected_parts() {
+        let s = inject_script("/");
+        assert!(s.contains("https://www.youtube.com/tv#"), "url: {s}");
+        assert!(s.contains("tizen.tvinputdevice.registerKey('Exit')"), "registerKey: {s}");
+        assert!(s.contains("10182"), "keyCode exit: {s}");
+        assert!(s.contains("postMessage({action: 'exit'}, '*')"), "postMessage: {s}");
+        assert!(s.contains("ytmod-clock"), "clock id: {s}");
+        assert!(s.contains("ColorF0Red"), "red key: {s}");
+        assert!(s.contains("ytmod_clock_enabled"), "storage key: {s}");
+        assert!(!s.contains("__HASH__"), "placeholder harus terganti: {s}");
+    }
+
+    #[test]
+    fn inject_script_uses_given_hash() {
+        let s = inject_script("/watch");
+        assert!(s.contains("https://www.youtube.com/tv#/watch"), "url: {s}");
+    }
+
+    #[test]
+    fn module_script_loads_tizentube() {
+        let s = module_script_text();
+        assert!(s.contains("@foxreis/tizentube/dist/userScript.min.js"), "module: {s}");
+    }
+}

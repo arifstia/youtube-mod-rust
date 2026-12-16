@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html bgcolor="black">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>YouTube Mod Rust</title>
+    </head>
+
+    <body>
+
+        <script type="module">
+            import init from "./pkg/youtube_loader.js";
+
+            init().catch(function (err) {
+                console.error("[youtube_loader] init gagal:", err);
+            });
+        </script>
+
+    </body>
+
+</html>
