@@ -212,7 +212,7 @@ the build/package scripts were all written for this repository by
 | `config.xml` | Tizen widget manifest |
 | `icon.png` | App icon (512×512) |
 | `screenshot.png` | Screenshot of the loader running YouTube TV + clock |
-| `settings-menu.png` | Screenshot of the on-TV settings menu |
+|  `settings-menu-v239.png` | Screenshot of the on-TV settings menu |
 | `build.sh` | Build WASM, then package the `.wgt` |
 | `package.py` | Zip the `dist/` folder into a `.wgt` |
 

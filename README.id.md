@@ -210,7 +210,7 @@ serta skrip build/paket semuanya ditulis untuk repo ini oleh
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
 | `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
-| `settings-menu.png` | Screenshot menu pengaturan di TV |
+|  `settings-menu-v239.png` | Screenshot menu pengaturan di TV |
 | `build.sh` | Build WASM lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
 
