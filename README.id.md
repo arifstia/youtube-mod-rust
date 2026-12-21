@@ -17,8 +17,6 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 ![YouTube Mod Rust menampilkan YouTube TV, dengan jam digital di pojok kanan atas](screenshot.png)
 
-![Menu pengaturan di TV, dibuka dengan tombol Kuning: SponsorBlock, kategori skip, jam, kecepatan putar, sleep timer, bahasa, dan reset](settings-menu.png)
-
 </div>
 
 ## ✨ Yang kamu dapat
@@ -37,9 +35,11 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   disimpan di `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
 - ⚙️ **Menu pengaturan di TV** — tekan **Kuning** untuk overlay tempat
   menyalakan/mematikan SponsorBlock, tiap kategori skip, dan jam digital,
-  mengubah kecepatan putar (0,75×–2×), memasang sleep timer (15/30/60/90 menit,
-  video otomatis dijeda), mengganti bahasa menu (Indonesia/English), atau
-  mereset semua pengaturan, semuanya dari remote (Atas/Bawah pilih,
+  mengunci kualitas video (Auto/1080p/720p), menyalakan/mematikan subtitle
+  dan autoplay video berikutnya, mengubah kecepatan putar (0,75×–2×), memasang
+  sleep timer (15/30/60/90 menit, video otomatis dijeda), mengganti bahasa menu
+  (Indonesia/English), atau mereset semua pengaturan, semuanya dari remote
+  (Atas/Bawah pilih,
   Kiri/Kanan/OK ubah, Kembali tutup). Tahan **Hijau** satu detik untuk membuka
   menu yang sama kalau remote tidak mengirim tombol Kuning.
 - 🧩 **TV user script sendiri** — tanpa CDN eksternal atau script pihak ketiga:
@@ -135,7 +135,7 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 2.4+). TV Orsay
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.1.2` |
+| Version | `2.1.5` |
 | Profile | `tv-samsung` (required Tizen 2.4+) |
 
 ## 👤 Tentang proyek ini
@@ -183,7 +183,6 @@ oleh [arifstia](https://github.com/arifstia).
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
 | `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
-| `settings-menu.png` | Screenshot menu pengaturan di TV |
 | `build.sh` | Build WASM lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
 

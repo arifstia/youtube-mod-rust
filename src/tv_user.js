@@ -100,8 +100,8 @@
         st.textContent =
             'yt-formatted-string{background-color:transparent !important;}' +
             '.clJQEe{background-color:rgba(255,255,255,.1) !important;}' +
-            '.app-quality-root .V7jTHe,.app-quality-root .g6XRz{background-color:transparent !important;}' +
-            '.app-quality-root .h51Ydb .QFqCxd::before{background-color:transparent !important;}' +
+            '.app-quality-root .V7jTHe,.app-quality-root .g6XRz,.app-quality-root ytlr-progress-bar span{background-color:transparent !important;}' +
+            '.app-quality-root .h51Ydb .QFqCxd::before,.app-quality-root ytlr-video-metadata-line span::before{background-color:transparent !important;}' +
             '.app-quality-root .UMztjd.CgA6bd:not(.lu66D):not(.A3hNWd):not(.uSQz4c){background-color:transparent !important;}' +
             '.app-quality-root .k0HoAc yt-formatted-string{' +
             'text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.7) !important;}';
@@ -190,6 +190,26 @@
                 return;
             }
             return origSend.apply(this, arguments);
+        };
+    }
+
+    /* ---------- media tracking ---------- */
+
+    // Keep references to every media element that ever started playing, even
+    // after YouTube detaches it from the DOM (a quality switch can replace the
+    // video element while the old one keeps playing audio in the background).
+    var mediaSeen = [];
+    if (window.HTMLMediaElement && !window.__ytmodMediaTracked) {
+        window.__ytmodMediaTracked = true;
+        var origPlay = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function () {
+            try {
+                if (mediaSeen.indexOf(this) < 0) {
+                    mediaSeen.push(this);
+                    if (mediaSeen.length > 20) mediaSeen.shift();
+                }
+            } catch (_) {}
+            return origPlay.apply(this, arguments);
         };
     }
 
@@ -319,8 +339,11 @@
     var CLOCK_KEY = 'ytmod_clock_enabled';
     var LANG_KEY = 'ytmod_lang';
     var SPEED_KEY = 'ytmod_speed';
+    var QUALITY_KEY = 'ytmod_quality';
+    var AUTONAV_KEY = 'ytmod_autonav';
     var SLEEP_MIN_KEY = 'ytmod_sleep_min';
     var SLEEP_UNTIL_KEY = 'ytmod_sleep_until';
+    var QUALITIES = ['auto', 'hd1080', 'hd720'];
     var SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
     var SLEEP_OPTIONS = [0, 15, 30, 60, 90];
     var CAT_LABEL = {
@@ -349,9 +372,16 @@
         id: {
             title: 'Pengaturan YouTube Mod',
             hint: 'Atas/Bawah: pilih  \u00b7  Kiri/Kanan/OK: ubah  \u00b7  Kembali: tutup',
+            hintBack: 'OK: ubah  \u00b7  Kembali: menu utama',
             sponsor: 'SponsorBlock',
+            categories: 'Kategori',
+            back: 'Kembali',
             category: 'Kategori: ',
             clock: 'Jam digital',
+            quality: 'Kualitas video',
+            subtitles: 'Subtitle',
+            autoplay: 'Autoplay berikutnya',
+            auto: 'Auto',
             speed: 'Kecepatan putar',
             sleep: 'Sleep timer',
             language: 'Bahasa',
@@ -367,9 +397,16 @@
         en: {
             title: 'YouTube Mod settings',
             hint: 'Up/Down: select  \u00b7  Left/Right/OK: change  \u00b7  Back: close',
+            hintBack: 'OK: change  \u00b7  Back: main menu',
             sponsor: 'SponsorBlock',
+            categories: 'Categories',
+            back: 'Back',
             category: 'Category: ',
             clock: 'Digital clock',
+            quality: 'Video quality',
+            subtitles: 'Subtitles',
+            autoplay: 'Autoplay next',
+            auto: 'Auto',
             speed: 'Playback speed',
             sleep: 'Sleep timer',
             language: 'Language',
@@ -388,6 +425,7 @@
     var menuTitle = null;
     var menuHint = null;
     var menuIndex = 0;
+    var menuPage = 'main';
     var menuGuardUntil = 0;
 
     function lang() {
@@ -432,14 +470,116 @@
         if (sbEnabled()) loadSegments(vid);
     }
 
+    function playerEl() {
+        return document.getElementById('ytlr-player__player-container-player') ||
+            document.querySelector('.html5-video-player');
+    }
+    function playerCall(name, args) {
+        var p = playerEl();
+        if (!p || typeof p[name] !== 'function') return undefined;
+        try { return p[name].apply(p, args || []); } catch (_) { return undefined; }
+    }
+
+    function currentQuality() {
+        var q = storageGet(QUALITY_KEY);
+        return QUALITIES.indexOf(q) >= 0 ? q : 'auto';
+    }
+    function qualityLabel(q) {
+        if (q === 'auto') return t('auto');
+        return q === 'hd1080' ? '1080p' : '720p';
+    }
+    var lastQualityKey = '';
+    var qualityBusyUntil = 0;
+    function applyQuality(force) {
+        var q = currentQuality();
+        var p = playerEl();
+        if (!p) return;
+        if (q === 'auto') {
+            // YouTube's player has no reliable "back to adaptive" call, so
+            // Auto only clears the lock; it applies from the next video.
+            lastQualityKey = '';
+            return;
+        }
+        var key = (videoIdFromHash() || '') + ':' + q;
+        if (!force && lastQualityKey === key) return;
+        var levels = [];
+        try { levels = p.getAvailableQualityLevels ? p.getAvailableQualityLevels() : []; } catch (_) {}
+        if (levels && levels.length && levels.indexOf(q) < 0) return;
+        var cur = '';
+        try { cur = p.getPlaybackQuality ? p.getPlaybackQuality() : ''; } catch (_) {}
+        if (cur === q) {
+            lastQualityKey = key;
+            return;
+        }
+        // A quality switch reloads the media pipeline; stacking another one
+        // while it settles can leave the player stuck. Wait between changes.
+        if (Date.now() < qualityBusyUntil) return;
+        playerCall('setPlaybackQualityRange', [q, q]);
+        lastQualityKey = key;
+        qualityBusyUntil = Date.now() + 8000;
+        // A quality switch reloads the media pipeline; nudge playback if the
+        // new stream does not start on its own.
+        setTimeout(function () {
+            var v = document.querySelector('video');
+            if (!v || v.videoWidth === 0) playerCall('playVideo');
+        }, 4000);
+    }
+    function cycleQuality() {
+        var idx = QUALITIES.indexOf(currentQuality());
+        storageSet(QUALITY_KEY, QUALITIES[(idx + 1) % QUALITIES.length]);
+        applyQuality(true);
+    }
+
+    function subtitlesOn() {
+        var p = playerEl();
+        try { return !!(p && p.isSubtitlesOn && p.isSubtitlesOn()); } catch (_) { return false; }
+    }
+    function toggleSubtitles() {
+        // The caption track list is built asynchronously after the module is
+        // created; toggling too early does nothing. Poll briefly, then toggle.
+        playerCall('createSubtitlesModuleIfNeeded');
+        var tries = 0;
+        var timer = setInterval(function () {
+            var p = playerEl();
+            var list = [];
+            var on = false;
+            try { list = p && p.getOption ? p.getOption('captions', 'tracklist') : []; } catch (_) {}
+            try { on = !!(p && p.isSubtitlesOn && p.isSubtitlesOn()); } catch (_) {}
+            tries++;
+            if (on || (list && list.length) || tries > 6) {
+                clearInterval(timer);
+                playerCall('toggleSubtitlesOn');
+            }
+        }, 500);
+    }
+
+    function autonavEnabled() {
+        return storageGet(AUTONAV_KEY) !== '0';
+    }
+    function applyAutonav() {
+        if (storageGet(AUTONAV_KEY) === null) return;
+        playerCall('setAutonavState', [autonavEnabled() ? 1 : 2]);
+    }
+    function cycleAutonav() {
+        storageSet(AUTONAV_KEY, autonavEnabled() ? '0' : '1');
+        applyAutonav();
+    }
+
     function currentSpeed() {
         var v = parseFloat(storageGet(SPEED_KEY));
         return isFinite(v) && v > 0 ? v : 1;
     }
     function applySpeed() {
+        var s = currentSpeed();
+        var p = playerEl();
+        if (p && typeof p.setPlaybackRate === 'function') {
+            var cur = 0;
+            try { cur = p.getPlaybackRate ? p.getPlaybackRate() : 0; } catch (_) {}
+            if (!cur || Math.abs(cur - s) > 0.001) playerCall('setPlaybackRate', [s]);
+            return;
+        }
         var v = document.querySelector('video');
         if (!v) return;
-        var s = currentSpeed();
         if (Math.abs(v.playbackRate - s) > 0.001) {
             try { v.playbackRate = s; } catch (_) {}
         }
@@ -501,18 +641,12 @@
     }
 
     setInterval(applySpeed, 1000);
+    setInterval(function () { applyQuality(false); }, 3000);
+    setInterval(applyAutonav, 5000);
     setInterval(sleepTick, 1000);
 
-    function menuRows() {
+    function categoryRows() {
         var rows = [];
-        rows.push({
-            label: t('sponsor'),
-            value: (sbEnabled() ? t('on') : t('off')) + ' \u00b7 ' + segments.length + ' ' + t('segments'),
-            change: function () {
-                setSbEnabled(!sbEnabled());
-                refreshSb();
-            }
-        });
         for (var i = 0; i < CATS.length; i++) {
             (function (cat) {
                 rows.push({
@@ -526,9 +660,51 @@
             })(CATS[i]);
         }
         rows.push({
+            label: t('back'),
+            value: '',
+            change: function () { menuPage = 'main'; menuIndex = 1; renderMenu(); }
+        });
+        return rows;
+    }
+
+    function menuRows() {
+        if (menuPage === 'categories') return categoryRows();
+        var rows = [];
+        rows.push({
+            label: t('sponsor'),
+            value: (sbEnabled() ? t('on') : t('off')) + ' \u00b7 ' + segments.length + ' ' + t('segments'),
+            change: function () {
+                setSbEnabled(!sbEnabled());
+                refreshSb();
+            }
+        });
+        rows.push({
+            label: t('categories'),
+            value: wantedCategories().length + '/' + CATS.length + ' \u25b8',
+            change: function () { menuPage = 'categories'; menuIndex = 0; renderMenu(); }
+        });
+        rows.push({
             label: t('clock'),
             value: clockEnabled() ? t('on') : t('off'),
             change: function () { setClockEnabled(!clockEnabled()); }
+        });
+        rows.push({
+            label: t('quality'),
+            value: qualityLabel(currentQuality()),
+            change: cycleQuality
+        });
+        rows.push({
+            label: t('subtitles'),
+            value: subtitlesOn() ? t('on') : t('off'),
+            change: function () {
+                toggleSubtitles();
+                setTimeout(function () { if (menuOpen()) renderMenu(); }, 2000);
+            }
+        });
+        rows.push({
+            label: t('autoplay'),
+            value: autonavEnabled() ? t('on') : t('off'),
+            change: cycleAutonav
         });
         rows.push({
             label: t('speed'),
@@ -572,7 +748,7 @@
         menuTitle = document.createElement('div');
         menuTitle.style.cssText = 'font-size:24px;font-weight:bold;margin-bottom:14px;';
         menuList = document.createElement('div');
-        menuList.style.cssText = 'max-height:58vh;overflow-y:auto;';
+        menuList.style.cssText = 'max-height:64vh;overflow-y:auto;position:relative;';
         menuHint = document.createElement('div');
         menuHint.style.cssText = 'margin-top:14px;font-size:14px;color:rgba(255,255,255,.6);';
         panel.appendChild(menuTitle);
@@ -594,7 +770,7 @@
         for (var i = 0; i < rows.length; i++) {
             var row = document.createElement('div');
             row.style.cssText = 'display:flex;justify-content:space-between;' +
-                'align-items:center;padding:7px 12px;border-radius:6px;font-size:18px;' +
+                'align-items:center;padding:5px 10px;border-radius:6px;font-size:17px;' +
                 (i === menuIndex ? 'background:rgba(255,255,255,.22);' : '');
             var label = document.createElement('span');
             label.textContent = rows[i].label;
@@ -606,6 +782,24 @@
             row.appendChild(value);
             menuList.appendChild(row);
         }
+        scrollSelected();
+        // Something in the TV page resets the list scroll right after the key
+        // event, so re-apply it once the event loop has settled.
+        setTimeout(scrollSelected, 60);
+    }
+
+    function updateMenuHint() {
+        var base = menuPage === 'categories' ? t('hintBack') : t('hint');
+        menuHint.textContent = base;
+        if (menuList.scrollHeight > menuList.clientHeight + 1) {
+            var atTop = menuList.scrollTop <= 0;
+            var atBottom = menuList.scrollTop + menuList.clientHeight >= menuList.scrollHeight - 1;
+            menuHint.textContent = base + (atTop ? '  \u25bc' : (atBottom ? '  \u25b2' : '  \u25b2\u25bc'));
+        }
+    }
+
+    function scrollSelected() {
+        if (!menuList) return;
         var sel = menuList.children[menuIndex];
         if (sel) {
             if (sel.offsetTop < menuList.scrollTop) {
@@ -614,6 +808,7 @@
                 menuList.scrollTop = sel.offsetTop + sel.offsetHeight - menuList.clientHeight;
             }
         }
+        updateMenuHint();
     }
 
     function menuOpen() {
@@ -621,6 +816,7 @@
     }
     function openMenu() {
         ensureMenu();
+        menuPage = 'main';
         menuIndex = 0;
         menuEl.style.display = 'flex';
         renderMenu();
@@ -663,7 +859,15 @@
         if (code === KEY_UP) menuMove(-1);
         else if (code === KEY_DOWN) menuMove(1);
         else if (code === KEY_LEFT || code === KEY_RIGHT || code === KEY_ENTER) menuChange();
-        else if (code === KEY_BACK || code === KEY_ESC) closeMenu();
+        else if (code === KEY_BACK || code === KEY_ESC) {
+            if (menuPage === 'categories') {
+                menuPage = 'main';
+                menuIndex = 1;
+                renderMenu();
+            } else {
+                closeMenu();
+            }
+        }
         consume(evt);
     }, true);
 
@@ -675,6 +879,38 @@
             if (evt.stopImmediatePropagation) evt.stopImmediatePropagation();
         }
     }, true);
+
+    /* ---------- stop playback after leaving the watch page ---------- */
+
+    // YouTube TV can leave the video playing (audio in the background) when
+    // the user goes back to browse. Pause every video shortly after the watch
+    // page is gone, for a few seconds, so late/replacement elements are caught.
+    var nonWatchSince = 0;
+    var pauseUntil = 0;
+    function pageTick() {
+        var body = document.body;
+        var isWatch = !!(body && body.classList && body.classList.contains('WEB_PAGE_TYPE_WATCH'));
+        if (isWatch) {
+            nonWatchSince = 0;
+            pauseUntil = 0;
+            return;
+        }
+        if (!nonWatchSince) nonWatchSince = Date.now();
+        if (Date.now() - nonWatchSince < 1200) return;
+        // Detached media elements stay paused for good; elements still in the
+        // page are caught for a few seconds in case YouTube creates a new one.
+        var i;
+        for (i = 0; i < mediaSeen.length; i++) {
+            try { if (!mediaSeen[i].paused) mediaSeen[i].pause(); } catch (_) {}
+        }
+        if (!pauseUntil) pauseUntil = Date.now() + 8000;
+        if (Date.now() > pauseUntil) return;
+        var vids = document.querySelectorAll('video, audio');
+        for (i = 0; i < vids.length; i++) {
+            try { if (!vids[i].paused) vids[i].pause(); } catch (_) {}
+        }
+    }
+    setInterval(pageTick, 500);
 
     /* ---------- remote shortcuts ---------- */
 
@@ -731,6 +967,9 @@
         openMenu: openMenu,
         closeMenu: closeMenu,
         speed: currentSpeed,
+        quality: currentQuality,
+        subtitlesOn: subtitlesOn,
+        autonavEnabled: autonavEnabled,
         sleepMinutes: sleepMinutes,
         lang: lang,
         segments: function () { return segments.slice(); },
