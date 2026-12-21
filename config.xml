@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/arifstia/youtube-mod-rust" version="2.3.9" viewmodes="maximized">
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/arifstia/youtube-mod-rust" version="2.3.10" viewmodes="maximized">
     <access origin="*" subdomains="true"></access>
     <tizen:app-control>
         <tizen:src name="index.html" reload="disable"/>
@@ -7,7 +7,7 @@
         <tizen:uri name=""/>
         <tizen:mime name=""/>
     </tizen:app-control>
-    <tizen:application id="AyYTRust01.YouTubeModRust" package="AyYTRust01" required_version="2.4" launch_mode="single"/>
+    <tizen:application id="AyYTRust01.YouTubeModRust" package="AyYTRust01" required_version="6.5" launch_mode="single"/>
     <author href="https://github.com/arifstia" email="arifstia@users.noreply.github.com">arifstia</author>
     <description>Loader YouTube TV untuk Samsung Tizen (Rust/WASM): tanpa iklan, SponsorBlock, jam digital, tombol Exit remote.</description>
     <content src="index.html"/>

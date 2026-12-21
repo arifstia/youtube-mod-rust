@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.10] - 2026-12-22
+
+### Changed
+
+- Minimum Tizen version is now 6.5 (Chromium 80): the app is an ES module with WebAssembly and the wasm-bindgen glue uses optional chaining. Previously the manifest still said 2.4.
+
 ## [2.3.9] - 2026-12-21
 
 ### Fixed

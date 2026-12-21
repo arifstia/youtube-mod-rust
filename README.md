@@ -141,7 +141,7 @@ apps2samsung-cli install youtube-mod-rust.wgt --tv 192.168.1.50
 
 The `.wgt` is **unsigned**. If you install it without Apps2Samsung, sign it
 with a Samsung certificate in Tizen Studio / Tizen CLI, then push it to the TV
-over SDB. The widget targets the `tv-samsung` profile (Tizen 2.4+). Orsay TVs
+over SDB. The widget targets the `tv-samsung` profile (Tizen 6.5+). Orsay TVs
 (before 2015) are not supported.
 
 ### 🎮 After installing
@@ -160,8 +160,8 @@ over SDB. The widget targets the `tv-samsung` profile (Tizen 2.4+). Orsay TVs
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.3.9` |
-| Profile | `tv-samsung` (required Tizen 2.4+) |
+| Version | `2.3.10` |
+| Profile | `tv-samsung` (required Tizen 6.5+) |
 
 ## 👤 About this project
 
