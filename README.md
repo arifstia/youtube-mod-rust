@@ -6,6 +6,8 @@
 
 **Ad-free, SponsorBlock-powered YouTube TV for Samsung Tizen TVs — written in Rust, compiled to WebAssembly, packaged as a `.wgt` widget.**
 
+Made by [arifstia](https://github.com/arifstia) · MIT © 2026
+
 [![Release](https://img.shields.io/github/v/release/arifstia/youtube-mod-rust?style=for-the-badge&color=e11d48)](https://github.com/arifstia/youtube-mod-rust/releases/latest)
 [![License](https://img.shields.io/github/license/arifstia/youtube-mod-rust?style=for-the-badge&color=2563eb)](LICENSE)
 [![Rust → WASM](https://img.shields.io/badge/Rust-%E2%86%92%20WASM-dea584?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
@@ -76,6 +78,22 @@
 | Version | `2.0.0` |
 | Profile | `tv-samsung` (required Tizen 2.4+) |
 
+## 👤 About this project
+
+**YouTube Mod Rust is my own original project.** The Rust loader (`src/loader.rs`,
+`src/scripts.rs`), the injected ad-block and clock script, the TV user script
+(`src/tv_user.js` — SponsorBlock, ad-request blocking, remote shortcuts), the
+Tizen manifest, and the build/package scripts were all written for this
+repository by [arifstia](https://github.com/arifstia).
+
+- **Not a fork** of any other project, and not a wrapper around someone else's
+  script.
+- **No third-party script is loaded at runtime** — the whole mod (loader +
+  TV user script) ships inside the WASM and the `.wgt`.
+- The only external services it talks to are YouTube (`youtube.com/tv`) and the
+  public SponsorBlock API (`sponsor.ajay.app`) for crowd-sourced skip segments.
+- MIT licensed, © 2026 arifstia.
+
 ## ⚙️ How it works
 
 1. `index.html` loads the WASM module (`./pkg/youtube_loader.js`).
@@ -137,15 +155,15 @@ Build output:
 - Tizen API calls are made through JS interop from WASM (web-sys/js-sys).
 - This project is not affiliated with Google/YouTube/Samsung.
 
-## 🙏 Credits
+## 🙏 Acknowledgements
 
-- [SponsorBlock](https://sponsor.ajay.app/) by Ajay Ramachandran — crowd-sourced
-  skip segments and the public API used here.
-- [TizenTube](https://github.com/reisxd/TizenTube) — inspiration for the
-  Tizen-side tweaks. This project no longer loads TizenTube; its own TV user
-  script (`src/tv_user.js`) is embedded in the widget.
-- [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) and `web-sys`/`js-sys`
-  for the Rust ↔ JS bridge.
+Only third-party services and libraries this project builds on:
+
+- [SponsorBlock](https://sponsor.ajay.app/) — the public API and
+  community-contributed segment data used for skipping.
+- [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) with `web-sys`/`js-sys`
+  — the Rust ↔ JS bridge.
+- [Rust](https://www.rust-lang.org/) and the WebAssembly toolchain.
 
 ## 📄 License
 
