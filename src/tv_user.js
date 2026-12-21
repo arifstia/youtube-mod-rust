@@ -4,7 +4,9 @@
  * Injected into the YouTube TV document by the Rust loader. Provides:
  *  - SponsorBlock: fetch segments from sponsor.ajay.app and auto-skip them.
  *  - Ad request blocking: drop requests to known ad hosts (fetch + XHR).
- *  - UI cleanup: no black boxes behind watch-overlay titles/metadata.
+ *  - UI cleanup: no black boxes behind watch-overlay titles/metadata, dots,
+ *    timestamps and controls (strips YouTube TV's low-end `app-quality-root`
+ *    profile plus a few targeted overrides).
  *  - Remote shortcuts: Green = SponsorBlock ON/OFF, Blue = reload the app.
  *
  * Settings live in localStorage:
@@ -71,20 +73,57 @@
 
     /* ---------- UI cleanup ---------- */
 
-    // YouTube TV paints a solid black box behind the title and channel metadata
-    // on the watch overlay. Make those backgrounds transparent and add a soft
-    // shadow so the white text stays readable over bright video frames.
+    // YouTube TV paints solid black boxes behind overlay text and uses opaque
+    // dark pills when the low-end `app-quality-root` profile is active. Make
+    // those backgrounds transparent, match the right-hand icon pill to the
+    // translucent buttons, and add a soft shadow if the profile is ever active.
     function injectStyle() {
         if (document.getElementById('ytmod-tv-style')) return;
         var st = document.createElement('style');
         st.id = 'ytmod-tv-style';
         st.textContent =
             'yt-formatted-string{background-color:transparent !important;}' +
+            '.clJQEe{background-color:rgba(255,255,255,.1) !important;}' +
+            '.app-quality-root .V7jTHe,.app-quality-root .g6XRz{background-color:transparent !important;}' +
+            '.app-quality-root .h51Ydb .QFqCxd::before{background-color:transparent !important;}' +
+            '.app-quality-root .UMztjd.CgA6bd:not(.lu66D):not(.A3hNWd):not(.uSQz4c){background-color:transparent !important;}' +
             '.app-quality-root .k0HoAc yt-formatted-string{' +
             'text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.7) !important;}';
         (document.head || document.documentElement).appendChild(st);
     }
     injectStyle();
+
+    // `app-quality-root` is YouTube TV's reduced-effects profile: it swaps the
+    // normal text shadows and translucent controls for solid black boxes (title,
+    // metadata bullets, timestamps, Deskripsi/next/settings controls). Strip it
+    // so YouTube's regular styling is used, and keep stripping it if re-added.
+    var aqObserver = null;
+    function stripAppQuality() {
+        var body = document.body;
+        if (body && body.classList && body.classList.contains('app-quality-root')) {
+            body.classList.remove('app-quality-root');
+        }
+    }
+    function watchBody() {
+        if (aqObserver || !document.body) return;
+        aqObserver = new MutationObserver(stripAppQuality);
+        aqObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
+    function initAppQualityFix() {
+        stripAppQuality();
+        watchBody();
+    }
+    if (document.body) {
+        initAppQualityFix();
+    } else {
+        document.addEventListener('DOMContentLoaded', initAppQualityFix);
+        var bootObserver = new MutationObserver(function () {
+            if (!document.body) return;
+            initAppQualityFix();
+            bootObserver.disconnect();
+        });
+        bootObserver.observe(document.documentElement, { childList: true });
+    }
 
     /* ---------- ad request blocking ---------- */
 
