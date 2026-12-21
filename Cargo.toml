@@ -1,6 +1,6 @@
 [package]
 name = "youtube_loader"
-version = "2.1.5"
+version = "2.3.9"
 edition = "2021"
 description = "Loader YouTube TV untuk Samsung Tizen TV, ditulis ulang dalam Rust (WASM di dalam WGT)"
 license = "MIT"

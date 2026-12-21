@@ -5,6 +5,91 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.9] - 2026-12-21
+
+### Fixed
+
+- Vocal removal now uses a frequency-selective Mid/Side filter (keeps bass and highs, cancels only the center vocal band) and disconnects its audio nodes cleanly when toggled.
+
+## [2.3.8] - 2026-12-21
+
+### Changed
+
+- New Karaoke tab: karaoke mode, lyrics sync, vocal removal, microphone and microphone volume are grouped there.
+
+## [2.3.7] - 2026-12-21
+
+### Changed
+
+- The settings list now uses a custom transform-based scroller with its own scrollbar instead of native scrolling, so the last row stays visible on Tizen.
+
+## [2.3.6] - 2026-12-21
+
+### Fixed
+
+- Direction-aware Left/Right for quality, speed, sleep timer and microphone gain.
+- Turning subtitles off now goes through the player's own toggle.
+- Karaoke status text only renders on the watch page and keeps its style.
+- Settings injection checks the settings category list instead of the page title.
+- Menu scroll timer no longer stacks.
+
+## [2.3.5] - 2026-12-21
+
+### Fixed
+
+- The last card in the settings list (and in the category submenu) was clipped: the list now keeps a bottom margin and re-applies the scroll after layout settles.
+
+## [2.3.4] - 2026-12-21
+
+### Changed
+
+- Settings panel reduced to 40% width and 62% height with a smaller type scale.
+
+## [2.3.3] - 2026-12-21
+
+### Changed
+
+- Settings panel is half-width and translucent, with a smaller type scale.
+
+### Fixed
+
+- The settings list now scrolls to the last row (the list is the scroll container).
+
+## [2.3.2] - 2026-12-21
+
+### Changed
+
+- Redesigned the on-TV settings overlay: category sidebar (Blocking / Playback / Appearance), card rows with switches, emoji labels, and a category submenu.
+
+## [2.3.1] - 2026-12-21
+
+### Added
+
+- Per-video lyrics sync offset (0.5 s steps, -5 s to +5 s) in the settings menu.
+
+### Fixed
+
+- Prefer the LRCLIB result whose track duration is closest to the video, reducing mismatched lyrics.
+
+## [2.3.0] - 2026-12-21
+
+### Added
+
+- Microphone input with monitoring through the TV speakers and adjustable gain.
+- Vocal removal (center-channel cancellation) for karaoke playback.
+
+## [2.2.1] - 2026-12-21
+
+### Added
+
+- The YouTube settings button ("Setelan") also opens the mod settings menu, on top of YouTube's own panel.
+
+## [2.2.0] - 2026-12-21
+
+### Added
+
+- Karaoke mode: synced lyrics from LRCLIB over the video, toggled from the settings menu.
+
 ## [2.1.5] - 2026-12-21
 
 ### Added

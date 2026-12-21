@@ -17,6 +17,8 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 
 ![YouTube Mod Rust running YouTube TV, with the digital clock in the top-right corner](screenshot.png)
 
+![The YouTube Mod settings menu with its four tabs](settings-menu.png)
+
 </div>
 
 ## ✨ What you get
@@ -33,15 +35,29 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
   `sponsor`, `selfpromo`, `interaction`, `intro`, `outro`, `preview`,
   `music_offtopic` (`filler` off). Toggle with the **Green** button; overrides
   are stored in `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
-- ⚙️ **Settings menu on the TV** — press **Yellow** for an overlay where you can
-  turn SponsorBlock and each skip category on/off, toggle the clock, lock the
-  video quality (Auto/1080p/720p), toggle subtitles and autoplay next,
-  change the playback speed (0.75×–2×), set a sleep timer (15/30/60/90 min,
-  auto-pauses the video), switch the menu language (Indonesian/English) or reset
-  all settings,
-  all from the remote (Up/Down to pick, Left/Right/OK to change, Back to close).
-  Hold **Green** for a second to open the same menu if your remote does not send
-  the Yellow key.
+- ⚙️ **Settings menu on the TV (4 tabs)** — press **Yellow** (or hold **Green**
+  for 1 second, or open **YouTube Mod** inside YouTube's Settings menu) to open
+  a translucent sidebar overlay navigable with the remote (`Up/Down` to select,
+  `Right/OK` to open/toggle, `Left/Right` to adjust values, `Back` to go back).
+  Uses `transform: translateY()` scrolling with a custom scrollbar so long lists
+  scroll reliably on Samsung Tizen TV browsers:
+  - **🛡 Blocking** — ad blocker status, SponsorBlock toggle, per-category
+    submenu, and active segment count.
+  - **▶ Playback** — video quality lock (`Auto` / `1080p` / `720p`, switching
+    back to `Auto` unlocks player quality), subtitle toggle, autoplay next,
+    playback speed (`0.75×`–`2×`), and sleep timer (`15` / `30` / `60` / `90` min).
+  - **🎤 Karaoke** — dedicated tab for karaoke mode, per-video lyrics sync,
+    vocal removal, microphone monitoring, and microphone volume.
+  - **🎨 Appearance** — digital clock toggle, menu language (`Indonesia` /
+    `English`), reset settings, and close.
+- 🎤 **Karaoke mode** — synced lyrics from [LRCLIB](https://lrclib.net) shown
+  over the video (current line large, next line dimmed), matched by video title
+  and duration, with per-video sync offset (`-5.0s` to `+5.0s` in `0.5s` steps).
+- 🎚️ **Frequency-selective vocal removal & microphone** — uses Mid/Side Web
+  Audio filtering to preserve bass/kick drum (`< 220 Hz`), cymbals/hi-hats
+  (`> 4.5 kHz`), and full stereo width while cancelling only the center *Mid*
+  signal in the vocal band (`220 Hz – 4.5 kHz`). Includes live microphone
+  monitoring through the TV speakers with adjustable gain.
 - 🧩 **Own TV user script** — no external CDN or third-party script: everything
   lives in `src/tv_user.js` and is embedded into the WASM at compile time.
 - 🔤 **Clean watch overlay** — YouTube TV's low-end `app-quality-root` profile
@@ -52,9 +68,9 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 - ⏻ **Working Exit button** — the remote's **Exit** key closes the app properly
   via `tizen.application.getCurrentApplication().exit()` instead of leaving a
   zombie window behind.
-- 🕒 **Digital clock** — small HH:MM clock in the top-right corner (device local
-  time). Press the **Red** button on the remote to toggle it ON/OFF; the state
-  is remembered in `localStorage` (`ytmod_clock_enabled`).
+- 🕒 **Digital clock** — small `HH:MM` clock in the top-right corner (device
+  local time). Press the **Red** button on the remote to toggle it ON/OFF; the
+  state is remembered in `localStorage` (`ytmod_clock_enabled`).
 - 🦀 **Rust → WASM loader** — the whole loader (fetch, HTML parse, script
   injection, window handling) is Rust compiled with `wasm-bindgen`.
 - 📦 **Single `.wgt` package** — drop-in Tizen widget (`tv-samsung` profile),
@@ -67,9 +83,18 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Exit** | Close the app (`tizen.application`) |
 | **Red** | Toggle the digital clock ON/OFF |
 | **Green** | Toggle SponsorBlock ON/OFF |
-| **Yellow** | Open/close the settings menu (SponsorBlock, categories, clock, speed, sleep timer, language, reset) |
+| **Yellow** | Open/close the settings menu (Blocking, Playback, Karaoke, Appearance) |
 | **Green** (hold 1s) | Open the settings menu (fallback if Yellow is not delivered) |
 | **Blue** | Reload YouTube TV with a fresh injection |
+
+### ⌨️ Settings menu navigation
+
+| Key | Action |
+|---|---|
+| **Up / Down** | Move between tabs (sidebar) or rows (content) |
+| **Right / OK** | Enter tab, open submenu, toggle switch, or increase value |
+| **Left** | Decrease value (`Quality`, `Speed`, `Sleep`, `Lyrics sync`, `Mic volume`); ignored on action rows (`Reset`, `Close`, `Back`) |
+| **Back / Esc** | Return from submenu/content to sidebar, or close the menu |
 
 ## 📲 Installation
 
@@ -124,7 +149,8 @@ over SDB. The widget targets the `tv-samsung` profile (Tizen 2.4+). Orsay TVs
 - Launch **YouTube Mod Rust**, pick **Other options → Watch as guest** (or sign
   in).
 - Remote: **Red** = clock ON/OFF, **Green** = SponsorBlock ON/OFF,
-  **Blue** = reload with fresh injection, **Exit** = close the app.
+  **Yellow** = settings menu, **Blue** = reload with fresh injection,
+  **Exit** = close the app.
 
 ## 📦 Package identity (`config.xml`)
 
@@ -134,23 +160,25 @@ over SDB. The widget targets the `tv-samsung` profile (Tizen 2.4+). Orsay TVs
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.1.5` |
+| Version | `2.3.9` |
 | Profile | `tv-samsung` (required Tizen 2.4+) |
 
 ## 👤 About this project
 
 **YouTube Mod Rust is my own original project.** The Rust loader (`src/loader.rs`,
 `src/scripts.rs`), the injected ad-block and clock script, the TV user script
-(`src/tv_user.js` — SponsorBlock, ad-request blocking, remote shortcuts), the
-Tizen manifest, and the build/package scripts were all written for this
-repository by [arifstia](https://github.com/arifstia).
+(`src/tv_user.js` — SponsorBlock, ad-request blocking, the settings menu,
+karaoke, microphone/vocal removal, remote shortcuts), the Tizen manifest, and
+the build/package scripts were all written for this repository by
+[arifstia](https://github.com/arifstia).
 
 - **Not a fork** of any other project, and not a wrapper around someone else's
   script.
 - **No third-party script is loaded at runtime** — the whole mod (loader +
   TV user script) ships inside the WASM and the `.wgt`.
-- The only external services it talks to are YouTube (`youtube.com/tv`) and the
-  public SponsorBlock API (`sponsor.ajay.app`) for crowd-sourced skip segments.
+- The only external services it talks to are YouTube (`youtube.com/tv`), the
+  public SponsorBlock API (`sponsor.ajay.app`) for crowd-sourced skip segments,
+  and LRCLIB (`lrclib.net`) for synced karaoke lyrics.
 - MIT licensed, © 2026 arifstia.
 
 ## ⚙️ How it works
@@ -165,7 +193,7 @@ repository by [arifstia](https://github.com/arifstia).
    scripts to `<head>`: the core injected script (URL/hash
    `history.replaceState`, ad-stripping `JSON.parse` patch, Exit/Red remote
    keys, clock + toast) and our TV user script (`src/tv_user.js`: SponsorBlock,
-   ad-request blocking, Green/Blue shortcuts).
+   ad-request blocking, settings overlay, karaoke, Green/Blue shortcuts).
 4. The serialized document is written into the popup via
    `document.open()/write()/close()`.
 5. Pressing Exit posts `{action: 'exit'}` to the opener, which closes the popup
@@ -179,11 +207,12 @@ repository by [arifstia](https://github.com/arifstia).
 | `src/lib.rs` | Crate entry point |
 | `src/loader.rs` | Loader logic (fetch/parse/inject script/write to window) |
 | `src/scripts.rs` | Injected core script text (no-ads patch, clock, keys) + unit tests |
-| `src/tv_user.js` | TV user script: SponsorBlock, ad-request blocking, key shortcuts |
+| `src/tv_user.js` | TV user script: SponsorBlock, ad-request blocking, settings menu, karaoke, mic/vocal removal, shortcuts |
 | `index.html` | WASM loader glue (`./pkg/youtube_loader.js`) |
 | `config.xml` | Tizen widget manifest |
 | `icon.png` | App icon (512×512) |
 | `screenshot.png` | Screenshot of the loader running YouTube TV + clock |
+| `settings-menu.png` | Screenshot of the on-TV settings menu |
 | `build.sh` | Build WASM, then package the `.wgt` |
 | `package.py` | Zip the `dist/` folder into a `.wgt` |
 
@@ -209,10 +238,11 @@ Build output:
 
 ## 📝 Notes
 
-- Runtime behaviour depends on `youtube.com/tv` and the SponsorBlock API
-  (`sponsor.ajay.app`). YouTube content is whatever the YouTube servers serve.
+- Runtime behaviour depends on `youtube.com/tv`, the SponsorBlock API
+  (`sponsor.ajay.app`) and LRCLIB (`lrclib.net`). YouTube content is whatever
+  the YouTube servers serve.
 - Tizen API calls are made through JS interop from WASM (web-sys/js-sys).
-- This project is not affiliated with Google/YouTube/Samsung.
+- This project is not affiliated with Google/YouTube/Samsung/Twitch.
 
 ## 🙏 Acknowledgements
 
@@ -220,6 +250,7 @@ Only third-party services and libraries this project builds on:
 
 - [SponsorBlock](https://sponsor.ajay.app/) — the public API and
   community-contributed segment data used for skipping.
+- [LRCLIB](https://lrclib.net) — the public synced-lyrics API used by karaoke mode.
 - [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) with `web-sys`/`js-sys`
   — the Rust ↔ JS bridge.
 - [Rust](https://www.rust-lang.org/) and the WebAssembly toolchain.

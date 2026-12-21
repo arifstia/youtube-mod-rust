@@ -180,9 +180,15 @@ mod tests {
         assert!(s.contains("ColorF2Yellow"), "yellow key: {s}");
         assert!(s.contains("ColorF3Blue"), "blue key: {s}");
         assert!(s.contains("ytmod-tv-menu"), "menu id: {s}");
+        assert!(s.contains("m-shell"), "layout menu: {s}");
+        assert!(s.contains("tabBlock"), "tab menu: {s}");
         assert!(s.contains("Kategori: "), "menu kategori: {s}");
         assert!(s.contains("ytmod_clock_enabled"), "clock key: {s}");
         assert!(s.contains("ytmod_speed"), "kecepatan: {s}");
+        assert!(s.contains("lrclib.net"), "lirik karaoke: {s}");
+        assert!(s.contains("ytmod_karaoke"), "karaoke key: {s}");
+        assert!(s.contains("ytmod_lrc_offsets"), "offset lirik: {s}");
+        assert!(s.contains("yk-cur"), "overlay karaoke: {s}");
         assert!(s.contains("ytmod_quality"), "kualitas: {s}");
         assert!(s.contains("ytmod_autonav"), "autoplay: {s}");
         assert!(s.contains("setPlaybackQualityRange"), "api kualitas: {s}");

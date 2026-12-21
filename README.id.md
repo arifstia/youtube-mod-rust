@@ -17,6 +17,8 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 ![YouTube Mod Rust menampilkan YouTube TV, dengan jam digital di pojok kanan atas](screenshot.png)
 
+![Menu pengaturan YouTube Mod dengan empat tab](settings-menu.png)
+
 </div>
 
 ## ✨ Yang kamu dapat
@@ -33,15 +35,28 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   `sponsor`, `selfpromo`, `interaction`, `intro`, `outro`, `preview`,
   `music_offtopic` (`filler` mati). Toggle dengan tombol **Hijau**; override
   disimpan di `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
-- ⚙️ **Menu pengaturan di TV** — tekan **Kuning** untuk overlay tempat
-  menyalakan/mematikan SponsorBlock, tiap kategori skip, dan jam digital,
-  mengunci kualitas video (Auto/1080p/720p), menyalakan/mematikan subtitle
-  dan autoplay video berikutnya, mengubah kecepatan putar (0,75×–2×), memasang
-  sleep timer (15/30/60/90 menit, video otomatis dijeda), mengganti bahasa menu
-  (Indonesia/English), atau mereset semua pengaturan, semuanya dari remote
-  (Atas/Bawah pilih,
-  Kiri/Kanan/OK ubah, Kembali tutup). Tahan **Hijau** satu detik untuk membuka
-  menu yang sama kalau remote tidak mengirim tombol Kuning.
+- ⚙️ **Menu pengaturan di TV (4 tab)** — tekan **Kuning** (atau tahan **Hijau**
+  1 detik, atau buka **YouTube Mod** di menu Setelan YouTube) untuk membuka
+  overlay sidebar transparan yang bisa dinavigasi remote (`Atas/Bawah` pilih,
+  `Kanan/OK` buka/ubah, `Kiri/Kanan` sesuaikan nilai, `Kembali` balik):
+  - **🛡 Pemblokiran** — status blokir iklan, toggle SponsorBlock, submenu per
+    kategori, dan jumlah segmen aktif.
+  - **▶ Pemutaran** — kunci kualitas video (`Auto` / `1080p` / `720p`), toggle
+    subtitle, autoplay berikutnya, kecepatan putar (`0,75×`–`2×`), dan sleep
+    timer (`15` / `30` / `60` / `90` menit).
+  - **🎤 Karaoke** — tab khusus mode karaoke, sinkron lirik per video, hapus
+    vokal, mikrofon, dan volume mikrofon.
+  - **🎨 Tampilan** — jam digital, bahasa menu (`Indonesia` / `English`), reset
+    pengaturan, dan tutup.
+- 🎤 **Mode karaoke** — lirik tersinkron dari [LRCLIB](https://lrclib.net) di
+  atas video (baris aktif besar, baris berikutnya redup), dicocokkan dari judul
+  dan durasi video, dengan offset sinkron per video (`-5,0 dtk` s.d. `+5,0 dtk`,
+  langkah `0,5 dtk`).
+- 🎚️ **Hapus vokal selektif frekuensi & mikrofon** — filter Mid/Side Web Audio
+  mempertahankan bass/kick (`< 220 Hz`), cymbal/hi-hat (`> 4,5 kHz`), dan lebar
+  stereo, sementara hanya sinyal tengah di rentang vokal (`220 Hz – 4,5 kHz`)
+  yang ditekan. Termasuk monitoring mikrofon ke speaker TV dengan gain yang
+  bisa diatur.
 - 🧩 **TV user script sendiri** — tanpa CDN eksternal atau script pihak ketiga:
   semuanya ada di `src/tv_user.js` dan di-embed ke WASM saat kompilasi.
 - 🔤 **Overlay watch bersih** — profil low-end `app-quality-root` milik YouTube
@@ -67,9 +82,18 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Exit** | Tutup aplikasi (`tizen.application`) |
 | **Merah** | Toggle jam digital ON/OFF |
 | **Hijau** | Toggle SponsorBlock ON/OFF |
-| **Kuning** | Buka/tutup menu pengaturan (SponsorBlock, kategori, jam, kecepatan, sleep timer, bahasa, reset) |
+| **Kuning** | Buka/tutup menu pengaturan (Pemblokiran, Pemutaran, Karaoke, Tampilan) |
 | **Hijau** (tahan 1 dtk) | Buka menu pengaturan (cadangan kalau Kuning tidak terkirim) |
 | **Biru** | Muat ulang YouTube TV dengan injeksi segar |
+
+### ⌨️ Navigasi menu pengaturan
+
+| Tombol | Aksi |
+|---|---|
+| **Atas / Bawah** | Pindah tab (sidebar) atau baris (konten) |
+| **Kanan / OK** | Masuk tab, buka submenu, toggle switch, atau naikkan nilai |
+| **Kiri** | Turunkan nilai (`Kualitas`, `Kecepatan`, `Sleep`, `Sinkron lirik`, `Volume mikrofon`); diabaikan di baris aksi (`Reset`, `Tutup`, `Kembali`) |
+| **Kembali / Esc** | Dari submenu/konten ke sidebar, atau tutup menu |
 
 ## 📲 Cara instalasi
 
@@ -125,7 +149,8 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 2.4+). TV Orsay
 - Jalankan **YouTube Mod Rust**, pilih **Opsi lainnya → Tonton sebagai tamu**
   (atau login).
 - Remote: **Merah** = jam ON/OFF, **Hijau** = SponsorBlock ON/OFF,
-  **Biru** = muat ulang dengan injeksi segar, **Exit** = tutup aplikasi.
+  **Kuning** = menu pengaturan, **Biru** = muat ulang dengan injeksi segar,
+  **Exit** = tutup aplikasi.
 
 ## 📦 Identitas paket (`config.xml`)
 
@@ -135,22 +160,24 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 2.4+). TV Orsay
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.1.5` |
+| Version | `2.3.9` |
 | Profile | `tv-samsung` (required Tizen 2.4+) |
 
 ## 👤 Tentang proyek ini
 
 **YouTube Mod Rust adalah proyek orisinal buatan saya sendiri.** Loader Rust
 (`src/loader.rs`, `src/scripts.rs`), script injeksi pembuang iklan dan jam,
-TV user script (`src/tv_user.js` — SponsorBlock, blokir request iklan, shortcut
-remote), manifest Tizen, serta skrip build/paket semuanya ditulis untuk repo ini
-oleh [arifstia](https://github.com/arifstia).
+TV user script (`src/tv_user.js` — SponsorBlock, blokir request iklan, menu
+pengaturan, karaoke, mikrofon/hapus vokal, shortcut remote), manifest Tizen,
+serta skrip build/paket semuanya ditulis untuk repo ini oleh
+[arifstia](https://github.com/arifstia).
 
 - **Bukan fork** dari proyek lain, dan bukan pembungkus script milik orang lain.
 - **Tidak ada script pihak ketiga yang dimuat saat runtime** — seluruh mod
   (loader + TV user script) ikut di dalam WASM dan `.wgt`.
-- Layanan eksternal yang dihubungi hanya YouTube (`youtube.com/tv`) dan API
-  publik SponsorBlock (`sponsor.ajay.app`) untuk segmen skip crowd-sourced.
+- Layanan eksternal yang dihubungi hanya YouTube (`youtube.com/tv`), API publik
+  SponsorBlock (`sponsor.ajay.app`) untuk segmen skip crowd-sourced, dan LRCLIB
+  (`lrclib.net`) untuk lirik karaoke tersinkron.
 - Lisensi MIT, © 2026 arifstia.
 
 ## ⚙️ Cara kerja
@@ -164,7 +191,7 @@ oleh [arifstia](https://github.com/arifstia).
    inline ke `<head>`: script injeksi inti (`history.replaceState` URL/hash,
    patch `JSON.parse` pembuang iklan, tombol remote Exit/Merah, jam + toast)
    dan TV user script kita (`src/tv_user.js`: SponsorBlock, blokir request
-   iklan, shortcut Hijau/Biru).
+   iklan, menu pengaturan, karaoke, shortcut Hijau/Biru).
 4. Dokumen hasil serialisasi ditulis ke popup lewat
    `document.open()/write()/close()`.
 5. Menekan Exit mengirim `{action: 'exit'}` ke opener, yang menutup popup dan
@@ -178,11 +205,12 @@ oleh [arifstia](https://github.com/arifstia).
 | `src/lib.rs` | Entry point crate |
 | `src/loader.rs` | Logika loader (fetch/parse/sisipkan script/tulis ke window) |
 | `src/scripts.rs` | Teks script injeksi inti (patch no-ads, jam, tombol) + unit test |
-| `src/tv_user.js` | TV user script: SponsorBlock, blokir request iklan, shortcut tombol |
+| `src/tv_user.js` | TV user script: SponsorBlock, blokir request iklan, menu pengaturan, karaoke, mikrofon/hapus vokal, shortcut tombol |
 | `index.html` | Glue pemuat WASM (`./pkg/youtube_loader.js`) |
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
 | `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
+| `settings-menu.png` | Screenshot menu pengaturan di TV |
 | `build.sh` | Build WASM lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
 
@@ -207,8 +235,9 @@ Hasil build:
 
 ## 📝 Catatan
 
-- Perilaku runtime bergantung pada `youtube.com/tv` dan API SponsorBlock
-  (`sponsor.ajay.app`). Konten YouTube mengikuti yang disajikan server YouTube.
+- Perilaku runtime bergantung pada `youtube.com/tv`, API SponsorBlock
+  (`sponsor.ajay.app`), dan LRCLIB (`lrclib.net`). Konten YouTube mengikuti yang
+  disajikan server YouTube.
 - Pemanggilan API Tizen dilakukan lewat interop JS dari WASM (web-sys/js-sys).
 - Proyek ini tidak berafiliasi dengan Google/YouTube/Samsung.
 
@@ -218,6 +247,7 @@ Hanya layanan dan pustaka pihak ketiga yang memang dipakai proyek ini:
 
 - [SponsorBlock](https://sponsor.ajay.app/) — API publik dan data segmen
   kontribusi komunitas yang dipakai untuk skip.
+- [LRCLIB](https://lrclib.net) — API lirik tersinkron publik untuk mode karaoke.
 - [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) serta `web-sys`/`js-sys`
   — jembatan Rust ↔ JS.
 - [Rust](https://www.rust-lang.org/) dan toolchain WebAssembly.
