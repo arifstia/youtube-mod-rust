@@ -35,7 +35,11 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   disimpan di `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
 - ⚙️ **Menu pengaturan di TV** — tekan **Kuning** untuk overlay tempat
   menyalakan/mematikan SponsorBlock, tiap kategori skip, dan jam digital,
-  semuanya dari remote (Atas/Bawah pilih, Kiri/Kanan/OK ubah, Kembali tutup).
+  mengubah kecepatan putar (0,75×–2×), memasang sleep timer (15/30/60/90 menit,
+  video otomatis dijeda), mengganti bahasa menu (Indonesia/English), atau
+  mereset semua pengaturan, semuanya dari remote (Atas/Bawah pilih,
+  Kiri/Kanan/OK ubah, Kembali tutup). Tahan **Hijau** satu detik untuk membuka
+  menu yang sama kalau remote tidak mengirim tombol Kuning.
 - 🧩 **TV user script sendiri** — tanpa CDN eksternal atau script pihak ketiga:
   semuanya ada di `src/tv_user.js` dan di-embed ke WASM saat kompilasi.
 - 🔤 **Overlay watch bersih** — profil low-end `app-quality-root` milik YouTube
@@ -61,7 +65,8 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Exit** | Tutup aplikasi (`tizen.application`) |
 | **Merah** | Toggle jam digital ON/OFF |
 | **Hijau** | Toggle SponsorBlock ON/OFF |
-| **Kuning** | Buka/tutup menu pengaturan (SponsorBlock, kategori, jam) |
+| **Kuning** | Buka/tutup menu pengaturan (SponsorBlock, kategori, jam, kecepatan, sleep timer, bahasa, reset) |
+| **Hijau** (tahan 1 dtk) | Buka menu pengaturan (cadangan kalau Kuning tidak terkirim) |
 | **Biru** | Muat ulang YouTube TV dengan injeksi segar |
 
 ## 📲 Cara instalasi
@@ -128,7 +133,7 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 2.4+). TV Orsay
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.1.1` |
+| Version | `2.1.2` |
 | Profile | `tv-samsung` (required Tizen 2.4+) |
 
 ## 👤 Tentang proyek ini
@@ -176,7 +181,6 @@ oleh [arifstia](https://github.com/arifstia).
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
 | `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
-| `CHANGELOG.md` | Riwayat rilis (format Keep a Changelog) |
 | `build.sh` | Build WASM lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
 

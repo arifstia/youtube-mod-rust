@@ -34,8 +34,12 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
   `music_offtopic` (`filler` off). Toggle with the **Green** button; overrides
   are stored in `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
 - ⚙️ **Settings menu on the TV** — press **Yellow** for an overlay where you can
-  turn SponsorBlock and each skip category on/off and toggle the clock, all from
-  the remote (Up/Down to pick, Left/Right/OK to change, Back to close).
+  turn SponsorBlock and each skip category on/off, toggle the clock, change the
+  playback speed (0.75×–2×), set a sleep timer (15/30/60/90 min, auto-pauses the
+  video), switch the menu language (Indonesian/English) or reset all settings,
+  all from the remote (Up/Down to pick, Left/Right/OK to change, Back to close).
+  Hold **Green** for a second to open the same menu if your remote does not send
+  the Yellow key.
 - 🧩 **Own TV user script** — no external CDN or third-party script: everything
   lives in `src/tv_user.js` and is embedded into the WASM at compile time.
 - 🔤 **Clean watch overlay** — YouTube TV's low-end `app-quality-root` profile
@@ -61,7 +65,8 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Exit** | Close the app (`tizen.application`) |
 | **Red** | Toggle the digital clock ON/OFF |
 | **Green** | Toggle SponsorBlock ON/OFF |
-| **Yellow** | Open/close the settings menu (SponsorBlock, categories, clock) |
+| **Yellow** | Open/close the settings menu (SponsorBlock, categories, clock, speed, sleep timer, language, reset) |
+| **Green** (hold 1s) | Open the settings menu (fallback if Yellow is not delivered) |
 | **Blue** | Reload YouTube TV with a fresh injection |
 
 ## 📲 Installation
@@ -127,7 +132,7 @@ over SDB. The widget targets the `tv-samsung` profile (Tizen 2.4+). Orsay TVs
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.1.1` |
+| Version | `2.1.2` |
 | Profile | `tv-samsung` (required Tizen 2.4+) |
 
 ## 👤 About this project
@@ -177,7 +182,6 @@ repository by [arifstia](https://github.com/arifstia).
 | `config.xml` | Tizen widget manifest |
 | `icon.png` | App icon (512×512) |
 | `screenshot.png` | Screenshot of the loader running YouTube TV + clock |
-| `CHANGELOG.md` | Release history (Keep a Changelog format) |
 | `build.sh` | Build WASM, then package the `.wgt` |
 | `package.py` | Zip the `dist/` folder into a `.wgt` |
 

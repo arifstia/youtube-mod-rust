@@ -181,6 +181,10 @@ mod tests {
         assert!(s.contains("ytmod-tv-menu"), "menu id: {s}");
         assert!(s.contains("Kategori: "), "menu kategori: {s}");
         assert!(s.contains("ytmod_clock_enabled"), "clock key: {s}");
+        assert!(s.contains("ytmod_speed"), "kecepatan: {s}");
+        assert!(s.contains("ytmod_sleep_until"), "sleep timer: {s}");
+        assert!(s.contains("ytmod_lang"), "bahasa menu: {s}");
+        assert!(s.contains("Pengaturan direset"), "reset pengaturan: {s}");
         assert!(!s.contains("@foxreis/tizentube"), "tanpa dependensi tizentube: {s}");
     }
 }

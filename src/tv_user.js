@@ -317,20 +317,90 @@
     // Arrow keys move, Left/Right/OK change, Back closes.
     var MENU_ID = 'ytmod-tv-menu';
     var CLOCK_KEY = 'ytmod_clock_enabled';
+    var LANG_KEY = 'ytmod_lang';
+    var SPEED_KEY = 'ytmod_speed';
+    var SLEEP_MIN_KEY = 'ytmod_sleep_min';
+    var SLEEP_UNTIL_KEY = 'ytmod_sleep_until';
+    var SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+    var SLEEP_OPTIONS = [0, 15, 30, 60, 90];
     var CAT_LABEL = {
-        sponsor: 'Sponsor',
-        selfpromo: 'Promosi sendiri',
-        interaction: 'Minta interaksi',
-        intro: 'Intro',
-        outro: 'Outro',
-        preview: 'Preview',
-        music_offtopic: 'Musik non-topik',
-        filler: 'Filler'
+        id: {
+            sponsor: 'Sponsor',
+            selfpromo: 'Promosi sendiri',
+            interaction: 'Minta interaksi',
+            intro: 'Intro',
+            outro: 'Outro',
+            preview: 'Preview',
+            music_offtopic: 'Musik non-topik',
+            filler: 'Filler'
+        },
+        en: {
+            sponsor: 'Sponsor',
+            selfpromo: 'Self-promo',
+            interaction: 'Interaction',
+            intro: 'Intro',
+            outro: 'Outro',
+            preview: 'Preview',
+            music_offtopic: 'Music non-topic',
+            filler: 'Filler'
+        }
+    };
+    var STR = {
+        id: {
+            title: 'Pengaturan YouTube Mod',
+            hint: 'Atas/Bawah: pilih  \u00b7  Kiri/Kanan/OK: ubah  \u00b7  Kembali: tutup',
+            sponsor: 'SponsorBlock',
+            category: 'Kategori: ',
+            clock: 'Jam digital',
+            speed: 'Kecepatan putar',
+            sleep: 'Sleep timer',
+            language: 'Bahasa',
+            reset: 'Reset pengaturan',
+            close: 'Tutup',
+            on: 'AKTIF',
+            off: 'MATI',
+            segments: 'segmen',
+            minutes: 'mnt',
+            resetDone: 'Pengaturan direset',
+            sleepDone: 'Sleep timer: video dijeda'
+        },
+        en: {
+            title: 'YouTube Mod settings',
+            hint: 'Up/Down: select  \u00b7  Left/Right/OK: change  \u00b7  Back: close',
+            sponsor: 'SponsorBlock',
+            category: 'Category: ',
+            clock: 'Digital clock',
+            speed: 'Playback speed',
+            sleep: 'Sleep timer',
+            language: 'Language',
+            reset: 'Reset settings',
+            close: 'Close',
+            on: 'ON',
+            off: 'OFF',
+            segments: 'segments',
+            minutes: 'min',
+            resetDone: 'Settings reset',
+            sleepDone: 'Sleep timer: video paused'
+        }
     };
     var menuEl = null;
     var menuList = null;
+    var menuTitle = null;
+    var menuHint = null;
     var menuIndex = 0;
     var menuGuardUntil = 0;
+
+    function lang() {
+        return storageGet(LANG_KEY) === 'en' ? 'en' : 'id';
+    }
+    function t(key) {
+        var table = STR[lang()] || STR.id;
+        return table[key] || STR.id[key] || key;
+    }
+    function catLabel(cat) {
+        var table = CAT_LABEL[lang()] || CAT_LABEL.id;
+        return table[cat] || cat;
+    }
 
     function clockEnabled() {
         return storageGet(CLOCK_KEY) !== '0';
@@ -362,11 +432,82 @@
         if (sbEnabled()) loadSegments(vid);
     }
 
+    function currentSpeed() {
+        var v = parseFloat(storageGet(SPEED_KEY));
+        return isFinite(v) && v > 0 ? v : 1;
+    }
+    function applySpeed() {
+        var v = document.querySelector('video');
+        if (!v) return;
+        var s = currentSpeed();
+        if (Math.abs(v.playbackRate - s) > 0.001) {
+            try { v.playbackRate = s; } catch (_) {}
+        }
+    }
+    function cycleSpeed() {
+        var idx = SPEEDS.indexOf(currentSpeed());
+        storageSet(SPEED_KEY, String(SPEEDS[(idx + 1) % SPEEDS.length]));
+        applySpeed();
+    }
+
+    function sleepMinutes() {
+        var v = parseInt(storageGet(SLEEP_MIN_KEY), 10);
+        return isFinite(v) && v > 0 ? v : 0;
+    }
+    function sleepUntil() {
+        var v = parseInt(storageGet(SLEEP_UNTIL_KEY), 10);
+        return isFinite(v) && v > Date.now() ? v : 0;
+    }
+    function sleepLabel() {
+        var until = sleepUntil();
+        if (!until) return t('off');
+        return Math.max(1, Math.ceil((until - Date.now()) / 60000)) + ' ' + t('minutes');
+    }
+    function cycleSleep() {
+        var idx = SLEEP_OPTIONS.indexOf(sleepMinutes());
+        var next = SLEEP_OPTIONS[(idx + 1) % SLEEP_OPTIONS.length];
+        storageSet(SLEEP_MIN_KEY, String(next));
+        storageSet(SLEEP_UNTIL_KEY, next > 0 ? String(Date.now() + next * 60000) : '');
+    }
+    function sleepTick() {
+        var until = parseInt(storageGet(SLEEP_UNTIL_KEY), 10);
+        if (!until || !isFinite(until) || Date.now() < until) return;
+        storageSet(SLEEP_UNTIL_KEY, '');
+        storageSet(SLEEP_MIN_KEY, '0');
+        var v = document.querySelector('video');
+        if (v && !v.paused) {
+            try { v.pause(); } catch (_) {}
+        }
+        toast(t('sleepDone'));
+        if (menuOpen()) renderMenu();
+    }
+
+    function resetSettings() {
+        var keys = [];
+        try {
+            for (var i = 0; i < localStorage.length; i++) {
+                var k = localStorage.key(i);
+                if (k && k.indexOf('ytmod_') === 0) keys.push(k);
+            }
+            for (var j = 0; j < keys.length; j++) localStorage.removeItem(keys[j]);
+        } catch (_) {}
+        segments = [];
+        requested = {};
+        cache = {};
+        var vid = videoIdFromHash();
+        if (vid) loadSegments(vid);
+        closeMenu();
+        toast(t('resetDone'));
+    }
+
+    setInterval(applySpeed, 1000);
+    setInterval(sleepTick, 1000);
+
     function menuRows() {
         var rows = [];
         rows.push({
-            label: 'SponsorBlock',
-            value: sbEnabled() ? 'AKTIF' : 'MATI',
+            label: t('sponsor'),
+            value: (sbEnabled() ? t('on') : t('off')) + ' \u00b7 ' + segments.length + ' ' + t('segments'),
             change: function () {
                 setSbEnabled(!sbEnabled());
                 refreshSb();
@@ -375,8 +516,8 @@
         for (var i = 0; i < CATS.length; i++) {
             (function (cat) {
                 rows.push({
-                    label: 'Kategori: ' + (CAT_LABEL[cat] || cat),
-                    value: categoryEnabled(cat) ? 'AKTIF' : 'MATI',
+                    label: t('category') + catLabel(cat),
+                    value: categoryEnabled(cat) ? t('on') : t('off'),
                     change: function () {
                         setCategoryEnabled(cat, !categoryEnabled(cat));
                         reloadSegments();
@@ -385,12 +526,32 @@
             })(CATS[i]);
         }
         rows.push({
-            label: 'Jam digital',
-            value: clockEnabled() ? 'AKTIF' : 'MATI',
+            label: t('clock'),
+            value: clockEnabled() ? t('on') : t('off'),
             change: function () { setClockEnabled(!clockEnabled()); }
         });
         rows.push({
-            label: 'Tutup',
+            label: t('speed'),
+            value: currentSpeed() + '\u00d7',
+            change: cycleSpeed
+        });
+        rows.push({
+            label: t('sleep'),
+            value: sleepLabel(),
+            change: cycleSleep
+        });
+        rows.push({
+            label: t('language'),
+            value: lang() === 'id' ? 'Indonesia' : 'English',
+            change: function () { storageSet(LANG_KEY, lang() === 'id' ? 'en' : 'id'); }
+        });
+        rows.push({
+            label: t('reset'),
+            value: '',
+            change: resetSettings
+        });
+        rows.push({
+            label: t('close'),
             value: '',
             change: function () { closeMenu(); }
         });
@@ -408,16 +569,15 @@
         panel.style.cssText = 'width:640px;max-width:86%;background:rgba(15,15,15,.97);' +
             'border:2px solid rgba(255,255,255,.25);border-radius:10px;' +
             'padding:18px 22px;color:#f1f1f1;box-shadow:0 12px 40px rgba(0,0,0,.6);';
-        var title = document.createElement('div');
-        title.textContent = 'Pengaturan YouTube Mod';
-        title.style.cssText = 'font-size:24px;font-weight:bold;margin-bottom:14px;';
+        menuTitle = document.createElement('div');
+        menuTitle.style.cssText = 'font-size:24px;font-weight:bold;margin-bottom:14px;';
         menuList = document.createElement('div');
-        var hint = document.createElement('div');
-        hint.textContent = 'Atas/Bawah: pilih  ·  Kiri/Kanan/OK: ubah  ·  Kembali: tutup';
-        hint.style.cssText = 'margin-top:14px;font-size:14px;color:rgba(255,255,255,.6);';
-        panel.appendChild(title);
+        menuList.style.cssText = 'max-height:58vh;overflow-y:auto;';
+        menuHint = document.createElement('div');
+        menuHint.style.cssText = 'margin-top:14px;font-size:14px;color:rgba(255,255,255,.6);';
+        panel.appendChild(menuTitle);
         panel.appendChild(menuList);
-        panel.appendChild(hint);
+        panel.appendChild(menuHint);
         menuEl.appendChild(panel);
         (document.body || document.documentElement).appendChild(menuEl);
     }
@@ -427,7 +587,10 @@
         var rows = menuRows();
         if (menuIndex >= rows.length) menuIndex = rows.length - 1;
         if (menuIndex < 0) menuIndex = 0;
+        menuTitle.textContent = t('title');
+        menuHint.textContent = t('hint');
         menuList.textContent = '';
+        var off = t('off');
         for (var i = 0; i < rows.length; i++) {
             var row = document.createElement('div');
             row.style.cssText = 'display:flex;justify-content:space-between;' +
@@ -438,10 +601,18 @@
             var value = document.createElement('span');
             value.textContent = rows[i].value;
             value.style.cssText = 'font-weight:bold;color:' +
-                (rows[i].value === 'MATI' ? 'rgba(255,255,255,.5)' : '#7ee787') + ';';
+                (rows[i].value.indexOf(off) === 0 ? 'rgba(255,255,255,.5)' : '#7ee787') + ';';
             row.appendChild(label);
             row.appendChild(value);
             menuList.appendChild(row);
+        }
+        var sel = menuList.children[menuIndex];
+        if (sel) {
+            if (sel.offsetTop < menuList.scrollTop) {
+                menuList.scrollTop = sel.offsetTop;
+            } else if (sel.offsetTop + sel.offsetHeight > menuList.scrollTop + menuList.clientHeight) {
+                menuList.scrollTop = sel.offsetTop + sel.offsetHeight - menuList.clientHeight;
+            }
         }
     }
 
@@ -509,6 +680,8 @@
 
     var lastKeyCode = 0;
     var lastKeyAt = 0;
+    var greenHoldStart = 0;
+    var greenMenuOpened = false;
     function once(code) {
         var now = Date.now();
         if (code === lastKeyCode && now - lastKeyAt < 300) return false;
@@ -517,9 +690,25 @@
         return true;
     }
 
+    window.addEventListener('keyup', function (evt) {
+        if (evt.keyCode === KEY_GREEN && !menuOpen()) {
+            greenHoldStart = 0;
+            greenMenuOpened = false;
+        }
+    }, true);
+
     window.addEventListener('keydown', function (evt) {
         if (evt.keyCode === KEY_GREEN) {
+            // Hold Green for a second as an alternative way to open the menu,
+            // for remotes that never deliver the Yellow key.
+            if (greenHoldStart && !greenMenuOpened && Date.now() - greenHoldStart > 800) {
+                greenMenuOpened = true;
+                openMenu();
+                return;
+            }
             if (!once(KEY_GREEN)) return;
+            greenHoldStart = Date.now();
+            greenMenuOpened = false;
             var on = !sbEnabled();
             setSbEnabled(on);
             refreshSb();
@@ -534,13 +723,16 @@
     /* ---------- test hooks (read-only / diagnostics) ---------- */
 
     window.__ytmod = {
-        version: 2,
+        version: 3,
         sbEnabled: sbEnabled,
         categoryEnabled: categoryEnabled,
         clockEnabled: clockEnabled,
         menuOpen: menuOpen,
         openMenu: openMenu,
         closeMenu: closeMenu,
+        speed: currentSpeed,
+        sleepMinutes: sleepMinutes,
+        lang: lang,
         segments: function () { return segments.slice(); },
         currentVideoId: function () { return currentVideoId; },
         isAdUrl: isAdUrl
