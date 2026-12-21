@@ -55,17 +55,60 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Green** | Toggle SponsorBlock ON/OFF |
 | **Blue** | Reload YouTube TV with a fresh injection |
 
-## 🚀 Quick start
+## 📲 Installation
 
-1. Grab `youtube-mod-rust.wgt` from the
+### Option A — Apps2Samsung (recommended, one click)
+
+[Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) is a one-click
+sideloader for Samsung Tizen TVs, projectors and smart monitors. It finds the
+TV, creates the signing certificate, signs and installs the `.wgt` — no Tizen
+Studio needed. It runs on Windows, Linux, macOS, Android and iPhone, and ships
+a CLI.
+
+1. **Enable Developer Mode on your TV** — open **Apps**, type **1 2 3 4 5**
+   with the remote (on Tizen 10: **Apps → App Settings** first, then type the
+   code), switch **Developer Mode** on, set **Host PC IP** to the IP of the
+   device running Apps2Samsung, then restart the TV. Full guide:
+   [Apps2Samsung FAQ → Developer Mode](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ#-how-to-enable-developer-mode-on-your-tv).
+2. **Install Apps2Samsung** on the device that will do the install:
+   - **Windows** — `winget install Apps2Samsung.Apps2Samsung`, or the
+     `-win-x64.zip` from [Releases](https://github.com/Apps2Samsung/Apps2Samsung/releases)
+   - **Linux** — `.deb`, `.rpm`, AppImage or `.tar.gz` from Releases (x64 / ARM64)
+   - **macOS** — `-macos-arm64.dmg` or `-macos-x64.dmg` from Releases
+   - **Android** — [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Apps2Samsung/Apps2Samsung),
+     the F-Droid repo `https://apps2samsung.com/fdroid/repo`, or the APK from Releases
+   - **iPhone** — via [SideStore](https://docs.sidestore.io), source
+     `https://apps2samsung.com/sidestore/apps.json`
+   - **Terminal** — `apps2samsung-cli` from Releases
+3. **Download the widget** — `youtube-mod-rust.wgt` from the
    [latest release](https://github.com/arifstia/youtube-mod-rust/releases/latest).
-2. Install it on your TV the way you install unsigned `.wgt` widgets (e.g.
-   Tizen Homebrew / the Upload tab). The package itself is **unsigned** — for
-   official distribution channels it needs a Samsung certificate via Tizen
-   Studio/CLI.
-3. Launch **YouTube Mod Rust**, pick **Other options → Watch as guest** (or sign
-   in), and enjoy ad-free YouTube TV.
-4. Press **Red** to toggle the clock, **Exit** to quit.
+4. **Open Apps2Samsung**, pick your TV, choose **your own `.wgt`** (the file
+   you just downloaded) and press **Install**. The first install signs you in
+   to Samsung once to create the signing certificate; it is reused for every
+   install after that.
+5. Launch **YouTube Mod Rust** from the TV's Apps list, pick
+   **Other options → Watch as guest** (or sign in), and enjoy ad-free YouTube TV.
+
+Prefer the terminal? The CLI does the same thing:
+
+```bash
+apps2samsung-cli scan
+apps2samsung-cli install youtube-mod-rust.wgt --tv 192.168.1.50
+```
+
+### Option B — Manual install (Tizen Studio / CLI)
+
+The `.wgt` is **unsigned**. If you install it without Apps2Samsung, sign it
+with a Samsung certificate in Tizen Studio / Tizen CLI, then push it to the TV
+over SDB. The widget targets the `tv-samsung` profile (Tizen 2.4+). Orsay TVs
+(before 2015) are not supported.
+
+### 🎮 After installing
+
+- Launch **YouTube Mod Rust**, pick **Other options → Watch as guest** (or sign
+  in).
+- Remote: **Red** = clock ON/OFF, **Green** = SponsorBlock ON/OFF,
+  **Blue** = reload with fresh injection, **Exit** = close the app.
 
 ## 📦 Package identity (`config.xml`)
 

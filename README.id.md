@@ -55,16 +55,61 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Hijau** | Toggle SponsorBlock ON/OFF |
 | **Biru** | Muat ulang YouTube TV dengan injeksi segar |
 
-## 🚀 Mulai cepat
+## 📲 Cara instalasi
 
-1. Ambil `youtube-mod-rust.wgt` dari
+### Opsi A — Apps2Samsung (disarankan, sekali klik)
+
+[Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) adalah sideloader
+sekali klik untuk Samsung Tizen TV, proyektor, dan smart monitor. Aplikasi ini
+mencari TV, membuat sertifikat signing, menandatangani, lalu memasang `.wgt` —
+tanpa perlu Tizen Studio. Tersedia untuk Windows, Linux, macOS, Android,
+iPhone, dan CLI.
+
+1. **Aktifkan Developer Mode di TV** — buka **Apps**, ketik **1 2 3 4 5** pakai
+   remote (di Tizen 10: **Apps → App Settings** dulu, baru ketik kodenya),
+   nyalakan **Developer Mode**, isi **Host PC IP** dengan IP perangkat yang
+   menjalankan Apps2Samsung, lalu restart TV. Panduan lengkap:
+   [Apps2Samsung FAQ → Developer Mode](https://github.com/Apps2Samsung/Apps2Samsung/wiki/FAQ#-how-to-enable-developer-mode-on-your-tv).
+2. **Pasang Apps2Samsung** di perangkat yang akan melakukan instalasi:
+   - **Windows** — `winget install Apps2Samsung.Apps2Samsung`, atau
+     `-win-x64.zip` dari [Releases](https://github.com/Apps2Samsung/Apps2Samsung/releases)
+   - **Linux** — `.deb`, `.rpm`, AppImage, atau `.tar.gz` dari Releases (x64 / ARM64)
+   - **macOS** — `-macos-arm64.dmg` atau `-macos-x64.dmg` dari Releases
+   - **Android** — [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/Apps2Samsung/Apps2Samsung),
+     repo F-Droid `https://apps2samsung.com/fdroid/repo`, atau APK dari Releases
+   - **iPhone** — lewat [SideStore](https://docs.sidestore.io), source
+     `https://apps2samsung.com/sidestore/apps.json`
+   - **Terminal** — `apps2samsung-cli` dari Releases
+3. **Download widget-nya** — `youtube-mod-rust.wgt` dari
    [rilis terbaru](https://github.com/arifstia/youtube-mod-rust/releases/latest).
-2. Pasang di TV seperti paket `.wgt` unsigned umumnya (mis. Tizen Homebrew /
-   tab Upload). Paketnya **unsigned** — untuk jalur distribusi resmi perlu
-   sertifikat Samsung lewat Tizen Studio/CLI.
-3. Jalankan **YouTube Mod Rust**, pilih **Opsi lainnya → Tonton sebagai tamu**
-   (atau login), lalu nikmati YouTube TV tanpa iklan.
-4. Tekan **Merah** untuk toggle jam, **Exit** untuk keluar.
+4. **Buka Apps2Samsung**, pilih TV kamu, pilih **`.wgt` milik sendiri** (file
+   yang baru diunduh) lalu tekan **Install**. Instalasi pertama akan meminta
+   login Samsung sekali untuk membuat sertifikat signing; sertifikat itu
+   dipakai ulang untuk instalasi berikutnya.
+5. Jalankan **YouTube Mod Rust** dari daftar Apps di TV, pilih
+   **Opsi lainnya → Tonton sebagai tamu** (atau login), lalu nikmati YouTube TV
+   tanpa iklan.
+
+Lebih suka terminal? CLI-nya melakukan hal yang sama:
+
+```bash
+apps2samsung-cli scan
+apps2samsung-cli install youtube-mod-rust.wgt --tv 192.168.1.50
+```
+
+### Opsi B — Instal manual (Tizen Studio / CLI)
+
+Paket `.wgt`-nya **unsigned**. Kalau memasang tanpa Apps2Samsung, tanda tangani
+dulu dengan sertifikat Samsung di Tizen Studio / Tizen CLI, lalu kirim ke TV
+lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 2.4+). TV Orsay
+(sebelum 2015) tidak didukung.
+
+### 🎮 Setelah terpasang
+
+- Jalankan **YouTube Mod Rust**, pilih **Opsi lainnya → Tonton sebagai tamu**
+  (atau login).
+- Remote: **Merah** = jam ON/OFF, **Hijau** = SponsorBlock ON/OFF,
+  **Biru** = muat ulang dengan injeksi segar, **Exit** = tutup aplikasi.
 
 ## 📦 Identitas paket (`config.xml`)
 
