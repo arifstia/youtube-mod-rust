@@ -36,9 +36,12 @@
         music_offtopic: true,
         filler: false
     };
+    var ADBLOCK_KEY = 'ytmod_adblock_enabled';
     var SB_KEY = 'ytmod_sb_enabled';
     var CAT_KEY = 'ytmod_sb_categories';
     var KARAOKE_KEY = 'ytmod_karaoke';
+    var LRC_SIZE_KEY = 'ytmod_lrc_size';
+    var DIM_KEY = 'ytmod_dim';
     var AD_HOSTS = [
         'doubleclick.net',
         'googlesyndication.com',
@@ -57,11 +60,12 @@
     var KEY_ENTER = 13;
     var KEY_ESC = 27;
     var KEY_BACK = 10009;
+    var KEY_REWIND = 412;
 
     // Tizen names the colour keys ColorF0Red / ColorF1Green / ColorF2Yellow /
     // ColorF3Blue. Registering the wrong name fails silently, so try each one
     // independently and keep going if a firmware does not know a key.
-    var COLOR_KEYS = ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue'];
+    var COLOR_KEYS = ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue', 'MediaRewind'];
     for (var ck = 0; ck < COLOR_KEYS.length; ck++) {
         try { tizen.tvinputdevice.registerKey(COLOR_KEYS[ck]); } catch (_) {}
     }
@@ -73,6 +77,12 @@
         try { localStorage.setItem(k, String(v)); } catch (_) {}
     }
 
+    function adBlockEnabled() {
+        return storageGet(ADBLOCK_KEY) !== '0';
+    }
+    function setAdBlockEnabled(v) {
+        storageSet(ADBLOCK_KEY, v ? '1' : '0');
+    }
     function sbEnabled() {
         return storageGet(SB_KEY) !== '0';
     }
@@ -114,7 +124,13 @@
             '#ytmod-karaoke .yk-cur{font-size:42px;font-weight:bold;color:#fff;' +
             'text-shadow:0 2px 8px #000,0 0 4px #000;}' +
             '#ytmod-karaoke .yk-next{margin-top:8px;font-size:26px;color:rgba(255,255,255,.65);' +
-            'text-shadow:0 2px 6px #000;}';
+            'text-shadow:0 2px 6px #000;}' +
+            '#ytmod-karaoke.yk-sm .yk-cur{font-size:32px;}' +
+            '#ytmod-karaoke.yk-sm .yk-next{font-size:20px;}' +
+            '#ytmod-karaoke.yk-lg .yk-cur{font-size:52px;}' +
+            '#ytmod-karaoke.yk-lg .yk-next{font-size:32px;}' +
+            '#ytmod-dim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483500;' +
+            'pointer-events:none;background:#000;opacity:0;}';
         (document.head || document.documentElement).appendChild(st);
     }
     injectStyle();
@@ -157,6 +173,7 @@
         try { return new URL(String(url), location.href).hostname; } catch (_) { return ''; }
     }
     function isAdUrl(url) {
+        if (!adBlockEnabled()) return false;
         var h = hostOf(url);
         if (!h) return false;
         for (var i = 0; i < AD_HOSTS.length; i++) {
@@ -249,6 +266,8 @@
     var cache = {};
     var requested = {};
     var lastSkipToast = 0;
+    var lastSkip = null;
+    var skipIgnoreUntil = 0;
 
     function videoIdFromHash() {
         var m = (location.hash || '').match(/[?&]v=([A-Za-z0-9_-]{11})/);
@@ -325,13 +344,15 @@
         var v = document.querySelector('video');
         if (!v || !isFinite(v.currentTime)) return;
         var t = v.currentTime;
+        if (Date.now() < skipIgnoreUntil) return;
         for (var i = 0; i < segments.length; i++) {
             var s = segments[i];
             if (t >= s.start - 0.25 && t < s.end - 0.2) {
+                lastSkip = { from: t, to: s.end, at: Date.now(), category: s.category };
                 v.currentTime = s.end;
                 if (Date.now() - lastSkipToast > 1500) {
                     lastSkipToast = Date.now();
-                    toast('Lewati ' + s.category + ' (' + Math.round(s.end - s.start) + ' dtk)');
+                    toast('Lewati ' + s.category + ' (' + Math.round(s.end - s.start) + ' dtk) · Rewind: batal');
                 }
                 break;
             }
@@ -347,6 +368,31 @@
     var karaokeLines = [];
     var karaokeIndex = -1;
     var karaokeVid = null;
+    var karaokePlain = false;
+    var LRC_SIZES = ['sm', 'md', 'lg'];
+    function lyricsSize() {
+        var s = storageGet(LRC_SIZE_KEY);
+        return LRC_SIZES.indexOf(s) >= 0 ? s : 'md';
+    }
+    function applyLyricsSize() {
+        var el = document.getElementById(KARAOKE_ID);
+        if (!el) return;
+        var sz = lyricsSize();
+        el.className = sz === 'md' ? '' : ('yk-' + sz);
+    }
+    function cycleLyricsSize(dir) {
+        var idx = LRC_SIZES.indexOf(lyricsSize());
+        if (idx < 0) idx = 1;
+        var step = dir < 0 ? -1 : 1;
+        storageSet(LRC_SIZE_KEY, LRC_SIZES[(idx + step + LRC_SIZES.length) % LRC_SIZES.length]);
+        applyLyricsSize();
+    }
+    function lyricsSizeLabel() {
+        var s = lyricsSize();
+        if (s === 'sm') return t('sizeSmall');
+        if (s === 'lg') return t('sizeLarge');
+        return t('sizeMedium');
+    }
 
     function karaokeEnabled() {
         return storageGet(KARAOKE_KEY) === '1';
@@ -365,69 +411,196 @@
             scheduleLyrics();
         }
     }
-    function currentVideoTitle() {
-        var el = document.querySelector('.WVWtef') || document.querySelector('ytlr-video-title yt-formatted-string');
-        var t = el ? el.textContent : '';
-        if (!t) t = document.title || '';
-        return String(t).replace(/\s+/g, ' ').trim();
+    function currentVideoInfo() {
+        var title = '';
+        var author = '';
+        var p = playerEl();
+        if (p && typeof p.getVideoData === 'function') {
+            try {
+                var vd = p.getVideoData();
+                if (vd && vd.title) title = String(vd.title);
+                if (vd && vd.author) author = String(vd.author);
+            } catch (_) {}
+        }
+        if (!title) {
+            var el = document.querySelector('.WVWtef') ||
+                document.querySelector('ytlr-video-title yt-formatted-string') ||
+                document.querySelector('h1 yt-formatted-string') ||
+                document.querySelector('.ytp-title-link');
+            if (el && el.textContent) title = String(el.textContent);
+        }
+        if (!title && document.title) {
+            var dt = String(document.title).replace(/\s*-\s*YouTube(\s*TV)?$/i, '').trim();
+            if (dt && !/^YouTube(\s*TV)?$/i.test(dt)) title = dt;
+        }
+        return {
+            title: String(title || '').replace(/\s+/g, ' ').trim(),
+            author: String(author || '').replace(/\s+/g, ' ').trim()
+        };
     }
-    function cleanSongTitle(t) {
-        return String(t)
-            .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
-            .replace(/\b(official|video|music|lyrics?|karaoke|instrumental|hd|hq|4k|mv|audio|version|cover|live|remaster(ed)?)\b/gi, ' ')
-            .replace(/[|•]/g, ' ')
+    function currentVideoTitle() {
+        return currentVideoInfo().title;
+    }
+    function cleanSongPart(t) {
+        return String(t || '')
+            .replace(/\([^)]*\)|\[[^\]]*\]|\{[^}]*\}/g, ' ')
+            .replace(/\b(official|video|music|musik|lyrics?|lirik|karaoke|instrumental|hd|hq|4k|8k|mv|pv|audio|version|versi|cover|live|remaster(ed)?|clip|klip|akustik|acoustic|koplo|dangdut|campursari|remix|slow|viral|tiktok|terbaru|full|album|channel|tv|pro|records?|entertainment|production|studio|visualizer|perform(ance)?|session|stage|ft|feat|featuring|with|prod|by|om\s+adella|new\s+pallapa|monata|ageng\s+music)\b\.?/gi, ' ')
+            .replace(/\b(at|di)\s+[A-Za-z0-9\s]{2,25}$/i, ' ')
+            .replace(/\b20\d{2}\b/g, ' ')
+            .replace(/["'“”‘’*#~]+/g, ' ')
+            .replace(/^[\s\-–—|:•\/]+|[\s\-–—|:•\/]+$/g, '')
             .replace(/\s+/g, ' ')
             .trim();
     }
-    function scheduleLyrics() {
-        var vid = videoIdFromHash();
-        if (!vid || !karaokeEnabled() || vid === karaokeVid) return;
-        karaokeVid = vid;
-        karaokeLines = [];
-        karaokeIndex = -1;
-        renderKaraoke('Mencari lirik...');
-        // Tunggu judul video baru muncul di overlay sebelum mencari lirik.
-        setTimeout(function () {
-            if (videoIdFromHash() === vid && karaokeEnabled()) fetchLyrics(vid);
-        }, 4000);
+    function cleanSongTitle(t) {
+        return cleanSongPart(String(t || '').replace(/[|•–—]/g, ' ').replace(/\s+[-:]\s+/g, ' '));
     }
-    function fetchLyrics(vid) {
-        var title = currentVideoTitle();
-        if (!title) {
-            renderKaraoke('Judul video tidak terbaca');
-            return;
+    function buildLyricQueries(rawTitle, rawAuthor) {
+        var queries = [];
+        var seen = {};
+        function add(s) {
+            var q = String(s || '').replace(/\s+/g, ' ').trim();
+            if (q.length < 2) return;
+            var key = q.toLowerCase();
+            if (seen[key]) return;
+            seen[key] = true;
+            queries.push(q);
         }
-        var q = cleanSongTitle(title);
-        fetch(LRC_API + encodeURIComponent(q)).then(function (r) {
-            return r.ok ? r.json() : [];
-        }).then(function (list) {
+        var stripped = String(rawTitle || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ');
+        var partsRaw = stripped.split(/\s*(?:[|•–—:]|\s-\s|\s\/\s)\s*/);
+        var parts = [];
+        for (var i = 0; i < partsRaw.length; i++) {
+            var cp = cleanSongPart(partsRaw[i]);
+            if (cp && cp.length >= 2) parts.push(cp);
+        }
+        add(cleanSongTitle(rawTitle));
+        if (parts.length >= 2) {
+            add(parts[0] + ' ' + parts[1]);
+            add(parts[1] + ' ' + parts[0]);
+            add(parts[1]);
+            add(parts[0]);
+        } else if (parts.length === 1) {
+            add(parts[0]);
+        }
+        var ch = cleanSongPart(rawAuthor);
+        if (
+            ch && ch.length >= 2 && ch.length <= 24 && parts.length >= 1 &&
+            ch.toLowerCase() !== parts[0].toLowerCase() &&
+            (!parts[1] || ch.toLowerCase() !== parts[1].toLowerCase())
+        ) {
+            add(parts[0] + ' ' + ch);
+        }
+        return queries.slice(0, 5);
+    }
+    function scheduleLyrics(attempt) {
+        var vid = videoIdFromHash();
+        if (!vid || !karaokeEnabled()) return;
+        if (!attempt) {
+            if (vid === karaokeVid) return;
+            karaokeVid = vid;
+            karaokeLines = [];
+            karaokeIndex = -1;
+            karaokePlain = false;
+            renderKaraoke('Mencari lirik...');
+        }
+        var delay = attempt ? 2500 : 1800;
+        setTimeout(function () {
             if (videoIdFromHash() !== vid || !karaokeEnabled()) return;
-            var best = null;
-            var bestDiff = Infinity;
-            var vEl = document.querySelector('video');
-            var dur = vEl && isFinite(vEl.duration) ? vEl.duration : 0;
-            if (Array.isArray(list)) {
-                for (var i = 0; i < list.length; i++) {
-                    var item = list[i];
-                    if (!item || !item.syncedLyrics) continue;
-                    var d = Number(item.duration) || 0;
-                    var diff = dur && d ? Math.abs(d - dur) : Infinity;
+            var info = currentVideoInfo();
+            if (!info.title && !attempt) {
+                scheduleLyrics(1);
+                return;
+            }
+            fetchLyrics(vid, info);
+        }, delay);
+    }
+    function pickBestLyric(list, dur) {
+        var best = null;
+        var bestDiff = Infinity;
+        var bestPlain = null;
+        var bestPlainDiff = Infinity;
+        if (Array.isArray(list)) {
+            for (var i = 0; i < list.length; i++) {
+                var item = list[i];
+                if (!item) continue;
+                var d = Number(item.duration) || 0;
+                var diff = dur && d ? Math.abs(d - dur) : Infinity;
+                if (item.syncedLyrics) {
                     if (best === null || diff < bestDiff) {
                         best = item;
                         bestDiff = diff;
                     }
+                } else if (item.plainLyrics) {
+                    if (bestPlain === null || diff < bestPlainDiff) {
+                        bestPlain = item;
+                        bestPlainDiff = diff;
+                    }
                 }
             }
-            if (!best) {
+        }
+        return { synced: best, plain: bestPlain };
+    }
+    function applyPlainLyrics(item) {
+        var rawRows = String(item.plainLyrics).split('\n');
+        var plainArr = [];
+        for (var j = 0; j < rawRows.length; j++) {
+            var line = rawRows[j].trim();
+            if (line) plainArr.push({ t: j, text: line });
+        }
+        if (!plainArr.length) return false;
+        karaokePlain = true;
+        karaokeLines = plainArr;
+        karaokeIndex = 0;
+        renderKaraoke('');
+        return true;
+    }
+    function fetchLyrics(vid, infoArg) {
+        var info = infoArg || currentVideoInfo();
+        if (!info.title) {
+            renderKaraoke('Judul video tidak terbaca');
+            return;
+        }
+        var queries = buildLyricQueries(info.title, info.author);
+        if (!queries.length) {
+            renderKaraoke('Judul video tidak terbaca');
+            return;
+        }
+        var vEl = document.querySelector('video');
+        var dur = vEl && isFinite(vEl.duration) ? vEl.duration : 0;
+        var fallbackPlain = null;
+        var qIdx = 0;
+
+        function tryNext() {
+            if (videoIdFromHash() !== vid || !karaokeEnabled()) return;
+            if (qIdx >= queries.length) {
+                if (fallbackPlain && applyPlainLyrics(fallbackPlain)) return;
+                karaokePlain = false;
                 renderKaraoke('Lirik tidak ditemukan');
                 return;
             }
-            karaokeLines = parseLrc(best.syncedLyrics);
-            karaokeIndex = -1;
-            renderKaraoke('');
-        }).catch(function () {
-            if (videoIdFromHash() === vid) renderKaraoke('Gagal memuat lirik');
-        });
+            var q = queries[qIdx++];
+            fetch(LRC_API + encodeURIComponent(q)).then(function (r) {
+                return r.ok ? r.json() : [];
+            }).then(function (list) {
+                if (videoIdFromHash() !== vid || !karaokeEnabled()) return;
+                var res = pickBestLyric(list, dur);
+                if (res.synced) {
+                    karaokePlain = false;
+                    karaokeLines = parseLrc(res.synced.syncedLyrics);
+                    karaokeIndex = -1;
+                    renderKaraoke('');
+                    return;
+                }
+                if (res.plain && !fallbackPlain) fallbackPlain = res.plain;
+                tryNext();
+            }).catch(function () {
+                if (videoIdFromHash() !== vid || !karaokeEnabled()) return;
+                if (qIdx < queries.length) tryNext();
+                else if (fallbackPlain && applyPlainLyrics(fallbackPlain)) return;
+                else renderKaraoke('Gagal memuat lirik');
+            });
+        }
+        tryNext();
     }
     function parseLrc(text) {
         var out = [];
@@ -452,6 +625,8 @@
         if (el) return el;
         el = document.createElement('div');
         el.id = KARAOKE_ID;
+        var sz = lyricsSize();
+        el.className = sz === 'md' ? '' : ('yk-' + sz);
         (document.body || document.documentElement).appendChild(el);
         return el;
     }
@@ -525,12 +700,21 @@
         scheduleLyrics();
         var v = document.querySelector('video');
         if (!v || !isFinite(v.currentTime) || !karaokeLines.length) return;
-        // Positive offset delays the lyrics (useful when they run too early).
-        var now = Math.max(0, v.currentTime - lrcOffset(videoIdFromHash() || karaokeVid));
         var idx = -1;
-        for (var i = 0; i < karaokeLines.length; i++) {
-            if (now >= karaokeLines[i].t) idx = i;
-            else break;
+        if (karaokePlain) {
+            if (isFinite(v.duration) && v.duration > 0) {
+                var ratio = Math.max(0, Math.min(0.9999, v.currentTime / v.duration));
+                idx = Math.floor(ratio * karaokeLines.length);
+            } else {
+                idx = 0;
+            }
+        } else {
+            // Positive offset delays the lyrics (useful when they run too early).
+            var now = Math.max(0, v.currentTime - lrcOffset(videoIdFromHash() || karaokeVid));
+            for (var i = 0; i < karaokeLines.length; i++) {
+                if (now >= karaokeLines[i].t) idx = i;
+                else break;
+            }
         }
         if (idx !== karaokeIndex) {
             karaokeIndex = idx;
@@ -543,12 +727,60 @@
 
     var MIC_KEY = 'ytmod_mic';
     var MIC_GAIN_KEY = 'ytmod_mic_gain';
+    var MIC_ECHO_KEY = 'ytmod_mic_echo';
     var VOCAL_KEY = 'ytmod_vocal';
+    var VOCAL_STRENGTH_KEY = 'ytmod_vocal_strength';
     var MIC_GAINS = [0.3, 0.6, 1.0, 1.4];
+    var VOCAL_STRENGTHS = [0.5, 0.75, 1.0];
     var audioCtx = null;
     var micStream = null;
     var micSource = null;
     var micGain = null;
+    var micEchoNodes = [];
+    function disconnectMicEcho() {
+        for (var i = 0; i < micEchoNodes.length; i++) {
+            try { micEchoNodes[i].disconnect(); } catch (_) {}
+        }
+        micEchoNodes = [];
+    }
+    function micEchoEnabled() {
+        return storageGet(MIC_ECHO_KEY) === '1';
+    }
+    function routeMicOutput() {
+        if (!micGain || !audioCtx) return;
+        disconnectMicEcho();
+        try { micGain.disconnect(); } catch (_) {}
+        micGain.connect(audioCtx.destination);
+        if (micEchoEnabled() && typeof audioCtx.createDelay === 'function') {
+            var delay = audioCtx.createDelay(1.0);
+            delay.delayTime.value = 0.18;
+            var fb = audioCtx.createGain();
+            fb.gain.value = 0.28;
+            var wet = audioCtx.createGain();
+            wet.gain.value = 0.35;
+            micGain.connect(delay);
+            delay.connect(fb);
+            fb.connect(delay);
+            delay.connect(wet);
+            wet.connect(audioCtx.destination);
+            micEchoNodes = [delay, fb, wet];
+        }
+    }
+    function setMicEcho(on) {
+        storageSet(MIC_ECHO_KEY, on ? '1' : '0');
+        routeMicOutput();
+    }
+    function vocalStrength() {
+        var v = parseFloat(storageGet(VOCAL_STRENGTH_KEY));
+        return isFinite(v) && v >= 0.5 && v <= 1 ? v : 0.75;
+    }
+    function cycleVocalStrength(dir) {
+        var idx = VOCAL_STRENGTHS.indexOf(vocalStrength());
+        if (idx < 0) idx = 1;
+        var step = dir < 0 ? -1 : 1;
+        storageSet(VOCAL_STRENGTH_KEY, String(VOCAL_STRENGTHS[(idx + step + VOCAL_STRENGTHS.length) % VOCAL_STRENGTHS.length]));
+        if (vocalEnabled()) applyVocal();
+    }
     var videoSource = null;
     var videoSourceEl = null;
     var outAnalyser = null;
@@ -582,6 +814,7 @@
         return audioCtx;
     }
     function stopMic() {
+        disconnectMicEcho();
         if (micGain) { try { micGain.disconnect(); } catch (_) {} micGain = null; }
         if (micSource) { try { micSource.disconnect(); } catch (_) {} micSource = null; }
         if (micStream) {
@@ -608,7 +841,7 @@
             micGain = ctx.createGain();
             micGain.gain.value = micGainValue();
             micSource.connect(micGain);
-            micGain.connect(ctx.destination);
+            routeMicOutput();
         }).catch(function (e) {
             storageSet(MIC_KEY, '0');
             toast('Mikrofon gagal: ' + (e && e.message ? e.message : e));
@@ -646,9 +879,9 @@
         try { outAnalyser.disconnect(); } catch (_) {}
         if (vocalEnabled()) {
             // Frequency-selective Mid/Side vocal reduction:
-            // keep full bass/kick (< 220 Hz), highs/cymbals (> 4.5 kHz), and
-            // stereo instruments intact, while cancelling only the center Mid
-            // signal inside the lead-vocal band (220 Hz - 4.5 kHz).
+            // keep full bass/kick/gendang (< 350 Hz), highs/cymbals/slap (> 3.2 kHz),
+            // and stereo instruments intact, while attenuating only the center Mid
+            // signal inside the core lead-vocal band (350 Hz - 3.2 kHz).
             var splitter = ctx.createChannelSplitter(2);
             var mergerOut = ctx.createChannelMerger(2);
 
@@ -663,15 +896,17 @@
 
             var lowKeep = ctx.createBiquadFilter();
             lowKeep.type = 'lowpass';
-            lowKeep.frequency.value = 220;
+            lowKeep.frequency.value = 350;
             lowKeep.Q.value = 0.707;
 
             var highKeep = ctx.createBiquadFilter();
             highKeep.type = 'highpass';
-            highKeep.frequency.value = 4500;
+            highKeep.frequency.value = 3200;
             highKeep.Q.value = 0.707;
 
             var midKeep = ctx.createGain(); midKeep.gain.value = 1;
+            var midDry = ctx.createGain();
+            midDry.gain.value = Math.max(0, Math.min(1, 1 - vocalStrength()));
 
             videoSource.connect(splitter);
             // Mid = 0.5 * (L + R)
@@ -680,11 +915,15 @@
             midL.connect(midSum);
             midR.connect(midSum);
 
-            // Preserve low-end (kick/bass) and high-end (cymbals/air) in Mid
+            // Preserve low-end (kick/bass), high-end (cymbals/air), and optional dry vocal bleed
             midSum.connect(lowKeep);
             midSum.connect(highKeep);
             lowKeep.connect(midKeep);
             highKeep.connect(midKeep);
+            if (midDry.gain.value > 0.001) {
+                midSum.connect(midDry);
+                midDry.connect(midKeep);
+            }
 
             // Side = 0.5 * (L - R)
             splitter.connect(sideL, 0);
@@ -700,7 +939,7 @@
             sideInv.connect(mergerOut, 0, 1);
 
             mergerOut.connect(outAnalyser);
-            vocalNodes = [splitter, mergerOut, midL, midR, midSum, sideL, sideR, sideSum, sideInv, lowKeep, highKeep, midKeep];
+            vocalNodes = [splitter, mergerOut, midL, midR, midSum, sideL, sideR, sideSum, sideInv, lowKeep, highKeep, midKeep, midDry];
         } else {
             videoSource.connect(outAnalyser);
         }
@@ -732,6 +971,33 @@
     var QUALITIES = ['auto', 'hd1080', 'hd720'];
     var SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
     var SLEEP_OPTIONS = [0, 15, 30, 60, 90];
+    var DIM_LEVELS = [0, 40, 70, 90];
+    function dimLevel() {
+        var v = parseInt(storageGet(DIM_KEY), 10);
+        return DIM_LEVELS.indexOf(v) >= 0 ? v : 0;
+    }
+    function applyDim() {
+        var lv = dimLevel();
+        var el = document.getElementById('ytmod-dim');
+        if (lv <= 0) {
+            if (el) el.style.opacity = '0';
+            return;
+        }
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'ytmod-dim';
+            (document.body || document.documentElement).appendChild(el);
+        }
+        el.style.opacity = String(lv / 100);
+    }
+    function cycleDim(dir) {
+        var idx = DIM_LEVELS.indexOf(dimLevel());
+        if (idx < 0) idx = 0;
+        var step = dir < 0 ? -1 : 1;
+        storageSet(DIM_KEY, String(DIM_LEVELS[(idx + step + DIM_LEVELS.length) % DIM_LEVELS.length]));
+        applyDim();
+    }
+    applyDim();
     var CAT_LABEL = {
         id: {
             sponsor: 'Sponsor',
@@ -784,8 +1050,19 @@
             micSub: 'Suara mikrofon ke speaker TV',
             micVol: 'Volume mikrofon',
             micVolSub: 'Volume suara mikrofon',
+            micEcho: 'Gema mikrofon',
+            micEchoSub: 'Tambahkan efek echo tipis pada mic',
             vocal: 'Hapus vokal',
             vocalSub: 'Buang vokal tengah lagu',
+            vocalStr: 'Kekuatan vokal',
+            vocalStrSub: 'Tingkat peredaman vokal tengah',
+            lrcSize: 'Ukuran lirik',
+            lrcSizeSub: 'Ukuran teks lirik karaoke',
+            sizeSmall: 'Kecil',
+            sizeMedium: 'Sedang',
+            sizeLarge: 'Besar',
+            dim: 'Layar redup',
+            dimSub: 'Gelapkan video (aman untuk OLED)',
             auto: 'Otomatis',
             quality: 'Kualitas video',
             qualitySub: 'Kunci resolusi stream',
@@ -840,8 +1117,19 @@
             micSub: 'Mic audio to the TV speakers',
             micVol: 'Microphone volume',
             micVolSub: 'Microphone audio level',
+            micEcho: 'Mic echo',
+            micEchoSub: 'Add a subtle echo effect to the mic',
             vocal: 'Remove vocals',
             vocalSub: 'Strip the center vocal from the song',
+            vocalStr: 'Vocal strength',
+            vocalStrSub: 'Amount of center vocal reduction',
+            lrcSize: 'Lyrics size',
+            lrcSizeSub: 'Karaoke lyrics text size',
+            sizeSmall: 'Small',
+            sizeMedium: 'Medium',
+            sizeLarge: 'Large',
+            dim: 'Dim screen',
+            dimSub: 'Darken the video (OLED-friendly)',
             auto: 'Auto',
             quality: 'Video quality',
             qualitySub: 'Lock the stream resolution',
@@ -1104,14 +1392,18 @@
         karaokeLines = [];
         karaokeIndex = -1;
         karaokeVid = null;
+        karaokePlain = false;
         removeKaraoke();
         stopMic();
+        applyDim();
         if (subTimer) {
             clearInterval(subTimer);
             subTimer = null;
         }
         lastQualityKey = '';
         qualityBusyUntil = 0;
+        lastSkip = null;
+        skipIgnoreUntil = 0;
         applySpeed();
         if (videoSource) applyVocal();
         var vid = videoIdFromHash();
@@ -1135,18 +1427,21 @@
     }
     function activeCount() {
         var n = 0;
+        if (adBlockEnabled()) n++;
         if (sbEnabled()) n++;
         if (karaokeEnabled()) n++;
         if (micEnabled()) n++;
+        if (micEchoEnabled()) n++;
         if (vocalEnabled()) n++;
         if (clockEnabled()) n++;
+        if (dimLevel() > 0) n++;
         if (autonavEnabled()) n++;
         return n;
     }
     function tabRows(id) {
         var rows = [];
         if (id === 'block') {
-            rows.push({ label: t('adBlock'), sub: t('adBlockSub'), value: t('on'), kind: 'info' });
+            rows.push({ label: t('adBlock'), sub: t('adBlockSub'), on: adBlockEnabled(), kind: 'toggle', change: function () { setAdBlockEnabled(!adBlockEnabled()); } });
             rows.push({ label: t('sponsor'), sub: t('sbSub'), on: sbEnabled(), kind: 'toggle', change: function () { setSbEnabled(!sbEnabled()); refreshSb(); } });
             rows.push({ label: t('categories'), sub: wantedCategories().length + '/' + CATS.length + ' ' + t('catSub'), value: '\u25b8', kind: 'submenu', change: function () { menuPage = 'categories'; menuIndex = 0; menuScrollY = 0; renderMenu(); } });
             rows.push({ label: t('segmentsNow'), sub: segments.length + ' ' + t('segments'), value: '', kind: 'info' });
@@ -1158,12 +1453,16 @@
             rows.push({ label: t('sleep'), sub: t('sleepSub'), value: sleepLabel(), kind: 'value', change: cycleSleep });
         } else if (id === 'karaoke') {
             rows.push({ label: t('karaoke'), sub: t('karaokeSub'), on: karaokeEnabled(), kind: 'toggle', change: function () { setKaraoke(!karaokeEnabled()); } });
+            rows.push({ label: t('lrcSize'), sub: t('lrcSizeSub'), value: lyricsSizeLabel(), kind: 'value', change: cycleLyricsSize });
             rows.push({ label: t('sync'), sub: t('syncSub'), value: offsetLabel(), kind: 'value', change: function (dir) { adjustLrcOffset(dir); } });
             rows.push({ label: t('vocal'), sub: t('vocalSub'), on: vocalEnabled(), kind: 'toggle', change: function () { setVocal(!vocalEnabled()); } });
+            rows.push({ label: t('vocalStr'), sub: t('vocalStrSub'), value: Math.round(vocalStrength() * 100) + '%', kind: 'value', change: cycleVocalStrength });
             rows.push({ label: t('mic'), sub: t('micSub'), on: micEnabled(), kind: 'toggle', change: function () { setMic(!micEnabled()); } });
             rows.push({ label: t('micVol'), sub: t('micVolSub'), value: Math.round(micGainValue() * 100) + '%', kind: 'value', change: cycleMicGain });
+            rows.push({ label: t('micEcho'), sub: t('micEchoSub'), on: micEchoEnabled(), kind: 'toggle', change: function () { setMicEcho(!micEchoEnabled()); } });
         } else {
             rows.push({ label: t('clock'), sub: t('clockSub'), on: clockEnabled(), kind: 'toggle', change: function () { setClockEnabled(!clockEnabled()); } });
+            rows.push({ label: t('dim'), sub: t('dimSub'), value: dimLevel() > 0 ? dimLevel() + '%' : t('off'), kind: 'value', change: cycleDim });
             rows.push({ label: t('language'), sub: t('langSub'), value: lang() === 'id' ? 'Indonesia' : 'English', kind: 'value', change: function () { storageSet(LANG_KEY, lang() === 'id' ? 'en' : 'id'); } });
             rows.push({ label: t('reset'), sub: t('resetSub'), value: '', kind: 'action', change: resetSettings });
             rows.push({ label: t('close'), sub: t('closeSub'), value: '', kind: 'action', change: function () { closeMenu(); } });
@@ -1265,7 +1564,7 @@
         menuTabsEl.className = 'm-tabs';
         var foot = document.createElement('div');
         foot.className = 'm-foot';
-        foot.textContent = 'by:ar_sep';
+        foot.textContent = 'by:ar_sep \u00b7 v2.4.0';
         side.appendChild(menuTitleEl);
         side.appendChild(menuSubEl);
         side.appendChild(menuTabsEl);
@@ -1667,6 +1966,16 @@
             if (!once(KEY_BLUE)) return;
             toast('Memuat ulang...');
             try { window.opener.postMessage({ action: 'reload' }, '*'); } catch (_) {}
+        } else if (evt.keyCode === KEY_REWIND) {
+            if (lastSkip && Date.now() - lastSkip.at < 8000) {
+                var vidEl = document.querySelector('video');
+                if (vidEl && isFinite(lastSkip.from)) {
+                    vidEl.currentTime = lastSkip.from;
+                    skipIgnoreUntil = Date.now() + 10000;
+                    toast('Batal lewati ' + lastSkip.category);
+                    lastSkip = null;
+                }
+            }
         }
     }, true);
 
@@ -1697,6 +2006,12 @@
         lang: lang,
         segments: function () { return segments.slice(); },
         currentVideoId: function () { return currentVideoId; },
-        isAdUrl: isAdUrl
+        isAdUrl: isAdUrl,
+        adBlockEnabled: adBlockEnabled,
+        dimLevel: dimLevel,
+        lyricsSize: lyricsSize,
+        vocalStrength: vocalStrength,
+        micEchoEnabled: micEchoEnabled,
+        buildLyricQueries: buildLyricQueries
     };
 })();

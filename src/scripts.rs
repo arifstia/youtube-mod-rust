@@ -197,6 +197,13 @@ mod tests {
         assert!(s.contains("ytmod_sleep_until"), "sleep timer: {s}");
         assert!(s.contains("ytmod_lang"), "bahasa menu: {s}");
         assert!(s.contains("Pengaturan direset"), "reset pengaturan: {s}");
+        assert!(s.contains("ytmod_adblock_enabled"), "adblock toggle key: {s}");
+        assert!(s.contains("ytmod_dim"), "dim key: {s}");
+        assert!(s.contains("ytmod_lrc_size"), "lyrics size key: {s}");
+        assert!(s.contains("ytmod_vocal_strength"), "vocal strength key: {s}");
+        assert!(s.contains("ytmod_mic_echo"), "mic echo key: {s}");
+        assert!(s.contains("MediaRewind"), "undo skip key: {s}");
+        assert!(s.contains("tabKaraoke"), "karaoke tab: {s}");
         assert!(!s.contains("@foxreis/tizentube"), "tanpa dependensi tizentube: {s}");
     }
 }

@@ -28,6 +28,14 @@ fn log_err(context: &str, err: &JsValue) {
     web_sys::console::log_1(&JsValue::from(format!("[youtube_loader] {context}: {err:?}")));
 }
 
+fn set_status(msg: &str) {
+    if let Some(doc) = get_window().document() {
+        if let Some(el) = doc.get_element_by_id("ytmod-status") {
+            el.set_text_content(Some(msg));
+        }
+    }
+}
+
 fn get_window() -> Window {
     web_sys::window().expect("window tidak tersedia")
 }
@@ -125,8 +133,14 @@ fn open_app() {
                 do_thing().await;
             });
         }
-        Ok(None) => log_err("window.open diblokir", &JsValue::NULL),
-        Err(err) => log_err("window.open gagal", &err),
+        Ok(None) => {
+            log_err("window.open diblokir", &JsValue::NULL);
+            set_status("Jendela aplikasi diblokir. Tekan OK/klik untuk membuka ulang.");
+        }
+        Err(err) => {
+            log_err("window.open gagal", &err);
+            set_status("Gagal membuka jendela aplikasi. Tekan OK/klik untuk mencoba lagi.");
+        }
     }
 }
 
@@ -141,6 +155,7 @@ async fn do_thing() {
         Ok(v) => v,
         Err(err) => {
             log_err("fetch youtube.com/tv reject", &err);
+            set_status("Gagal memuat YouTube TV. Periksa koneksi internet, lalu tekan OK/klik untuk mencoba lagi.");
             return;
         }
     };

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html bgcolor="black">
+<html style="background:#000;">
 
     <head>
         <meta charset="UTF-8">
@@ -7,13 +7,17 @@
         <title>YouTube Mod Rust</title>
     </head>
 
-    <body>
+    <body style="margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;">
+
+        <div id="ytmod-status" style="font-size:20px;opacity:0.85;text-align:center;padding:24px;">Memuat YouTube TV...</div>
 
         <script type="module">
             import init from "./pkg/youtube_loader.js";
 
             init().catch(function (err) {
                 console.error("[youtube_loader] init gagal:", err);
+                var el = document.getElementById("ytmod-status");
+                if (el) el.textContent = "Gagal memuat modul aplikasi.";
             });
         </script>
 

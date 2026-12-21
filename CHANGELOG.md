@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-22
+
+### Added
+
+- Ad-blocking toggle, screen dim level, lyrics font size, microphone echo and vocal-removal strength in the settings menu.
+- Skip undo with the Rewind key (restores the position for 8 seconds after a skip).
+- Plain-lyrics fallback when no synced lyrics exist, spread across the video duration.
+- Loading and error status on the loader screen, and a version label in the settings sidebar.
+
+### Fixed
+
+- Better lyric matching: cleaner titles and author names, several query variants, and channel-name dedupe.
+
 ## [2.3.10] - 2026-12-22
 
 ### Changed
