@@ -1,66 +1,97 @@
 # YouTube Mod Rust (Tizen TV)
 
-Loader YouTube TV untuk Samsung Tizen TV, ditulis ulang dalam Rust dan
-dikompilasi ke WebAssembly, lalu dipaketkan sebagai widget `.wgt`.
+**English** | [Bahasa Indonesia](README.id.md)
 
-Proyek ini adalah bentuk “loader/wrapper”: aplikasi membuka `https://www.youtube.com/tv`
-dan menyisipkan script Tizen (tombol Exit remote) serta modul
-`@foxreis/tizentube` (jsdelivr) — bukan klien YouTube resmi.
+A YouTube TV loader for Samsung Tizen TVs, rewritten in Rust, compiled to
+WebAssembly, and packaged as a Tizen `.wgt` widget.
 
-## Fitur
+This project is a “loader/wrapper”: the app opens `https://www.youtube.com/tv`
+and injects a Tizen script (remote Exit button) plus the
+`@foxreis/tizentube` module (jsdelivr) — it is not an official YouTube client.
 
-- Loader Rust → WASM (`wasm-bindgen`, target `web`) di dalam paket Tizen `.wgt`.
-- Tombol **Exit** remote menutup aplikasi dengan benar (`tizen.application`).
-- Jam digital kecil di pojok kanan atas (HH:MM, lokal device).
-  - Toggle **ON/OFF** dengan tombol **Merah** (ColorF0Red) di remote.
-  - Status disimpan di `localStorage` (`ytmod_clock_enabled`).
-- Ikon aplikasi: `icon.png` (512×512).
+## Features
 
-## Identitas paket (config.xml)
+- Rust → WASM loader (`wasm-bindgen`, `web` target) inside a Tizen `.wgt` package.
+- The remote **Exit** button closes the app properly (`tizen.application`).
+- Small digital clock in the top-right corner (HH:MM, device local time).
+  - Toggle **ON/OFF** with the **Red** button (ColorF0Red) on the remote.
+  - State is stored in `localStorage` (`ytmod_clock_enabled`).
+- App icon: `icon.png` (512×512).
 
-- Nama: `YouTube Mod Rust`
+## Package identity (`config.xml`)
+
+- Name: `YouTube Mod Rust`
 - Widget id: `https://github.com/arifstia/youtube-mod-rust`
 - Application id: `AyYTRust01.YouTubeModRust` (package `AyYTRust01`)
 - Version: `1.1.0`
 - Profile: `tv-samsung` (required Tizen 2.4+)
 
-## Struktur
+## How it works
 
-| File | Fungsi |
+1. `index.html` loads the WASM module (`./pkg/youtube_loader.js`).
+2. On start, the Rust code registers listeners: page click, `message`
+   (`action === 'exit'`), and a 1500 ms interval that checks whether the child
+   window still exposes `tizen` (reloads if it disappeared).
+3. Clicking the page opens an `about:blank` popup window named `app`, fetches
+   `https://www.youtube.com/tv`, parses the HTML, and appends two scripts to
+   `<head>`: the injected script (URL/hash `history.replaceState`, Exit/Red
+   remote keys, clock + toast) and a `type="module"` import of the tizentube
+   user script.
+4. The serialized document is written into the popup via
+   `document.open()/write()/close()`.
+5. Pressing Exit posts `{action: 'exit'}` to the opener, which closes the popup
+   and calls `tizen.application.getCurrentApplication().exit()`.
+
+## Structure
+
+| File | Purpose |
 |---|---|
-| `src/lib.rs` | Entry point crate |
-| `src/loader.rs` | Logika loader (fetch/parse/sisipkan script/tulis ke window) |
-| `src/scripts.rs` | Teks script injeksi + unit test |
-| `index.html` | Glue pemuat WASM (`./pkg/youtube_loader.js`) |
-| `config.xml` | Manifest Tizen widget |
-| `icon.png` | Ikon aplikasi |
-| `build.sh` | Build WASM lalu paketkan `.wgt` |
-| `package.py` | Zip folder `dist/` menjadi `.wgt` |
+| `src/lib.rs` | Crate entry point |
+| `src/loader.rs` | Loader logic (fetch/parse/inject script/write to window) |
+| `src/scripts.rs` | Injected script text + unit tests |
+| `index.html` | WASM loader glue (`./pkg/youtube_loader.js`) |
+| `config.xml` | Tizen widget manifest |
+| `icon.png` | App icon |
+| `build.sh` | Build WASM, then package the `.wgt` |
+| `package.py` | Zip the `dist/` folder into a `.wgt` |
 
 ## Build
 
-Prasyarat: `rustup` (profil minimal), target `wasm32-unknown-unknown`, dan
-`wasm-bindgen` CLI dengan versi yang sama seperti di `Cargo.lock` (saat ini 0.2.130).
+Prerequisites: `rustup` (minimal profile), the `wasm32-unknown-unknown` target,
+and the `wasm-bindgen` CLI at the same version as in `Cargo.lock` (currently
+0.2.130).
 
 ```bash
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
-bash build.sh        # menghasilkan youtube-mod-rust.wgt (unsigned)
-cargo test           # unit test template script
+bash build.sh        # produces youtube-mod-rust.wgt (unsigned)
+cargo test           # script template unit tests
 ```
 
-`build.sh` mengarahkan `CARGO_TARGET_DIR` ke `$HOME/.cache/youtube-dummy-rust-target`
-dan membatasi `CARGO_BUILD_JOBS=1` (aman untuk device resource terbatas).
+`build.sh` points `CARGO_TARGET_DIR` to `$HOME/.cache/youtube-dummy-rust-target`
+and limits `CARGO_BUILD_JOBS=1` (safe for resource-constrained devices).
+
+Build output:
+
+- `youtube-mod-rust.wgt` — the unsigned widget package
+- `dist/` — static files + `dist/pkg/youtube_loader.js` + `youtube_loader_bg.wasm`
 
 ## Install (Samsung TV)
 
-Paket `.wgt` yang dihasilkan **unsigned**. Untuk instalasi di TV, gunakan jalur yang
-sesuai device kamu (mis. Tizen Homebrew / tab Upload) seperti pada paket `.wgt` unsigned
-umumnya. Untuk jalur distribusi resmi/berbeda bisa diperlukan penandatanganan dengan
-sertifikat Samsung lewat Tizen Studio/CLI.
+The generated `.wgt` is **unsigned**. To install it on a TV, use the path that
+fits your device (e.g. Tizen Homebrew / the Upload tab), as with unsigned `.wgt`
+packages in general. For official or other distribution channels, signing with a
+Samsung certificate via Tizen Studio/CLI may be required.
 
-## Catatan
+A prebuilt widget is attached to the
+[latest release](https://github.com/arifstia/youtube-mod-rust/releases).
 
-- Perilaku runtime bergantung pada `youtube.com/tv` dan CDN jsdelivr
-  (`@foxreis/tizentube`). Konten YouTube mengikuti yang disajikan server YouTube.
-- Pemanggilan API Tizen dilakukan lewat interop JS dari WASM (web-sys/js-sys).
-- Proyek ini tidak berafiliasi dengan Google/YouTube/Samsung.
+## Notes
+
+- Runtime behaviour depends on `youtube.com/tv` and the jsdelivr CDN
+  (`@foxreis/tizentube`). YouTube content is whatever the YouTube servers serve.
+- Tizen API calls are made through JS interop from WASM (web-sys/js-sys).
+- This project is not affiliated with Google/YouTube/Samsung.
+
+## License
+
+[MIT](LICENSE)
