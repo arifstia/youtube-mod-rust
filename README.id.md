@@ -4,7 +4,7 @@
 
 # YouTube Mod Rust
 
-**YouTube TV tanpa iklan untuk Samsung Tizen TV — ditulis dalam Rust, dikompilasi ke WebAssembly, dikemas jadi widget `.wgt`.**
+**YouTube TV tanpa iklan + SponsorBlock untuk Samsung Tizen TV — ditulis dalam Rust, dikompilasi ke WebAssembly, dikemas jadi widget `.wgt`.**
 
 [![Release](https://img.shields.io/github/v/release/arifstia/youtube-mod-rust?style=for-the-badge&color=e11d48)](https://github.com/arifstia/youtube-mod-rust/releases/latest)
 [![Lisensi](https://img.shields.io/github/license/arifstia/youtube-mod-rust?style=for-the-badge&color=2563eb)](LICENSE)
@@ -19,11 +19,20 @@
 
 ## ✨ Yang kamu dapat
 
-- 🚫 **Tanpa iklan (No ads)** — respons player dibersihkan dari slot iklan
-  sebelum YouTube TV sempat memutarnya. Script injeksi mem-patch `JSON.parse`
-  untuk membuang `adPlacements`, `adSlots`, `playerAds`, `adBreakHeartbeatParams`
-  dan `paidContentOverlay`. Tetap jalan bersama setelan **Ad Block** milik
-  TizenTube (aktif secara default).
+- 🚫 **Tanpa iklan (No ads)** — dua lapis, keduanya di kode injeksi kita sendiri:
+  - script injeksi mem-patch `JSON.parse` untuk membuang `adPlacements`,
+    `adSlots`, `playerAds`, `adBreakHeartbeatParams` dan `paidContentOverlay`
+    dari respons player;
+  - TV user script memblokir request `fetch`/XHR ke host iklan yang dikenal
+    (`doubleclick.net`, `googlesyndication.com`, `googleadservices.com`,
+    `adservice.google.com`, `2mdn.net`).
+- ⏭ **SponsorBlock** — mengambil segmen skip untuk video yang sedang diputar
+  dari `sponsor.ajay.app` lalu melewatinya otomatis. Kategori aktif default:
+  `sponsor`, `selfpromo`, `interaction`, `intro`, `outro`, `preview`,
+  `music_offtopic` (`filler` mati). Toggle dengan tombol **Hijau**; override
+  disimpan di `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
+- 🧩 **TV user script sendiri** — tanpa CDN eksternal atau script pihak ketiga:
+  semuanya ada di `src/tv_user.js` dan di-embed ke WASM saat kompilasi.
 - ⏻ **Tombol Exit berfungsi** — tombol **Exit** remote menutup aplikasi dengan
   benar lewat `tizen.application.getCurrentApplication().exit()`, bukan
   meninggalkan jendela zombie.
@@ -34,6 +43,15 @@
   handle window) ditulis di Rust dan dikompilasi dengan `wasm-bindgen`.
 - 📦 **Satu paket `.wgt`** — widget Tizen siap pasang (profil `tv-samsung`),
   sudah tersedia di [halaman rilis](https://github.com/arifstia/youtube-mod-rust/releases/latest).
+
+### 🎮 Tombol remote
+
+| Tombol | Aksi |
+|---|---|
+| **Exit** | Tutup aplikasi (`tizen.application`) |
+| **Merah** | Toggle jam digital ON/OFF |
+| **Hijau** | Toggle SponsorBlock ON/OFF |
+| **Biru** | Muat ulang YouTube TV dengan injeksi segar |
 
 ## 🚀 Mulai cepat
 
@@ -54,24 +72,26 @@
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `1.2.0` |
+| Version | `2.0.0` |
 | Profile | `tv-samsung` (required Tizen 2.4+) |
 
 ## ⚙️ Cara kerja
 
 1. `index.html` memuat modul WASM (`./pkg/youtube_loader.js`).
 2. Saat start, kode Rust mendaftarkan listener: klik halaman, `message`
-   (`action === 'exit'`), dan interval 1500 ms yang memeriksa apakah jendela
-   anak masih punya objek `tizen` (reload bila hilang).
+   (`action === 'exit'`, `action === 'reload'`), dan interval 1500 ms yang
+   memeriksa apakah jendela anak masih punya objek `tizen` (reload bila hilang).
 3. Klik pada halaman membuka jendela popup `about:blank` bernama `app`,
    fetch `https://www.youtube.com/tv`, parse HTML, lalu menambahkan dua script
-   ke `<head>`: script injeksi (`history.replaceState` URL/hash, patch
-   `JSON.parse` pembuang iklan, tombol remote Exit/Merah, jam + toast) dan
-   import `type="module"` untuk user script tizentube.
+   inline ke `<head>`: script injeksi inti (`history.replaceState` URL/hash,
+   patch `JSON.parse` pembuang iklan, tombol remote Exit/Merah, jam + toast)
+   dan TV user script kita (`src/tv_user.js`: SponsorBlock, blokir request
+   iklan, shortcut Hijau/Biru).
 4. Dokumen hasil serialisasi ditulis ke popup lewat
    `document.open()/write()/close()`.
 5. Menekan Exit mengirim `{action: 'exit'}` ke opener, yang menutup popup dan
-   memanggil `tizen.application.getCurrentApplication().exit()`.
+   memanggil `tizen.application.getCurrentApplication().exit()`; tombol Biru
+   mengirim `{action: 'reload'}` yang membuka ulang popup dengan injeksi segar.
 
 ## 🗂️ Struktur proyek
 
@@ -79,7 +99,8 @@
 |---|---|
 | `src/lib.rs` | Entry point crate |
 | `src/loader.rs` | Logika loader (fetch/parse/sisipkan script/tulis ke window) |
-| `src/scripts.rs` | Teks script injeksi (patch no-ads, jam, tombol) + unit test |
+| `src/scripts.rs` | Teks script injeksi inti (patch no-ads, jam, tombol) + unit test |
+| `src/tv_user.js` | TV user script: SponsorBlock, blokir request iklan, shortcut tombol |
 | `index.html` | Glue pemuat WASM (`./pkg/youtube_loader.js`) |
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
@@ -108,16 +129,18 @@ Hasil build:
 
 ## 📝 Catatan
 
-- Perilaku runtime bergantung pada `youtube.com/tv` dan CDN jsdelivr
-  (`@foxreis/tizentube`). Konten YouTube mengikuti yang disajikan server YouTube.
+- Perilaku runtime bergantung pada `youtube.com/tv` dan API SponsorBlock
+  (`sponsor.ajay.app`). Konten YouTube mengikuti yang disajikan server YouTube.
 - Pemanggilan API Tizen dilakukan lewat interop JS dari WASM (web-sys/js-sys).
 - Proyek ini tidak berafiliasi dengan Google/YouTube/Samsung.
 
 ## 🙏 Kredit
 
-- [TizenTube](https://github.com/reisxd/TizenTube) (`@foxreis/tizentube`) —
-  user script TV yang membuat YouTube TV nyaman di Tizen, termasuk dukungan
-  Ad Block dan SponsorBlock.
+- [SponsorBlock](https://sponsor.ajay.app/) oleh Ajay Ramachandran — segmen skip
+  crowd-sourced dan API publik yang dipakai di sini.
+- [TizenTube](https://github.com/reisxd/TizenTube) — inspirasi untuk tweak sisi
+  Tizen. Proyek ini tidak lagi memuat TizenTube; TV user script-nya sendiri
+  (`src/tv_user.js`) sudah di-embed di dalam widget.
 - [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) serta `web-sys`/`js-sys`
   untuk jembatan Rust ↔ JS.
 

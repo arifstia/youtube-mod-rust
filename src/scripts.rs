@@ -1,6 +1,7 @@
 //! Teks script yang disuntikkan ke halaman YouTube hasil fetch.
 //! Berbasis script index.html asli, ditambah pembuang iklan (patch JSON.parse)
-//! dan jam digital kecil (toggle).
+//! dan jam digital kecil (toggle), plus TV user script kita sendiri
+//! (`tv_user.js`: SponsorBlock, blokir request iklan, shortcut remote).
 
 /// Script pertama: arahkan URL ke youtube.com/tv#<hash>, buang iklan dari
 /// respons player (patch JSON.parse), daftarkan tombol Exit/Red pada remote
@@ -102,25 +103,38 @@ pub fn inject_script(hash: &str) -> String {
     render();
     setInterval(render, 1000);
 
-    document.addEventListener('keydown', function(evt) {
+    var lastKeyCode = 0;
+    var lastKeyAt = 0;
+    function once(code) {
+        var now = Date.now();
+        if (code === lastKeyCode && now - lastKeyAt < 300) return false;
+        lastKeyCode = code;
+        lastKeyAt = now;
+        return true;
+    }
+
+    window.addEventListener('keydown', function(evt) {
         if (evt.keyCode === EXIT) {
+            if (!once(EXIT)) return;
             window.opener.postMessage({action: 'exit'}, '*');
             return;
         }
         if (evt.keyCode === RED) {
+            if (!once(RED)) return;
             var on = !enabled();
             setEnabled(on);
             render();
             toast(on ? 'Jam: ON' : 'Jam: OFF');
         }
-    });
+    }, true);
 })();"#;
     TEMPLATE.replace("__HASH__", hash)
 }
 
-/// Script kedua (module): impor userScript dari paket @foxreis/tizentube.
-pub fn module_script_text() -> &'static str {
-    "import('https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.min.js')"
+/// Script kedua: TV user script milik proyek sendiri (SponsorBlock, blokir
+/// request iklan, shortcut remote). Di-embed saat kompilasi dari `src/tv_user.js`.
+pub fn user_script_text() -> &'static str {
+    include_str!("tv_user.js")
 }
 
 #[cfg(test)]
@@ -151,8 +165,13 @@ mod tests {
     }
 
     #[test]
-    fn module_script_loads_tizentube() {
-        let s = module_script_text();
-        assert!(s.contains("@foxreis/tizentube/dist/userScript.min.js"), "module: {s}");
+    fn user_script_has_adblock_and_sponsorblock() {
+        let s = user_script_text();
+        assert!(s.contains("sponsor.ajay.app/api/skipSegments"), "sponsorblock api: {s}");
+        assert!(s.contains("doubleclick.net"), "ad host: {s}");
+        assert!(s.contains("v.currentTime = s.end"), "skip logic: {s}");
+        assert!(s.contains("ytmod_sb_enabled"), "storage key: {s}");
+        assert!(s.contains("ColorF0Green"), "green key: {s}");
+        assert!(!s.contains("@foxreis/tizentube"), "tanpa dependensi tizentube: {s}");
     }
 }

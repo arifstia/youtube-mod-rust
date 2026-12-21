@@ -1,7 +1,7 @@
 //! Loader utama: padanan Rust dari seluruh script pada index.html asli.
 //!
 //! Alur: buka window 'app' (about:blank) -> fetch youtube.com/tv ->
-//! parse HTML -> suntikkan script Tizen + module tizentube ke <head> ->
+//! parse HTML -> suntikkan script Tizen + TV user script kita ke <head> ->
 //! tulis hasil parse ke window baru. Interval memantau app.tizen dan
 //! reload bila hilang. Pesan 'exit' (dari tombol Exit remote) menutup
 //! aplikasi lewat tizen.application.
@@ -12,7 +12,7 @@ use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 use web_sys::{MessageEvent, Window};
 
-use crate::scripts::{inject_script, module_script_text};
+use crate::scripts::{inject_script, user_script_text};
 
 const HASH: &str = "/";
 const YT_TV_URL: &str = "https://www.youtube.com/tv";
@@ -204,24 +204,21 @@ async fn do_thing() {
         return;
     }
 
-    // Script 2 (module): impor userScript tizentube.
+    // Script 2: TV user script milik proyek sendiri (SponsorBlock, blokir
+    // request iklan, shortcut remote) — di-embed dari src/tv_user.js.
     let script2 = match parsed.create_element("script") {
         Ok(el) => el,
         Err(err) => {
-            log_err("createElement(script module) gagal", &err);
+            log_err("createElement(script user) gagal", &err);
             return;
         }
     };
-    if let Err(err) = script2.set_attribute("type", "module") {
-        log_err("setAttribute type=module gagal", &err);
-        return;
-    }
     if let Err(err) = js_sys::Reflect::set(
         script2.as_ref(),
         &JsValue::from("textContent"),
-        &JsValue::from(module_script_text()),
+        &JsValue::from(user_script_text()),
     ) {
-        log_err("set textContent script module gagal", &err);
+        log_err("set textContent user script gagal", &err);
         return;
     }
     if let Err(err) = head.append_child(&script2) {
@@ -282,12 +279,15 @@ pub fn start() {
     }
     on_click.forget();
 
-    // window.addEventListener('message', ... action === 'exit' -> exit()).
+    // window.addEventListener('message', ... action === 'exit' -> exit(),
+    // action === 'reload' -> buka ulang window app dengan injeksi segar).
     let on_message: Closure<dyn FnMut(MessageEvent)> = Closure::new(|event: MessageEvent| {
         let data = event.data();
         if let Ok(action) = reflect_get(&data, "action") {
-            if action.as_string().as_deref() == Some("exit") {
-                exit_app();
+            match action.as_string().as_deref() {
+                Some("exit") => exit_app(),
+                Some("reload") => reload(),
+                _ => {}
             }
         }
     });

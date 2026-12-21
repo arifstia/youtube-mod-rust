@@ -4,7 +4,7 @@
 
 # YouTube Mod Rust
 
-**Ad-free YouTube TV for Samsung Tizen TVs — written in Rust, compiled to WebAssembly, packaged as a `.wgt` widget.**
+**Ad-free, SponsorBlock-powered YouTube TV for Samsung Tizen TVs — written in Rust, compiled to WebAssembly, packaged as a `.wgt` widget.**
 
 [![Release](https://img.shields.io/github/v/release/arifstia/youtube-mod-rust?style=for-the-badge&color=e11d48)](https://github.com/arifstia/youtube-mod-rust/releases/latest)
 [![License](https://img.shields.io/github/license/arifstia/youtube-mod-rust?style=for-the-badge&color=2563eb)](LICENSE)
@@ -19,10 +19,20 @@
 
 ## ✨ What you get
 
-- 🚫 **No ads** — player responses are scrubbed of ad slots before YouTube TV can
-  play them. The injected script patches `JSON.parse` to strip `adPlacements`,
-  `adSlots`, `playerAds`, `adBreakHeartbeatParams` and `paidContentOverlay`.
-  Works alongside TizenTube's own **Ad Block** setting (enabled by default).
+- 🚫 **No ads** — two layers, both in our own injected code:
+  - the injected script patches `JSON.parse` to strip `adPlacements`,
+    `adSlots`, `playerAds`, `adBreakHeartbeatParams` and `paidContentOverlay`
+    from player responses;
+  - the TV user script drops `fetch`/XHR requests to known ad hosts
+    (`doubleclick.net`, `googlesyndication.com`, `googleadservices.com`,
+    `adservice.google.com`, `2mdn.net`).
+- ⏭ **SponsorBlock** — fetches skip segments for the current video from
+  `sponsor.ajay.app` and auto-skips them. Categories enabled by default:
+  `sponsor`, `selfpromo`, `interaction`, `intro`, `outro`, `preview`,
+  `music_offtopic` (`filler` off). Toggle with the **Green** button; overrides
+  are stored in `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
+- 🧩 **Own TV user script** — no external CDN or third-party script: everything
+  lives in `src/tv_user.js` and is embedded into the WASM at compile time.
 - ⏻ **Working Exit button** — the remote's **Exit** key closes the app properly
   via `tizen.application.getCurrentApplication().exit()` instead of leaving a
   zombie window behind.
@@ -33,6 +43,15 @@
   injection, window handling) is Rust compiled with `wasm-bindgen`.
 - 📦 **Single `.wgt` package** — drop-in Tizen widget (`tv-samsung` profile),
   prebuilt on the [releases page](https://github.com/arifstia/youtube-mod-rust/releases/latest).
+
+### 🎮 Remote buttons
+
+| Button | Action |
+|---|---|
+| **Exit** | Close the app (`tizen.application`) |
+| **Red** | Toggle the digital clock ON/OFF |
+| **Green** | Toggle SponsorBlock ON/OFF |
+| **Blue** | Reload YouTube TV with a fresh injection |
 
 ## 🚀 Quick start
 
@@ -54,24 +73,27 @@
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `1.2.0` |
+| Version | `2.0.0` |
 | Profile | `tv-samsung` (required Tizen 2.4+) |
 
 ## ⚙️ How it works
 
 1. `index.html` loads the WASM module (`./pkg/youtube_loader.js`).
 2. On start, the Rust code registers listeners: page click, `message`
-   (`action === 'exit'`), and a 1500 ms interval that checks whether the child
-   window still exposes `tizen` (reloads if it disappeared).
+   (`action === 'exit'`, `action === 'reload'`), and a 1500 ms interval that
+   checks whether the child window still exposes `tizen` (reloads if it
+   disappeared).
 3. Clicking the page opens an `about:blank` popup window named `app`, fetches
-   `https://www.youtube.com/tv`, parses the HTML, and appends two scripts to
-   `<head>`: the injected script (URL/hash `history.replaceState`, ad-stripping
-   `JSON.parse` patch, Exit/Red remote keys, clock + toast) and a
-   `type="module"` import of the tizentube user script.
+   `https://www.youtube.com/tv`, parses the HTML, and appends two inline
+   scripts to `<head>`: the core injected script (URL/hash
+   `history.replaceState`, ad-stripping `JSON.parse` patch, Exit/Red remote
+   keys, clock + toast) and our TV user script (`src/tv_user.js`: SponsorBlock,
+   ad-request blocking, Green/Blue shortcuts).
 4. The serialized document is written into the popup via
    `document.open()/write()/close()`.
 5. Pressing Exit posts `{action: 'exit'}` to the opener, which closes the popup
-   and calls `tizen.application.getCurrentApplication().exit()`.
+   and calls `tizen.application.getCurrentApplication().exit()`; Blue posts
+   `{action: 'reload'}` which re-opens the popup with fresh injection.
 
 ## 🗂️ Project structure
 
@@ -79,7 +101,8 @@
 |---|---|
 | `src/lib.rs` | Crate entry point |
 | `src/loader.rs` | Loader logic (fetch/parse/inject script/write to window) |
-| `src/scripts.rs` | Injected script text (no-ads patch, clock, keys) + unit tests |
+| `src/scripts.rs` | Injected core script text (no-ads patch, clock, keys) + unit tests |
+| `src/tv_user.js` | TV user script: SponsorBlock, ad-request blocking, key shortcuts |
 | `index.html` | WASM loader glue (`./pkg/youtube_loader.js`) |
 | `config.xml` | Tizen widget manifest |
 | `icon.png` | App icon (512×512) |
@@ -109,16 +132,18 @@ Build output:
 
 ## 📝 Notes
 
-- Runtime behaviour depends on `youtube.com/tv` and the jsdelivr CDN
-  (`@foxreis/tizentube`). YouTube content is whatever the YouTube servers serve.
+- Runtime behaviour depends on `youtube.com/tv` and the SponsorBlock API
+  (`sponsor.ajay.app`). YouTube content is whatever the YouTube servers serve.
 - Tizen API calls are made through JS interop from WASM (web-sys/js-sys).
 - This project is not affiliated with Google/YouTube/Samsung.
 
 ## 🙏 Credits
 
-- [TizenTube](https://github.com/reisxd/TizenTube) (`@foxreis/tizentube`) — the
-  TV user script that makes YouTube TV usable on Tizen, including its Ad Block
-  and SponsorBlock support.
+- [SponsorBlock](https://sponsor.ajay.app/) by Ajay Ramachandran — crowd-sourced
+  skip segments and the public API used here.
+- [TizenTube](https://github.com/reisxd/TizenTube) — inspiration for the
+  Tizen-side tweaks. This project no longer loads TizenTube; its own TV user
+  script (`src/tv_user.js`) is embedded in the widget.
 - [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) and `web-sys`/`js-sys`
   for the Rust ↔ JS bridge.
 
