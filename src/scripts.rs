@@ -172,6 +172,7 @@ mod tests {
         assert!(s.contains("v.currentTime = s.end"), "skip logic: {s}");
         assert!(s.contains("ytmod_sb_enabled"), "storage key: {s}");
         assert!(s.contains("ColorF0Green"), "green key: {s}");
+        assert!(s.contains("yt-formatted-string{background-color:transparent !important;}"), "transparent judul: {s}");
         assert!(!s.contains("@foxreis/tizentube"), "tanpa dependensi tizentube: {s}");
     }
 }

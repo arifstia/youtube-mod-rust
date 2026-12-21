@@ -4,6 +4,7 @@
  * Injected into the YouTube TV document by the Rust loader. Provides:
  *  - SponsorBlock: fetch segments from sponsor.ajay.app and auto-skip them.
  *  - Ad request blocking: drop requests to known ad hosts (fetch + XHR).
+ *  - UI cleanup: no black boxes behind watch-overlay titles/metadata.
  *  - Remote shortcuts: Green = SponsorBlock ON/OFF, Blue = reload the app.
  *
  * Settings live in localStorage:
@@ -67,6 +68,23 @@
         }
         return CAT_DEFAULT[cat] !== false;
     }
+
+    /* ---------- UI cleanup ---------- */
+
+    // YouTube TV paints a solid black box behind the title and channel metadata
+    // on the watch overlay. Make those backgrounds transparent and add a soft
+    // shadow so the white text stays readable over bright video frames.
+    function injectStyle() {
+        if (document.getElementById('ytmod-tv-style')) return;
+        var st = document.createElement('style');
+        st.id = 'ytmod-tv-style';
+        st.textContent =
+            'yt-formatted-string{background-color:transparent !important;}' +
+            '.app-quality-root .k0HoAc yt-formatted-string{' +
+            'text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.7) !important;}';
+        (document.head || document.documentElement).appendChild(st);
+    }
+    injectStyle();
 
     /* ---------- ad request blocking ---------- */
 

@@ -35,6 +35,9 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
   are stored in `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
 - 🧩 **Own TV user script** — no external CDN or third-party script: everything
   lives in `src/tv_user.js` and is embedded into the WASM at compile time.
+- 🔤 **Clean watch overlay** — YouTube TV's black background box behind the
+  video title and channel metadata is made transparent, with a soft text shadow
+  so the white text stays readable over bright frames.
 - ⏻ **Working Exit button** — the remote's **Exit** key closes the app properly
   via `tizen.application.getCurrentApplication().exit()` instead of leaving a
   zombie window behind.
@@ -118,7 +121,7 @@ over SDB. The widget targets the `tv-samsung` profile (Tizen 2.4+). Orsay TVs
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.0.0` |
+| Version | `2.0.1` |
 | Profile | `tv-samsung` (required Tizen 2.4+) |
 
 ## 👤 About this project
