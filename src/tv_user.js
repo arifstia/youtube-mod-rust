@@ -7,11 +7,14 @@
  *  - UI cleanup: no black boxes behind watch-overlay titles/metadata, dots,
  *    timestamps and controls (strips YouTube TV's low-end `app-quality-root`
  *    profile plus a few targeted overrides).
+ *  - Settings menu on TV: Yellow opens an overlay to toggle SponsorBlock,
+ *    each skip category and the clock, navigable with the remote.
  *  - Remote shortcuts: Green = SponsorBlock ON/OFF, Blue = reload the app.
  *
  * Settings live in localStorage:
- *  - ytmod_sb_enabled     '0' disables SponsorBlock (default: enabled)
- *  - ytmod_sb_categories  JSON object overriding category defaults
+ *  - ytmod_sb_enabled      '0' disables SponsorBlock (default: enabled)
+ *  - ytmod_sb_categories   JSON object overriding category defaults
+ *  - ytmod_clock_enabled   '0' hides the clock (default: shown)
  */
 (function () {
     'use strict';
@@ -41,10 +44,23 @@
     ];
     var TOAST_ID = 'ytmod-tv-toast';
     var KEY_GREEN = 404;
+    var KEY_YELLOW = 405;
     var KEY_BLUE = 406;
+    var KEY_LEFT = 37;
+    var KEY_UP = 38;
+    var KEY_RIGHT = 39;
+    var KEY_DOWN = 40;
+    var KEY_ENTER = 13;
+    var KEY_ESC = 27;
+    var KEY_BACK = 10009;
 
-    try { tizen.tvinputdevice.registerKey('ColorF0Green'); } catch (_) {}
-    try { tizen.tvinputdevice.registerKey('ColorF0Blue'); } catch (_) {}
+    // Tizen names the colour keys ColorF0Red / ColorF1Green / ColorF2Yellow /
+    // ColorF3Blue. Registering the wrong name fails silently, so try each one
+    // independently and keep going if a firmware does not know a key.
+    var COLOR_KEYS = ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue'];
+    for (var ck = 0; ck < COLOR_KEYS.length; ck++) {
+        try { tizen.tvinputdevice.registerKey(COLOR_KEYS[ck]); } catch (_) {}
+    }
 
     function storageGet(k) {
         try { return localStorage.getItem(k); } catch (_) { return null; }
@@ -294,6 +310,201 @@
 
     setInterval(skipTick, 250);
 
+    /* ---------- settings menu ---------- */
+
+    // Yellow opens a small overlay so everything can be changed from the
+    // couch: SponsorBlock master switch, every skip category and the clock.
+    // Arrow keys move, Left/Right/OK change, Back closes.
+    var MENU_ID = 'ytmod-tv-menu';
+    var CLOCK_KEY = 'ytmod_clock_enabled';
+    var CAT_LABEL = {
+        sponsor: 'Sponsor',
+        selfpromo: 'Promosi sendiri',
+        interaction: 'Minta interaksi',
+        intro: 'Intro',
+        outro: 'Outro',
+        preview: 'Preview',
+        music_offtopic: 'Musik non-topik',
+        filler: 'Filler'
+    };
+    var menuEl = null;
+    var menuList = null;
+    var menuIndex = 0;
+    var menuGuardUntil = 0;
+
+    function clockEnabled() {
+        return storageGet(CLOCK_KEY) !== '0';
+    }
+    function setClockEnabled(v) {
+        storageSet(CLOCK_KEY, v ? '1' : '0');
+    }
+    function categoryOverrides() {
+        var raw = storageGet(CAT_KEY);
+        if (!raw) return {};
+        try {
+            var o = JSON.parse(raw);
+            return o && typeof o === 'object' ? o : {};
+        } catch (_) {
+            return {};
+        }
+    }
+    function setCategoryEnabled(cat, v) {
+        var o = categoryOverrides();
+        o[cat] = !!v;
+        storageSet(CAT_KEY, JSON.stringify(o));
+    }
+    function reloadSegments() {
+        var vid = currentVideoId || videoIdFromHash();
+        if (!vid) return;
+        delete cache[vid];
+        delete requested[vid];
+        segments = [];
+        if (sbEnabled()) loadSegments(vid);
+    }
+
+    function menuRows() {
+        var rows = [];
+        rows.push({
+            label: 'SponsorBlock',
+            value: sbEnabled() ? 'AKTIF' : 'MATI',
+            change: function () {
+                setSbEnabled(!sbEnabled());
+                refreshSb();
+            }
+        });
+        for (var i = 0; i < CATS.length; i++) {
+            (function (cat) {
+                rows.push({
+                    label: 'Kategori: ' + (CAT_LABEL[cat] || cat),
+                    value: categoryEnabled(cat) ? 'AKTIF' : 'MATI',
+                    change: function () {
+                        setCategoryEnabled(cat, !categoryEnabled(cat));
+                        reloadSegments();
+                    }
+                });
+            })(CATS[i]);
+        }
+        rows.push({
+            label: 'Jam digital',
+            value: clockEnabled() ? 'AKTIF' : 'MATI',
+            change: function () { setClockEnabled(!clockEnabled()); }
+        });
+        rows.push({
+            label: 'Tutup',
+            value: '',
+            change: function () { closeMenu(); }
+        });
+        return rows;
+    }
+
+    function ensureMenu() {
+        if (menuEl) return;
+        menuEl = document.createElement('div');
+        menuEl.id = MENU_ID;
+        menuEl.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;' +
+            'z-index:2147483646;display:none;align-items:center;justify-content:center;' +
+            'background:rgba(0,0,0,.55);font-family:Arial,sans-serif;';
+        var panel = document.createElement('div');
+        panel.style.cssText = 'width:640px;max-width:86%;background:rgba(15,15,15,.97);' +
+            'border:2px solid rgba(255,255,255,.25);border-radius:10px;' +
+            'padding:18px 22px;color:#f1f1f1;box-shadow:0 12px 40px rgba(0,0,0,.6);';
+        var title = document.createElement('div');
+        title.textContent = 'Pengaturan YouTube Mod';
+        title.style.cssText = 'font-size:24px;font-weight:bold;margin-bottom:14px;';
+        menuList = document.createElement('div');
+        var hint = document.createElement('div');
+        hint.textContent = 'Atas/Bawah: pilih  ·  Kiri/Kanan/OK: ubah  ·  Kembali: tutup';
+        hint.style.cssText = 'margin-top:14px;font-size:14px;color:rgba(255,255,255,.6);';
+        panel.appendChild(title);
+        panel.appendChild(menuList);
+        panel.appendChild(hint);
+        menuEl.appendChild(panel);
+        (document.body || document.documentElement).appendChild(menuEl);
+    }
+
+    function renderMenu() {
+        ensureMenu();
+        var rows = menuRows();
+        if (menuIndex >= rows.length) menuIndex = rows.length - 1;
+        if (menuIndex < 0) menuIndex = 0;
+        menuList.textContent = '';
+        for (var i = 0; i < rows.length; i++) {
+            var row = document.createElement('div');
+            row.style.cssText = 'display:flex;justify-content:space-between;' +
+                'align-items:center;padding:7px 12px;border-radius:6px;font-size:18px;' +
+                (i === menuIndex ? 'background:rgba(255,255,255,.22);' : '');
+            var label = document.createElement('span');
+            label.textContent = rows[i].label;
+            var value = document.createElement('span');
+            value.textContent = rows[i].value;
+            value.style.cssText = 'font-weight:bold;color:' +
+                (rows[i].value === 'MATI' ? 'rgba(255,255,255,.5)' : '#7ee787') + ';';
+            row.appendChild(label);
+            row.appendChild(value);
+            menuList.appendChild(row);
+        }
+    }
+
+    function menuOpen() {
+        return !!(menuEl && menuEl.style.display !== 'none');
+    }
+    function openMenu() {
+        ensureMenu();
+        menuIndex = 0;
+        menuEl.style.display = 'flex';
+        renderMenu();
+    }
+    function closeMenu() {
+        if (menuEl) menuEl.style.display = 'none';
+    }
+    function menuMove(delta) {
+        var len = menuRows().length;
+        menuIndex = (menuIndex + delta + len) % len;
+        renderMenu();
+    }
+    function menuChange() {
+        var rows = menuRows();
+        var row = rows[menuIndex];
+        if (!row) return;
+        row.change();
+        if (menuOpen()) renderMenu();
+    }
+    function consume(evt) {
+        menuGuardUntil = Date.now() + 400;
+        evt.preventDefault();
+        evt.stopPropagation();
+        if (evt.stopImmediatePropagation) evt.stopImmediatePropagation();
+    }
+
+    window.addEventListener('keydown', function (evt) {
+        var code = evt.keyCode;
+        if (code === KEY_YELLOW) {
+            if (!once(KEY_YELLOW)) {
+                consume(evt);
+                return;
+            }
+            if (menuOpen()) closeMenu();
+            else openMenu();
+            consume(evt);
+            return;
+        }
+        if (!menuOpen()) return;
+        if (code === KEY_UP) menuMove(-1);
+        else if (code === KEY_DOWN) menuMove(1);
+        else if (code === KEY_LEFT || code === KEY_RIGHT || code === KEY_ENTER) menuChange();
+        else if (code === KEY_BACK || code === KEY_ESC) closeMenu();
+        consume(evt);
+    }, true);
+
+    // Swallow the matching keyup right after the menu handled a key, so
+    // YouTube does not act on it behind the overlay.
+    window.addEventListener('keyup', function (evt) {
+        if (menuOpen() || Date.now() < menuGuardUntil) {
+            evt.stopPropagation();
+            if (evt.stopImmediatePropagation) evt.stopImmediatePropagation();
+        }
+    }, true);
+
     /* ---------- remote shortcuts ---------- */
 
     var lastKeyCode = 0;
@@ -323,8 +534,13 @@
     /* ---------- test hooks (read-only / diagnostics) ---------- */
 
     window.__ytmod = {
-        version: 1,
+        version: 2,
         sbEnabled: sbEnabled,
+        categoryEnabled: categoryEnabled,
+        clockEnabled: clockEnabled,
+        menuOpen: menuOpen,
+        openMenu: openMenu,
+        closeMenu: closeMenu,
         segments: function () { return segments.slice(); },
         currentVideoId: function () { return currentVideoId; },
         isAdUrl: isAdUrl

@@ -171,11 +171,16 @@ mod tests {
         assert!(s.contains("doubleclick.net"), "ad host: {s}");
         assert!(s.contains("v.currentTime = s.end"), "skip logic: {s}");
         assert!(s.contains("ytmod_sb_enabled"), "storage key: {s}");
-        assert!(s.contains("ColorF0Green"), "green key: {s}");
+        assert!(s.contains("ColorF1Green"), "green key: {s}");
         assert!(s.contains("yt-formatted-string{background-color:transparent !important;}"), "transparent judul: {s}");
         assert!(s.contains("app-quality-root"), "strip app-quality-root: {s}");
         assert!(s.contains(".clJQEe{background-color:rgba(255,255,255,.1) !important;}"), "pill kanan: {s}");
         assert!(s.contains(".QFqCxd::before{background-color:transparent !important;}"), "titik metadata: {s}");
+        assert!(s.contains("ColorF2Yellow"), "yellow key: {s}");
+        assert!(s.contains("ColorF3Blue"), "blue key: {s}");
+        assert!(s.contains("ytmod-tv-menu"), "menu id: {s}");
+        assert!(s.contains("Kategori: "), "menu kategori: {s}");
+        assert!(s.contains("ytmod_clock_enabled"), "clock key: {s}");
         assert!(!s.contains("@foxreis/tizentube"), "tanpa dependensi tizentube: {s}");
     }
 }

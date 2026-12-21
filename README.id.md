@@ -33,6 +33,9 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   `sponsor`, `selfpromo`, `interaction`, `intro`, `outro`, `preview`,
   `music_offtopic` (`filler` mati). Toggle dengan tombol **Hijau**; override
   disimpan di `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
+- ⚙️ **Menu pengaturan di TV** — tekan **Kuning** untuk overlay tempat
+  menyalakan/mematikan SponsorBlock, tiap kategori skip, dan jam digital,
+  semuanya dari remote (Atas/Bawah pilih, Kiri/Kanan/OK ubah, Kembali tutup).
 - 🧩 **TV user script sendiri** — tanpa CDN eksternal atau script pihak ketiga:
   semuanya ada di `src/tv_user.js` dan di-embed ke WASM saat kompilasi.
 - 🔤 **Overlay watch bersih** — profil low-end `app-quality-root` milik YouTube
@@ -58,6 +61,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Exit** | Tutup aplikasi (`tizen.application`) |
 | **Merah** | Toggle jam digital ON/OFF |
 | **Hijau** | Toggle SponsorBlock ON/OFF |
+| **Kuning** | Buka/tutup menu pengaturan (SponsorBlock, kategori, jam) |
 | **Biru** | Muat ulang YouTube TV dengan injeksi segar |
 
 ## 📲 Cara instalasi
@@ -124,7 +128,7 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 2.4+). TV Orsay
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.0.2` |
+| Version | `2.1.1` |
 | Profile | `tv-samsung` (required Tizen 2.4+) |
 
 ## 👤 Tentang proyek ini
@@ -172,6 +176,7 @@ oleh [arifstia](https://github.com/arifstia).
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
 | `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
+| `CHANGELOG.md` | Riwayat rilis (format Keep a Changelog) |
 | `build.sh` | Build WASM lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
 
