@@ -178,7 +178,7 @@ dependencies = [
 
 [[package]]
 name = "youtube_loader"
-version = "1.0.0"
+version = "1.2.0"
 dependencies = [
  "js-sys",
  "wasm-bindgen",

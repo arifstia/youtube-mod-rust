@@ -1,10 +1,11 @@
 //! Teks script yang disuntikkan ke halaman YouTube hasil fetch.
-//! Berbasis script index.html asli, ditambah jam digital kecil (toggle).
+//! Berbasis script index.html asli, ditambah pembuang iklan (patch JSON.parse)
+//! dan jam digital kecil (toggle).
 
-/// Script pertama: arahkan URL ke youtube.com/tv#<hash>, daftarkan tombol
-/// Exit/Red pada remote Tizen, teruskan Exit ke opener, dan tampilkan jam
-/// digital kecil di pojok kanan atas (toggle tombol Merah, disimpan di
-/// localStorage).
+/// Script pertama: arahkan URL ke youtube.com/tv#<hash>, buang iklan dari
+/// respons player (patch JSON.parse), daftarkan tombol Exit/Red pada remote
+/// Tizen, teruskan Exit ke opener, dan tampilkan jam digital kecil di pojok
+/// kanan atas (toggle tombol Merah, disimpan di localStorage).
 pub fn inject_script(hash: &str) -> String {
     const TEMPLATE: &str = r#"history.replaceState({}, '', 'https://www.youtube.com/tv#__HASH__');
 
@@ -13,6 +14,25 @@ pub fn inject_script(hash: &str) -> String {
     var KEY = 'ytmod_clock_enabled';
     var EXIT = 10182;
     var RED = 403;
+
+    // No-ads: patch JSON.parse agar respons player tidak pernah memuat slot iklan.
+    if (!window.__ytmodAdBlock) {
+        window.__ytmodAdBlock = true;
+        var origParse = JSON.parse;
+        JSON.parse = function() {
+            var res = origParse.apply(this, arguments);
+            try {
+                if (res && typeof res === 'object') {
+                    if (Array.isArray(res.adPlacements)) res.adPlacements = [];
+                    if (Array.isArray(res.adSlots)) res.adSlots = [];
+                    if (res.playerAds) res.playerAds = false;
+                    if (res.adBreakHeartbeatParams) res.adBreakHeartbeatParams = '';
+                    if (res.paidContentOverlay) res.paidContentOverlay = null;
+                }
+            } catch (_) {}
+            return res;
+        };
+    }
 
     try { tizen.tvinputdevice.registerKey('Exit'); } catch (_) {}
     try { tizen.tvinputdevice.registerKey('ColorF0Red'); } catch (_) {}
@@ -117,6 +137,10 @@ mod tests {
         assert!(s.contains("ytmod-clock"), "clock id: {s}");
         assert!(s.contains("ColorF0Red"), "red key: {s}");
         assert!(s.contains("ytmod_clock_enabled"), "storage key: {s}");
+        assert!(s.contains("__ytmodAdBlock"), "adblock flag: {s}");
+        assert!(s.contains("res.adPlacements = []"), "strip adPlacements: {s}");
+        assert!(s.contains("res.adSlots = []"), "strip adSlots: {s}");
+        assert!(s.contains("res.playerAds = false"), "strip playerAds: {s}");
         assert!(!s.contains("__HASH__"), "placeholder harus terganti: {s}");
     }
 

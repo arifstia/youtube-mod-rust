@@ -9,9 +9,15 @@ Proyek ini adalah bentuk “loader/wrapper”: aplikasi membuka `https://www.you
 dan menyisipkan script Tizen (tombol Exit remote) serta modul
 `@foxreis/tizentube` (jsdelivr) — bukan klien YouTube resmi.
 
+![YouTube Mod Rust menampilkan YouTube TV, dengan jam digital di pojok kanan atas](screenshot.png)
+
 ## Fitur
 
 - Loader Rust → WASM (`wasm-bindgen`, target `web`) di dalam paket Tizen `.wgt`.
+- **Tanpa iklan (No ads)** — script injeksi mem-patch `JSON.parse` untuk membuang
+  slot iklan (`adPlacements`, `adSlots`, `playerAds`, `adBreakHeartbeatParams`,
+  `paidContentOverlay`) dari respons player. Tetap jalan bersama setelan
+  **Ad Block** milik TizenTube (aktif secara default).
 - Tombol **Exit** remote menutup aplikasi dengan benar (`tizen.application`).
 - Jam digital kecil di pojok kanan atas (HH:MM, lokal device).
   - Toggle **ON/OFF** dengan tombol **Merah** (ColorF0Red) di remote.
@@ -23,7 +29,7 @@ dan menyisipkan script Tizen (tombol Exit remote) serta modul
 - Nama: `YouTube Mod Rust`
 - Widget id: `https://github.com/arifstia/youtube-mod-rust`
 - Application id: `AyYTRust01.YouTubeModRust` (package `AyYTRust01`)
-- Version: `1.1.0`
+- Version: `1.2.0`
 - Profile: `tv-samsung` (required Tizen 2.4+)
 
 ## Cara kerja
@@ -34,9 +40,9 @@ dan menyisipkan script Tizen (tombol Exit remote) serta modul
    anak masih punya objek `tizen` (reload bila hilang).
 3. Klik pada halaman membuka jendela popup `about:blank` bernama `app`,
    fetch `https://www.youtube.com/tv`, parse HTML, lalu menambahkan dua script
-   ke `<head>`: script injeksi (`history.replaceState` URL/hash, tombol remote
-   Exit/Merah, jam + toast) dan import `type="module"` untuk user script
-   tizentube.
+   ke `<head>`: script injeksi (`history.replaceState` URL/hash, patch
+   `JSON.parse` pembuang iklan, tombol remote Exit/Merah, jam + toast) dan
+   import `type="module"` untuk user script tizentube.
 4. Dokumen hasil serialisasi ditulis ke popup lewat
    `document.open()/write()/close()`.
 5. Menekan Exit mengirim `{action: 'exit'}` ke opener, yang menutup popup dan
@@ -52,6 +58,7 @@ dan menyisipkan script Tizen (tombol Exit remote) serta modul
 | `index.html` | Glue pemuat WASM (`./pkg/youtube_loader.js`) |
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi |
+| `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
 | `build.sh` | Build WASM lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
 

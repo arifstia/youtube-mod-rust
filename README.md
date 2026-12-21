@@ -9,9 +9,15 @@ This project is a “loader/wrapper”: the app opens `https://www.youtube.com/t
 and injects a Tizen script (remote Exit button) plus the
 `@foxreis/tizentube` module (jsdelivr) — it is not an official YouTube client.
 
+![YouTube Mod Rust running YouTube TV, with the digital clock in the top-right corner](screenshot.png)
+
 ## Features
 
 - Rust → WASM loader (`wasm-bindgen`, `web` target) inside a Tizen `.wgt` package.
+- **No ads** — the injected script patches `JSON.parse` to strip ad slots
+  (`adPlacements`, `adSlots`, `playerAds`, `adBreakHeartbeatParams`,
+  `paidContentOverlay`) from player responses. Works alongside TizenTube's own
+  **Ad Block** setting (enabled by default).
 - The remote **Exit** button closes the app properly (`tizen.application`).
 - Small digital clock in the top-right corner (HH:MM, device local time).
   - Toggle **ON/OFF** with the **Red** button (ColorF0Red) on the remote.
@@ -23,7 +29,7 @@ and injects a Tizen script (remote Exit button) plus the
 - Name: `YouTube Mod Rust`
 - Widget id: `https://github.com/arifstia/youtube-mod-rust`
 - Application id: `AyYTRust01.YouTubeModRust` (package `AyYTRust01`)
-- Version: `1.1.0`
+- Version: `1.2.0`
 - Profile: `tv-samsung` (required Tizen 2.4+)
 
 ## How it works
@@ -34,9 +40,9 @@ and injects a Tizen script (remote Exit button) plus the
    window still exposes `tizen` (reloads if it disappeared).
 3. Clicking the page opens an `about:blank` popup window named `app`, fetches
    `https://www.youtube.com/tv`, parses the HTML, and appends two scripts to
-   `<head>`: the injected script (URL/hash `history.replaceState`, Exit/Red
-   remote keys, clock + toast) and a `type="module"` import of the tizentube
-   user script.
+   `<head>`: the injected script (URL/hash `history.replaceState`, ad-stripping
+   `JSON.parse` patch, Exit/Red remote keys, clock + toast) and a
+   `type="module"` import of the tizentube user script.
 4. The serialized document is written into the popup via
    `document.open()/write()/close()`.
 5. Pressing Exit posts `{action: 'exit'}` to the opener, which closes the popup
@@ -52,6 +58,7 @@ and injects a Tizen script (remote Exit button) plus the
 | `index.html` | WASM loader glue (`./pkg/youtube_loader.js`) |
 | `config.xml` | Tizen widget manifest |
 | `icon.png` | App icon |
+| `screenshot.png` | Screenshot of the loader running YouTube TV + clock |
 | `build.sh` | Build WASM, then package the `.wgt` |
 | `package.py` | Zip the `dist/` folder into a `.wgt` |
 
