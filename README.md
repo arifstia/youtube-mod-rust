@@ -15,9 +15,7 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![YouTube Mod Rust running YouTube TV, with the digital clock in the top-right corner](screenshot.png)
-
-![The YouTube Mod settings menu with its four tabs](settings-menu-v239.png)
+![The YouTube Mod settings menu over YouTube TV, with the digital clock in the top-right corner](settings-menu-v239.png)
 
 </div>
 
