@@ -17,7 +17,7 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 
 ![YouTube Mod Rust running YouTube TV, with the digital clock in the top-right corner](screenshot.png)
 
-![The YouTube Mod settings menu with its four tabs](settings-menu.png)
+![The YouTube Mod settings menu with its four tabs](settings-menu-v239.png)
 
 </div>
 
@@ -242,7 +242,7 @@ Build output:
   (`sponsor.ajay.app`) and LRCLIB (`lrclib.net`). YouTube content is whatever
   the YouTube servers serve.
 - Tizen API calls are made through JS interop from WASM (web-sys/js-sys).
-- This project is not affiliated with Google/YouTube/Samsung/Twitch.
+- This project is not affiliated with Google/YouTube/Samsung.
 
 ## 🙏 Acknowledgements
 

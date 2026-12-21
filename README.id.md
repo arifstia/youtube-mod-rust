@@ -17,7 +17,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 ![YouTube Mod Rust menampilkan YouTube TV, dengan jam digital di pojok kanan atas](screenshot.png)
 
-![Menu pengaturan YouTube Mod dengan empat tab](settings-menu.png)
+![Menu pengaturan YouTube Mod dengan empat tab](settings-menu-v239.png)
 
 </div>
 
