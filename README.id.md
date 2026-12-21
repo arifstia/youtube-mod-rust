@@ -17,6 +17,8 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 ![YouTube Mod Rust menampilkan YouTube TV, dengan jam digital di pojok kanan atas](screenshot.png)
 
+![Menu pengaturan di TV, dibuka dengan tombol Kuning: SponsorBlock, kategori skip, jam, kecepatan putar, sleep timer, bahasa, dan reset](settings-menu.png)
+
 </div>
 
 ## ✨ Yang kamu dapat
@@ -181,6 +183,7 @@ oleh [arifstia](https://github.com/arifstia).
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
 | `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
+| `settings-menu.png` | Screenshot menu pengaturan di TV |
 | `build.sh` | Build WASM lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
 

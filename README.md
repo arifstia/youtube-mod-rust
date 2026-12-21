@@ -17,6 +17,8 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 
 ![YouTube Mod Rust running YouTube TV, with the digital clock in the top-right corner](screenshot.png)
 
+![The on-TV settings menu, opened with the Yellow button: SponsorBlock, skip categories, clock, playback speed, sleep timer, language and reset](settings-menu.png)
+
 </div>
 
 ## ✨ What you get
@@ -182,6 +184,7 @@ repository by [arifstia](https://github.com/arifstia).
 | `config.xml` | Tizen widget manifest |
 | `icon.png` | App icon (512×512) |
 | `screenshot.png` | Screenshot of the loader running YouTube TV + clock |
+| `settings-menu.png` | Screenshot of the on-TV settings menu |
 | `build.sh` | Build WASM, then package the `.wgt` |
 | `package.py` | Zip the `dist/` folder into a `.wgt` |
 
