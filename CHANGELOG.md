@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.4.7] - 2026-12-23
+
+### Diperbaiki
+- **Blokir iklan Beranda/Browse (`Bersponsor • ...`, `Tekan lama untuk opsi iklan`) diperkuat**:
+  - `stripShortsAndAds` kini menelusuri `tvBrowseRenderer`, `tvSurfaceContentRenderer`, `horizontalListRenderer`, `gridRenderer`, `itemSectionRenderer`, `tiles`, dan `continuationItems` hingga kedalaman lebih dalam agar kartu iklan di beranda terhapus sejak dari respons JSON sebelum dirender.
+  - `isAdObject` kini mengenali lebih banyak renderer iklan YouTube TV (`adPlacementRenderer`, `promotedVideoRenderer`, `displayAdRenderer`, `brandVideoSingletonRenderer`, `TILE_CONTENT_TYPE_AD`, serta teks/URL `Bersponsor`, `Sponsored`, `Tekan lama untuk opsi iklan`, `aboutThisAd`, `yt.be/qr/`).
+  - `hideBrowseAdTiles` kini memindai kartu `ytlr-tile-renderer` secara langsung (tidak lagi berhenti di 800 elemen tersembunyi) dan mengenali karakter bullet `•` (`\u2022`) maupun titik tengah `·` (`\u00b7`).
+
 ## [2.4.6] - 2026-12-22
 
 ### Diubah & Diperbarui

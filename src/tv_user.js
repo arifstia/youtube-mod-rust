@@ -2271,7 +2271,7 @@
         menuTabsEl.className = 'm-tabs';
         var foot = document.createElement('div');
         foot.className = 'm-foot';
-        foot.textContent = 'by:ar_sep \u00b7 v2.4.6 (Tizen 5.0+)';
+        foot.textContent = 'by:ar_sep \u00b7 v2.4.7 (Tizen 5.0+)';
         side.appendChild(menuTitleEl);
         side.appendChild(menuSubEl);
         side.appendChild(menuTabsEl);
@@ -2605,14 +2605,49 @@
 
     if (!JSON.parse.__ytmodSettings) {
         var prevParse = JSON.parse;
+        var AD_BADGE_RE = /(?:^|[\s\u00b7\u2022|])(?:bersponsor|sponsored)(?:$|[\s\u00b7\u2022|])|tekan lama untuk opsi iklan|long press for ad options/i;
+        var AD_URL_RE = /googleadservices\.com|doubleclick\.net|\/pagead\/|aboutThisAd|yt\.be\/qr\//i;
+        function hasAdSignal(obj, d) {
+            if (!obj || d > 5) return false;
+            if (typeof obj === 'string') {
+                if (obj.length > 260) return false;
+                return AD_BADGE_RE.test(obj) || AD_URL_RE.test(obj);
+            }
+            if (typeof obj !== 'object') return false;
+            if (obj.isAd === true || obj.adClientParams || obj.adLoggingData || obj.adMetadata || obj.aboutThisAdEndpoint || obj.adInfo) return true;
+            if (obj.contentType === 'TILE_CONTENT_TYPE_AD') return true;
+            if (Array.isArray(obj)) {
+                for (var i = 0; i < obj.length && i < 12; i++) {
+                    if (hasAdSignal(obj[i], d + 1)) return true;
+                }
+                return false;
+            }
+            var keys = ['metadata', 'tileMetadataRenderer', 'lines', 'lineRenderer', 'items', 'badges', 'metadataBadgeRenderer', 'label', 'text', 'simpleText', 'runs', 'byline', 'longBylineText', 'shortBylineText', 'badge', 'adBadge', 'overlays', 'onSelectCommand', 'command', 'navigationEndpoint', 'urlEndpoint', 'aboutThisAd', 'rendererContext', 'accessibilityContext', 'tileRenderer'];
+            for (var k = 0; k < keys.length; k++) {
+                var val = obj[keys[k]];
+                if (val !== undefined && val !== null && hasAdSignal(val, d + 1)) return true;
+            }
+            return false;
+        }
         function isAdObject(obj) {
             if (!obj || typeof obj !== 'object') return false;
-            if (obj.isAd === true || obj.adClientParams || obj.adLoggingData) return true;
-            if (obj.adSlotRenderer || obj.inFeedAdLayoutRenderer || obj.promotedSparklesWebRenderer) return true;
+            if (obj.isAd === true || obj.adClientParams || obj.adLoggingData || obj.adMetadata || obj.aboutThisAdEndpoint) return true;
+            if (obj.adSlotRenderer || obj.inFeedAdLayoutRenderer || obj.promotedSparklesWebRenderer ||
+                obj.adPlacementRenderer || obj.promotedVideoRenderer || obj.compactPromotedVideoRenderer ||
+                obj.displayAdRenderer || obj.brandVideoSingletonRenderer || obj.brandVideoShelfRenderer ||
+                obj.feedAdMetadataViewModel || obj.tileAdMetadataRenderer || obj.actionCompanionAdRenderer ||
+                obj.linearAdSequenceRenderer || obj.sparkleAdRenderer || obj.mastheadAdRenderer ||
+                obj.statementBannerRenderer || obj.fullWidthSquareImageLayoutRenderer || obj.gridPromotedVideoRenderer) return true;
             var cmd = obj.command;
             if (cmd && cmd.reelWatchEndpoint && (cmd.reelWatchEndpoint.adClientParams || cmd.reelWatchEndpoint.adLoggingData)) return true;
             var pr = obj.playerResponse;
             if (pr && (pr.adPlacements && pr.adPlacements.length || pr.adSlots && pr.adSlots.length)) return true;
+            if (obj.tileRenderer && hasAdSignal(obj.tileRenderer, 0)) return true;
+            if (obj.compactVideoRenderer && hasAdSignal(obj.compactVideoRenderer, 0)) return true;
+            if (obj.richItemRenderer && hasAdSignal(obj.richItemRenderer, 0)) return true;
+            if (obj.gridVideoRenderer && hasAdSignal(obj.gridVideoRenderer, 0)) return true;
+            if (obj.videoRenderer && hasAdSignal(obj.videoRenderer, 0)) return true;
+            if (obj.contentType === 'TILE_CONTENT_TYPE_AD') return true;
             return false;
         }
         function isShortsObject(obj) {
@@ -2631,7 +2666,7 @@
             return false;
         }
         function stripShortsAndAds(node, depth) {
-            if (!node || typeof node !== 'object' || depth > 5) return;
+            if (!node || typeof node !== 'object' || depth > 10) return;
             var blockAds = adBlockEnabled();
             var hideShorts = !shortsEnabled();
             if (!blockAds && !hideShorts) return;
@@ -2652,7 +2687,7 @@
             if (Array.isArray(node.entries)) {
                 try { captureShortsEntries(node.entries); } catch (_) {}
             }
-            var arrKeys = ['contents', 'items', 'tabs', 'guideSections', 'sections'];
+            var arrKeys = ['contents', 'items', 'tabs', 'guideSections', 'sections', 'tiles', 'continuationItems', 'onResponseReceivedActions', 'onResponseReceivedEndpoints'];
             for (var ak = 0; ak < arrKeys.length; ak++) {
                 var arr = node[arrKeys[ak]];
                 if (Array.isArray(arr)) {
@@ -2661,19 +2696,28 @@
                         if (hideShorts && isShortsObject(it)) return false;
                         return true;
                     });
-                    if (depth < 3) {
-                        for (var i = 0; i < node[arrKeys[ak]].length && i < 30; i++) {
+                    if (depth < 7) {
+                        for (var i = 0; i < node[arrKeys[ak]].length && i < 60; i++) {
                             stripShortsAndAds(node[arrKeys[ak]][i], depth + 1);
                         }
                     }
                 }
             }
+            if (node.contents && !Array.isArray(node.contents)) stripShortsAndAds(node.contents, depth + 1);
+            if (node.tvBrowseRenderer) stripShortsAndAds(node.tvBrowseRenderer, depth + 1);
+            if (node.tvSurfaceContentRenderer) stripShortsAndAds(node.tvSurfaceContentRenderer, depth + 1);
+            if (node.content && typeof node.content === 'object') stripShortsAndAds(node.content, depth + 1);
             if (node.sectionListRenderer) stripShortsAndAds(node.sectionListRenderer, depth + 1);
+            if (node.horizontalListRenderer) stripShortsAndAds(node.horizontalListRenderer, depth + 1);
+            if (node.gridRenderer) stripShortsAndAds(node.gridRenderer, depth + 1);
+            if (node.itemSectionRenderer) stripShortsAndAds(node.itemSectionRenderer, depth + 1);
             if (node.richGridRenderer) stripShortsAndAds(node.richGridRenderer, depth + 1);
             if (node.twoColumnBrowseResultsRenderer) stripShortsAndAds(node.twoColumnBrowseResultsRenderer, depth + 1);
             if (node.singleColumnBrowseResultsRenderer) stripShortsAndAds(node.singleColumnBrowseResultsRenderer, depth + 1);
             if (node.shelfRenderer && node.shelfRenderer.content) stripShortsAndAds(node.shelfRenderer.content, depth + 1);
             if (node.tabRenderer && node.tabRenderer.content) stripShortsAndAds(node.tabRenderer.content, depth + 1);
+            if (node.appendContinuationItemsAction) stripShortsAndAds(node.appendContinuationItemsAction, depth + 1);
+            if (node.reloadContinuationItemsCommand) stripShortsAndAds(node.reloadContinuationItemsCommand, depth + 1);
         }
         var parseWrap = function () {
             var res = prevParse.apply(this, arguments);
@@ -2879,15 +2923,17 @@
         return best || vids[0] || null;
     }
 
+    var DOM_AD_TEXT_RE = /(?:^|[\s\u00b7\u2022|])(?:bersponsor|sponsored)\s*[\u00b7\u2022]|tekan lama untuk opsi iklan|long press for ad options/i;
     function hasVisibleSponsoredBadge() {
         try {
             var nodes = document.querySelectorAll('yt-formatted-string, span, div');
             var checked = 0;
-            for (var i = 0; i < nodes.length && checked < 600; i++) {
+            for (var i = 0; i < nodes.length && checked < 1000; i++) {
                 var el = nodes[i];
-                if (el.children && el.children.length > 0) continue;
+                if (el.children && el.children.length > 2) continue;
                 var txt = (el.textContent || '').trim();
-                if (txt === 'Bersponsor' || txt === 'Sponsored') {
+                if (txt.length > 160) continue;
+                if (txt === 'Bersponsor' || txt === 'Sponsored' || DOM_AD_TEXT_RE.test(txt)) {
                     var rect = el.getBoundingClientRect();
                     if (rect && rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight) {
                         return true;
@@ -2902,19 +2948,20 @@
     function hideBrowseAdTiles() {
         if (!adBlockEnabled()) return;
         try {
-            var els = document.querySelectorAll('yt-formatted-string, span, div');
-            var checked = 0;
-            for (var i = 0; i < els.length && checked < 800; i++) {
-                var el = els[i];
-                if (el.children && el.children.length > 0) continue;
-                var txt = (el.textContent || '').trim();
-                if (txt === 'Bersponsor' || txt === 'Sponsored' || txt.indexOf('Bersponsor \u00b7') === 0 || txt.indexOf('Sponsored \u00b7') === 0) {
-                    var card = el.closest ? el.closest('ytlr-tile-renderer, ytlr-ad-slot-renderer, ytlr-compact-video-renderer, ytlr-feed-nudge-renderer') : null;
-                    if (card && card.style && card.style.display !== 'none') {
-                        card.style.display = 'none';
-                    }
+            var explicitAds = document.querySelectorAll('ytlr-ad-slot-renderer, ytlr-ad-renderer, ytlr-in-feed-ad-layout-renderer, ytlr-promoted-sparkles-web-renderer, [data-type="ad"]');
+            for (var a = 0; a < explicitAds.length; a++) {
+                if (explicitAds[a].style && explicitAds[a].style.display !== 'none') {
+                    explicitAds[a].style.setProperty('display', 'none', 'important');
                 }
-                checked++;
+            }
+            var cards = document.querySelectorAll('ytlr-tile-renderer, ytlr-compact-video-renderer, ytlr-feed-nudge-renderer, ytlr-video-card-renderer');
+            for (var c = 0; c < cards.length; c++) {
+                var card = cards[c];
+                if (!card || (card.style && card.style.display === 'none')) continue;
+                var ct = card.textContent || '';
+                if (ct && (DOM_AD_TEXT_RE.test(ct) || /(?:^|\n)\s*(?:Bersponsor|Sponsored)\s*(?:\n|$)/.test(ct))) {
+                    card.style.setProperty('display', 'none', 'important');
+                }
             }
         } catch (_) {}
     }
