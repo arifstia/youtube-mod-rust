@@ -4,13 +4,13 @@
 
 # YouTube Mod Rust
 
-**YouTube TV tanpa iklan + SponsorBlock untuk Samsung Tizen TV — ditulis dalam Rust, dikompilasi ke WebAssembly, dikemas jadi widget `.wgt`.**
+**YouTube TV tanpa iklan + SponsorBlock untuk Samsung Tizen TV — loader & user script pure-ES5, dikemas jadi widget `.wgt` (Tizen 5.0+).**
 
 Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [![Release](https://img.shields.io/github/v/release/arifstia/youtube-mod-rust?style=for-the-badge&color=e11d48)](https://github.com/arifstia/youtube-mod-rust/releases/latest)
 [![Lisensi](https://img.shields.io/github/license/arifstia/youtube-mod-rust?style=for-the-badge&color=2563eb)](LICENSE)
-[![Rust → WASM](https://img.shields.io/badge/Rust-%E2%86%92%20WASM-dea584?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![JavaScript ES5](https://img.shields.io/badge/JavaScript-ES5-f7df1e?style=for-the-badge&logo=javascript&logoColor=black)](loader.js)
 [![Tizen tv-samsung](https://img.shields.io/badge/Tizen-tv--samsung-1428a0?style=for-the-badge)](config.xml)
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
@@ -33,7 +33,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   `sponsor`, `selfpromo`, `interaction`, `intro`, `outro`, `preview`,
   `music_offtopic` (`filler` mati). Toggle dengan tombol **Hijau**; override
   disimpan di `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
-- ⚙️ **Menu pengaturan di TV (4 tab)** — tekan **Kuning** (atau tahan **Hijau**
+- ⚙️ **Menu pengaturan di TV (5 tab)** — tekan **Kuning** (atau tahan **Hijau**
   1 detik, atau buka **YouTube Mod** di menu Setelan YouTube) untuk membuka
   overlay sidebar transparan yang bisa dinavigasi remote (`Atas/Bawah` pilih,
   `Kanan/OK` buka/ubah, `Kiri/Kanan` sesuaikan nilai, `Kembali` balik):
@@ -48,6 +48,9 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   - **🎨 Tampilan** — jam digital, kualitas thumbnail (`360p` / `720p` /
     `1080p`), bahasa menu (`Indonesia` / `English`), reset pengaturan, dan
     tutup.
+  - **⚡ Shorts** — tampilkan/sembunyikan Shorts (aplikasi memuat ulang otomatis
+    saat diubah), blokir iklan Shorts, tombol **Buka Shorts (Uji)**, dan
+    diagnostik Shorts (nama/versi client, mode halaman, User-Agent).
 - 🎤 **Mode karaoke** — lirik tersinkron dari [LRCLIB](https://lrclib.net) di
   atas video (baris aktif besar, baris berikutnya redup), dicocokkan dari judul
   dan durasi video, dengan offset sinkron per video (`-5,0 dtk` s.d. `+5,0 dtk`,
@@ -63,7 +66,8 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   `srcset`, tile CSS background, elemen yang didaur ulang, dan thumbnail di
   dalam shadow DOM, dengan fallback otomatis kalau ukurannya tidak tersedia.
 - 🧩 **TV user script sendiri** — tanpa CDN eksternal atau script pihak ketiga:
-  semuanya ada di `src/tv_user.js` dan di-embed ke WASM saat kompilasi.
+  semuanya ada di `tv_user.js` (salinan sumber di `src/tv_user.js`) dan
+  di-inject dari paket widget lokal saat runtime.
 - 🔤 **Overlay watch bersih** — profil low-end `app-quality-root` milik YouTube
   TV (yang memasang kotak hitam pekat di belakang judul, metadata channel, titik
   pemisah metadata, timestamp, dan tombol kontrol) dicabut, lalu pill ikon di
@@ -75,8 +79,10 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 - 🕒 **Jam digital** — jam HH:MM kecil di pojok kanan atas (waktu lokal device).
   Tekan tombol **Merah** di remote untuk toggle ON/OFF; statusnya diingat di
   `localStorage` (`ytmod_clock_enabled`).
-- 🦀 **Loader Rust → WASM** — seluruh loader (fetch, parse HTML, injeksi script,
-  handle window) ditulis di Rust dan dikompilasi dengan `wasm-bindgen`.
+- ⚡ **Loader pure-ES5** — `loader.js` berjalan di Tizen 5.0+ tanpa Rust/WASM.
+  Loader fetch `youtube.com/tv`, parse HTML, menyisipkan script mod ke jendela
+  popup, dan menyetel User-Agent Cobalt 26 lewat Tizen WebSetting supaya YouTube
+  Shorts muncul di Tizen 10 / Chromium 130.
 - 📦 **Satu paket `.wgt`** — widget Tizen siap pasang (profil `tv-samsung`),
   sudah tersedia di [halaman rilis](https://github.com/arifstia/youtube-mod-rust/releases/latest).
 
@@ -87,7 +93,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Exit** | Tutup aplikasi (`tizen.application`) |
 | **Merah** | Toggle jam digital ON/OFF |
 | **Hijau** | Toggle SponsorBlock ON/OFF |
-| **Kuning** | Buka/tutup menu pengaturan (Pemblokiran, Pemutaran, Karaoke, Tampilan) |
+| **Kuning** | Buka/tutup menu pengaturan (Pemblokiran, Pemutaran, Karaoke, Tampilan, Shorts) |
 | **Hijau** (tahan 1 dtk) | Buka menu pengaturan (cadangan kalau Kuning tidak terkirim) |
 | **Biru** | Muat ulang YouTube TV dengan injeksi segar |
 
@@ -146,7 +152,7 @@ apps2samsung-cli install youtube-mod-rust.wgt --tv 192.168.1.50
 
 Paket `.wgt`-nya **unsigned**. Kalau memasang tanpa Apps2Samsung, tanda tangani
 dulu dengan sertifikat Samsung di Tizen Studio / Tizen CLI, lalu kirim ke TV
-lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 6.5+). TV Orsay
+lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 5.0+). TV Orsay
 (sebelum 2015) tidak didukung.
 
 ### 🎮 Setelah terpasang
@@ -166,20 +172,22 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 6.5+). TV Orsay
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
 | Version | `2.4.6` |
-| Profile | `tv-samsung` (required Tizen 6.5+) |
+| Profile | `tv-samsung` (required Tizen 5.0+) |
 
 ## 👤 Tentang proyek ini
 
-**YouTube Mod Rust adalah proyek orisinal buatan saya sendiri.** Loader Rust
-(`src/loader.rs`, `src/scripts.rs`), script injeksi pembuang iklan dan jam,
-TV user script (`src/tv_user.js` — SponsorBlock, blokir request iklan, menu
-pengaturan, karaoke, mikrofon/hapus vokal, shortcut remote), manifest Tizen,
-serta skrip build/paket semuanya ditulis untuk repo ini oleh
-[arifstia](https://github.com/arifstia).
+**YouTube Mod Rust adalah proyek orisinal buatan saya sendiri.** Loader pure-ES5
+(`loader.js`), TV user script (`tv_user.js`, salinan sumber di `src/tv_user.js` —
+SponsorBlock, blokir request iklan, menu pengaturan, karaoke, mikrofon/hapus
+vokal, kontrol Shorts, shortcut remote), manifest Tizen, serta skrip build/paket
+semuanya ditulis untuk repo ini oleh [arifstia](https://github.com/arifstia).
 
 - **Bukan fork** dari proyek lain, dan bukan pembungkus script milik orang lain.
 - **Tidak ada script pihak ketiga yang dimuat saat runtime** — seluruh mod
-  (loader + TV user script) ikut di dalam WASM dan `.wgt`.
+  (loader + TV user script) ikut di dalam `.wgt`.
+- File Rust (`src/lib.rs`, `src/loader.rs`, `src/scripts.rs`, `Cargo.toml`,
+  `Cargo.lock`) disimpan dari implementasi Rust/WASM sebelumnya, tetapi tidak
+  dipakai oleh build pure-ES5 saat ini.
 - Layanan eksternal yang dihubungi hanya YouTube (`youtube.com/tv`), API publik
   SponsorBlock (`sponsor.ajay.app`) untuk segmen skip crowd-sourced, dan LRCLIB
   (`lrclib.net`) untuk lirik karaoke tersinkron.
@@ -187,75 +195,81 @@ serta skrip build/paket semuanya ditulis untuk repo ini oleh
 
 ## ⚙️ Cara kerja
 
-1. `index.html` memuat modul WASM (`./pkg/youtube_loader.js`).
-2. Saat start, kode Rust mendaftarkan listener: klik halaman, `message`
-   (`action === 'exit'`, `action === 'reload'`), dan interval 1500 ms yang
-   memeriksa apakah jendela anak masih punya objek `tizen` (reload bila hilang).
-3. Klik pada halaman membuka jendela popup `about:blank` bernama `app`,
-   fetch `https://www.youtube.com/tv`, parse HTML, lalu menambahkan dua script
-   inline ke `<head>`: script injeksi inti (`history.replaceState` URL/hash,
-   patch `JSON.parse` pembuang iklan, tombol remote Exit/Merah, jam + toast)
-   dan TV user script kita (`src/tv_user.js`: SponsorBlock, blokir request
-   iklan, menu pengaturan, karaoke, shortcut Hijau/Biru).
-4. Dokumen hasil serialisasi ditulis ke popup lewat
-   `document.open()/write()/close()`.
-5. Menekan Exit mengirim `{action: 'exit'}` ke opener, yang menutup popup dan
-   memanggil `tizen.application.getCurrentApplication().exit()`; tombol Biru
-   mengirim `{action: 'reload'}` yang membuka ulang popup dengan injeksi segar.
+1. `index.html` memuat `loader.js` (`<script src="loader.js">`) dan menampilkan
+   ikon aplikasi dengan status "Memuat YouTube..." / "Loading YouTube...".
+   Loader otomatis menjalankan YouTube setelah jeda singkat, atau saat halaman
+   diklik / tombol OK ditekan.
+2. Jika **Tampilkan Shorts** aktif (default), loader memanggil
+   `tizen.websetting.setUserAgentString` dengan User-Agent Cobalt 26. Ini membuat
+   YouTube TV menyajikan UI Shorts di Tizen 10 / Chromium 130; pemanggilan
+   dilewati jika API tidak tersedia.
+3. Loader mengambil `tv_user.js` lewat XHR (di-cache setelah load pertama),
+   fetch `https://www.youtube.com/tv`, parse HTML dengan `DOMParser`, lalu
+   menambahkan dua script inline ke `<head>`: perbaikan URL/hash
+   `history.replaceState` dan TV user script (`tv_user.js`: patch `JSON.parse`
+   pembuang iklan, jam, SponsorBlock, blokir request iklan, menu pengaturan,
+   karaoke, kontrol Shorts, shortcut Hijau/Biru).
+4. Popup `about:blank` bernama `yttv_app` dibuka, lalu dokumen hasil serialisasi
+   ditulis ke dalamnya lewat `document.open()/write()/close()`.
+5. Loader mendengarkan event `message` (`{action: 'exit'}` / `{action: 'reload'}`)
+   dan tombol remote (Enter menjalankan, tombol Exit keluar), serta menjalankan
+   watchdog tiap 3 detik (setelah masa tenggang 8 detik) yang menjalankan ulang
+   popup jika jendela tertutup atau kehilangan `tizen`. Menekan Exit menutup
+   popup dan memanggil `tizen.application.getCurrentApplication().exit()`;
+   tombol Biru mengirim `{action: 'reload'}` yang membuka ulang popup dengan
+   injeksi segar.
 
 ## 🗂️ Struktur proyek
 
 | File | Fungsi |
 |---|---|
-| `src/lib.rs` | Entry point crate |
-| `src/loader.rs` | Logika loader (fetch/parse/sisipkan script/tulis ke window) |
-| `src/scripts.rs` | Teks script injeksi inti (patch no-ads, jam, tombol) + unit test |
-| `src/tv_user.js` | TV user script: SponsorBlock, blokir request iklan, menu pengaturan, karaoke, mikrofon/hapus vokal, shortcut tombol |
-| `index.html` | Glue pemuat WASM (`./pkg/youtube_loader.js`) |
+| `loader.js` | Loader pure-ES5: Cobalt UA, fetch/parse/injeksi script, popup window, watchdog |
+| `tv_user.js` | TV user script aktif yang dibundel ke `.wgt`: blokir iklan, jam, SponsorBlock, menu pengaturan, karaoke, mikrofon/hapus vokal, kontrol Shorts, shortcut tombol |
+| `src/tv_user.js` | Salinan sumber dari `tv_user.js` |
+| `index.html` | Halaman loader (`<script src="loader.js">`) + layar status |
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
 | `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
-|  `settings-menu.png` | Screenshot menu pengaturan di TV |
-| `build.sh` | Build WASM lalu paketkan `.wgt` |
+| `settings-menu.png` | Screenshot menu pengaturan di TV |
+| `build.sh` | Salin file statis ke `dist/`, lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
+| `src/lib.rs`, `src/loader.rs`, `src/scripts.rs`, `Cargo.toml`, `Cargo.lock` | Loader Rust/WASM lama (disimpan sebagai referensi, tidak dipakai build saat ini) |
 
 ## 🔨 Build dari source
 
-Prasyarat: `rustup` (profil minimal), target `wasm32-unknown-unknown`, dan
-`wasm-bindgen` CLI dengan versi yang sama seperti di `Cargo.lock` (saat ini 0.2.130).
+Prasyarat: `bash` dan Python 3. Tidak perlu toolchain Rust atau `wasm-bindgen`.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 bash build.sh        # menghasilkan youtube-mod-rust.wgt (unsigned)
-cargo test           # unit test template script
 ```
 
-`build.sh` mengarahkan `CARGO_TARGET_DIR` ke `$HOME/.cache/youtube-dummy-rust-target`
-dan membatasi `CARGO_BUILD_JOBS=1` (aman untuk device resource terbatas).
+`build.sh` menyalin `config.xml`, `icon.png`, `index.html`, `loader.js`, dan
+`tv_user.js` ke `dist/`, lalu menjalankan `package.py` untuk membuat widget.
 
 Hasil build:
 
 - `youtube-mod-rust.wgt` — paket widget unsigned
-- `dist/` — file statis + `dist/pkg/youtube_loader.js` + `youtube_loader_bg.wasm`
+- `dist/` — `config.xml`, `icon.png`, `index.html`, `loader.js`, `tv_user.js`
 
 ## 📝 Catatan
 
 - Perilaku runtime bergantung pada `youtube.com/tv`, API SponsorBlock
   (`sponsor.ajay.app`), dan LRCLIB (`lrclib.net`). Konten YouTube mengikuti yang
   disajikan server YouTube.
-- Pemanggilan API Tizen dilakukan lewat interop JS dari WASM (web-sys/js-sys).
+- Pemanggilan API Tizen (`tizen.websetting`, `tizen.application`,
+  `tizen.tvinputdevice`) dilakukan langsung dari JavaScript.
 - Proyek ini tidak berafiliasi dengan Google/YouTube/Samsung.
 
 ## 🙏 Ucapan terima kasih
 
-Hanya layanan dan pustaka pihak ketiga yang memang dipakai proyek ini:
+Hanya layanan pihak ketiga yang dipakai proyek ini:
 
 - [SponsorBlock](https://sponsor.ajay.app/) — API publik dan data segmen
   kontribusi komunitas yang dipakai untuk skip.
 - [LRCLIB](https://lrclib.net) — API lirik tersinkron publik untuk mode karaoke.
-- [wasm-bindgen](https://github.com/rustwasm/wasm-bindgen) serta `web-sys`/`js-sys`
-  — jembatan Rust ↔ JS.
-- [Rust](https://www.rust-lang.org/) dan toolchain WebAssembly.
+
+Tidak ada pustaka JavaScript pihak ketiga yang dibundel; loader dan TV user
+script memakai ES5 murni serta API Web/Tizen standar.
 
 ## 📄 Lisensi
 
