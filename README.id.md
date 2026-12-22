@@ -44,8 +44,9 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
     timer (`15` / `30` / `60` / `90` menit).
   - **🎤 Karaoke** — tab khusus mode karaoke, sinkron lirik per video, hapus
     vokal, mikrofon, dan volume mikrofon.
-  - **🎨 Tampilan** — jam digital, bahasa menu (`Indonesia` / `English`), reset
-    pengaturan, dan tutup.
+  - **🎨 Tampilan** — jam digital, kualitas thumbnail (`360p` / `720p` /
+    `1080p`), bahasa menu (`Indonesia` / `English`), reset pengaturan, dan
+    tutup.
 - 🎤 **Mode karaoke** — lirik tersinkron dari [LRCLIB](https://lrclib.net) di
   atas video (baris aktif besar, baris berikutnya redup), dicocokkan dari judul
   dan durasi video, dengan offset sinkron per video (`-5,0 dtk` s.d. `+5,0 dtk`,
@@ -55,6 +56,10 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   stereo, sementara hanya sinyal tengah di rentang vokal (`220 Hz – 4,5 kHz`)
   yang ditekan. Termasuk monitoring mikrofon ke speaker TV dengan gain yang
   bisa diatur.
+- 🖼️ **Thumbnail lebih tajam** — thumbnail `ytimg` kecil dari YouTube TV
+  dinaikkan resolusinya (`360p` / `720p` / `1080p`, bisa dipilih), termasuk
+  `srcset`, tile CSS background, elemen yang didaur ulang, dan thumbnail di
+  dalam shadow DOM, dengan fallback otomatis kalau ukurannya tidak tersedia.
 - 🧩 **TV user script sendiri** — tanpa CDN eksternal atau script pihak ketiga:
   semuanya ada di `src/tv_user.js` dan di-embed ke WASM saat kompilasi.
 - 🔤 **Overlay watch bersih** — profil low-end `app-quality-root` milik YouTube
@@ -158,7 +163,7 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 6.5+). TV Orsay
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.4.0` |
+| Version | `2.4.4` |
 | Profile | `tv-samsung` (required Tizen 6.5+) |
 
 ## 👤 Tentang proyek ini

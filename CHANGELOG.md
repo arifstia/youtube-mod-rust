@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.4] - 2026-12-22
+
+### Added
+
+- Thumbnail quality setting (360p / 720p / 1080p, default 1080p) that upgrades ytimg thumbnails, including srcset, CSS background tiles, recycled elements and shadow DOM, with automatic fallback when a size is missing.
+- Polished settings UI: glass panel, pill values, danger/info row styles and transitions.
+
+### Fixed
+
+- Removed a duplicate legacy menu stylesheet that overrode the new design, and restored the watch-overlay and karaoke CSS.
+
 ## [2.4.0] - 2026-12-22
 
 ### Added

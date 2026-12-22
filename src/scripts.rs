@@ -204,6 +204,9 @@ mod tests {
         assert!(s.contains("ytmod_mic_echo"), "mic echo key: {s}");
         assert!(s.contains("MediaRewind"), "undo skip key: {s}");
         assert!(s.contains("tabKaraoke"), "karaoke tab: {s}");
+        assert!(s.contains("maxresdefault.jpg"), "thumbnail full hd: {s}");
+        assert!(s.contains("ytmod_thumb_quality"), "thumbnail quality key: {s}");
+        assert!(s.contains("thumbsUpgraded"), "thumbnail hook: {s}");
         assert!(!s.contains("@foxreis/tizentube"), "tanpa dependensi tizentube: {s}");
     }
 }

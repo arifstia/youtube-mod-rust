@@ -117,8 +117,57 @@
             '.app-quality-root .V7jTHe,.app-quality-root .g6XRz,.app-quality-root ytlr-progress-bar span{background-color:transparent !important;}' +
             '.app-quality-root .h51Ydb .QFqCxd::before,.app-quality-root ytlr-video-metadata-line span::before{background-color:transparent !important;}' +
             '.app-quality-root .UMztjd.CgA6bd:not(.lu66D):not(.A3hNWd):not(.uSQz4c){background-color:transparent !important;}' +
-            '.app-quality-root .k0HoAc yt-formatted-string{' +
-            'text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.7) !important;}' +
+            '.app-quality-root .k0HoAc yt-formatted-string{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.7) !important;}' +
+            '#ytmod-tv-menu,#ytmod-tv-menu *{box-sizing:border-box;}' +
+            '#ytmod-tv-menu{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483646;' +
+            'display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.58);' +
+            'font-family:SamsungOne,Roboto,Arial,Helvetica,sans-serif;}' +
+            '.m-shell{display:flex;width:62%;max-width:1080px;min-width:580px;height:74%;max-height:760px;' +
+            'background:rgba(22,22,28,.90);border:1px solid rgba(255,255,255,.10);border-radius:24px;' +
+            'overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.65);}' +
+            '.m-side{width:30%;max-width:290px;min-width:0;padding:24px 20px 18px;display:flex;flex-direction:column;' +
+            'background:rgba(14,14,18,.55);border-right:1px solid rgba(255,255,255,.08);}' +
+            '.m-title{font-size:26px;font-weight:bold;color:#fff;letter-spacing:.2px;}' +
+            '.m-sub{margin-top:6px;font-size:15px;color:#b8b8c8;}' +
+            '.m-tabs{margin-top:20px;flex:1;}' +
+            '.mtab{padding:12px 16px;margin-bottom:10px;border-radius:14px;background:rgba(255,255,255,.05);' +
+            'color:#e6e6f0;font-size:18px;font-weight:bold;border:2px solid transparent;' +
+            '-webkit-transition:background .15s ease,border-color .15s ease,color .15s ease;' +
+            'transition:background .15s ease,border-color .15s ease,color .15s ease;}' +
+            '.mtab.sel{background:rgba(167,139,250,.22);color:#efe8ff;border-color:rgba(167,139,250,.55);}' +
+            '.mtab.focus{background:#c9b8ff;color:#181622;border-color:#fff;}' +
+            '.m-foot{font-size:13px;color:#9f9fb0;padding-top:8px;}' +
+            '.m-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding:22px 22px 14px 20px;overflow:hidden;}' +
+            '.m-list-wrap{position:relative;flex:1 1 0%;min-height:0;height:0;display:flex;overflow:hidden;}' +
+            '.m-list{position:relative;flex:1 1 0%;min-height:0;min-width:0;overflow:hidden;padding-right:8px;}' +
+            '.m-track{position:relative;padding-bottom:16px;-webkit-transition:-webkit-transform .18s ease-out;transition:transform .18s ease-out;}' +
+            '.m-scrollbar{position:relative;flex:none;width:6px;border-radius:3px;background:rgba(255,255,255,.12);margin:2px 0 8px 6px;display:none;}' +
+            '.m-thumb{position:absolute;left:0;right:0;top:0;height:32px;border-radius:3px;background:rgba(201,184,255,.88);}' +
+            '.mcard{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);' +
+            'border-radius:14px;padding:13px 16px;margin-bottom:10px;border:2px solid transparent;' +
+            '-webkit-transition:background .15s ease,border-color .15s ease;transition:background .15s ease,border-color .15s ease;}' +
+            '.mcard.sel{border-color:#c9b8ff;background:rgba(124,92,255,.22);box-shadow:0 6px 20px rgba(0,0,0,.28);}' +
+            '.mcard.danger{background:rgba(239,68,68,.09);}' +
+            '.mcard.danger .mtitle{color:#fecaca;}' +
+            '.mcard.danger.sel{background:rgba(239,68,68,.24);border-color:#fca5a5;}' +
+            '.mcard.info{background:rgba(255,255,255,.03);opacity:.85;}' +
+            '.mtext{min-width:0;flex:1;overflow-wrap:break-word;}' +
+            '.mtitle{font-size:19px;font-weight:bold;color:#fff;}' +
+            '.msub{margin-top:4px;font-size:14px;color:#b8b8c8;line-height:1.3;}' +
+            '.mval{margin-left:14px;font-size:17px;font-weight:bold;color:#c9b8ff;white-space:nowrap;}' +
+            '.mval.mchev{font-size:22px;color:#e6e6f0;padding-right:4px;}' +
+            '.mval-pill{display:inline-flex;align-items:center;margin-left:14px;padding:5px 10px;border-radius:10px;' +
+            'background:rgba(255,255,255,.08);color:#e9dfff;font-size:16px;font-weight:bold;white-space:nowrap;}' +
+            '.mcard.sel .mval-pill{background:rgba(201,184,255,.22);color:#fff;}' +
+            '.marr{color:#a79bc9;font-size:13px;padding:0 6px;}' +
+            '.mcard.sel .marr{color:#fff;}' +
+            '.msw{position:relative;width:52px;height:28px;border-radius:14px;background:#5a5a68;flex:none;margin-left:16px;' +
+            '-webkit-transition:background .16s ease;transition:background .16s ease;}' +
+            '.msw.on{background:#7c5cff;}' +
+            '.mknob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;' +
+            '-webkit-transition:left .16s ease;transition:left .16s ease;}' +
+            '.msw.on .mknob{left:27px;}' +
+            '.m-hint{flex:none;padding-top:10px;margin-top:4px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:#c6c6d4;}' +
             '#ytmod-karaoke{position:fixed;left:0;right:0;bottom:140px;z-index:2147483600;' +
             'text-align:center;pointer-events:none;padding:0 60px;font-family:Arial,sans-serif;}' +
             '#ytmod-karaoke .yk-cur{font-size:42px;font-weight:bold;color:#fff;' +
@@ -166,6 +215,201 @@
         });
         bootObserver.observe(document.documentElement, { childList: true });
     }
+
+    /* ---------- thumbnail kualitas tinggi ---------- */
+
+    // YouTube TV sering memuat thumbnail resolusi kecil (default/mq/hq/sd)
+    // baik melalui <img src/srcset> maupun CSS background-image pada tile div.
+    // Naikkan ke maxresdefault (1080p) atau hq720 (720p) tanpa parameter ?sqp=
+    // dengan fallback otomatis bila file tidak tersedia atau mengembalikan 120x90.
+    var THUMB_ID_RE = /\/vi(?:_webp)?\/([A-Za-z0-9_-]{11})\//;
+    var THUMB_LOW_RE = /\/(default|hqdefault|mqdefault|sddefault)\.(jpg|webp|png)/;
+    var THUMB_BG_URL_RE = /url\((['"]?)(https?:\/\/i(?:\d)?\.ytimg\.com\/vi(?:_webp)?\/[^'")]+)\1\)/i;
+    var THUMB_QUALITY_KEY = 'ytmod_thumb_quality';
+    var THUMB_QUALITIES = ['360', '720', '1080'];
+    var thumbsUpgraded = 0;
+
+    function thumbQuality() {
+        var q = storageGet(THUMB_QUALITY_KEY);
+        return THUMB_QUALITIES.indexOf(q) >= 0 ? q : '1080';
+    }
+    function cycleThumbQuality(dir) {
+        var idx = THUMB_QUALITIES.indexOf(thumbQuality());
+        if (idx < 0) idx = 2;
+        var step = dir < 0 ? -1 : 1;
+        storageSet(THUMB_QUALITY_KEY, THUMB_QUALITIES[(idx + step + THUMB_QUALITIES.length) % THUMB_QUALITIES.length]);
+    }
+    function thumbFallbacks(q) {
+        if (q === '360') return ['hqdefault.jpg', 'mqdefault.jpg'];
+        if (q === '720') return ['hq720.jpg', 'sddefault.jpg', 'hqdefault.jpg'];
+        return ['maxresdefault.jpg', 'hq720.jpg', 'sddefault.jpg', 'hqdefault.jpg'];
+    }
+    function thumbQualityLabel(q) {
+        if (q === '1080') return 'Max (HD)';
+        return q + 'p';
+    }
+    function thumbUrlFor(id, file) {
+        return 'https://i.ytimg.com/vi/' + id + '/' + file;
+    }
+    function extractThumbId(url) {
+        if (!url || url.indexOf('ytimg.com') < 0) return null;
+        var m = THUMB_ID_RE.exec(url);
+        return m ? m[1] : null;
+    }
+    function applyThumbQuality(img) {
+        var id = img.__ytmodVideoId;
+        if (!id) return;
+        var files = thumbFallbacks(thumbQuality());
+        var q = thumbQuality();
+        img.__ytmodFiles = files;
+        img.__ytmodTry = 0;
+        img.__ytmodQuality = q;
+        if (img.removeAttribute && img.getAttribute && img.getAttribute('srcset')) {
+            try { img.removeAttribute('srcset'); } catch (_) {}
+        }
+        function tryNext() {
+            if (img.__ytmodVideoId !== id) return;
+            img.__ytmodTry++;
+            if (img.__ytmodTry < img.__ytmodFiles.length) {
+                var nextUrl = thumbUrlFor(id, img.__ytmodFiles[img.__ytmodTry]);
+                if (img.src !== nextUrl) img.src = nextUrl;
+            } else if (img.__ytmodOriginal) {
+                img.onerror = null;
+                img.onload = null;
+                if (img.src !== img.__ytmodOriginal) img.src = img.__ytmodOriginal;
+            } else {
+                img.onerror = null;
+                img.onload = null;
+            }
+        }
+        img.onerror = tryNext;
+        img.onload = function () {
+            // YouTube mengembalikan placeholder abu-abu 120x90 dengan HTTP 200
+            // jika maxresdefault.jpg / hq720.jpg tidak tersedia untuk video tsb.
+            if (img.naturalWidth && img.naturalWidth <= 120 && img.__ytmodTry < img.__ytmodFiles.length - 1) {
+                tryNext();
+            }
+        };
+        var target = thumbUrlFor(id, files[0]);
+        if (img.src !== target) img.src = target;
+    }
+    function upgradeThumb(img) {
+        var curSrc = img.src || (img.getAttribute && img.getAttribute('src')) || '';
+        var id = extractThumbId(curSrc);
+        if (!id) return;
+        var q = thumbQuality();
+        // Dukung elemen <img> yang di-recycle oleh YouTube TV untuk video baru.
+        if (img.__ytmodVideoId !== id) {
+            if (!THUMB_LOW_RE.test(curSrc) && q === '360') return;
+            img.__ytmodThumb = true;
+            img.__ytmodVideoId = id;
+            img.__ytmodOriginal = curSrc;
+            applyThumbQuality(img);
+            thumbsUpgraded++;
+        } else if (img.__ytmodQuality !== q || THUMB_LOW_RE.test(curSrc) && q !== '360') {
+            applyThumbQuality(img);
+        }
+    }
+    function probeAndSetBg(el, id, originalUrl, q) {
+        var files = thumbFallbacks(q);
+        var idx = 0;
+        el.__ytmodBgId = id;
+        el.__ytmodBgQuality = q;
+        el.__ytmodBgOrig = originalUrl;
+        function attempt() {
+            if (el.__ytmodBgId !== id || el.__ytmodBgQuality !== q) return;
+            if (idx >= files.length) {
+                el.style.backgroundImage = 'url("' + originalUrl + '")';
+                return;
+            }
+            var candidate = thumbUrlFor(id, files[idx]);
+            var probe = new Image();
+            probe.onload = function () {
+                if (el.__ytmodBgId !== id || el.__ytmodBgQuality !== q) return;
+                if (probe.naturalWidth && probe.naturalWidth <= 120 && idx < files.length - 1) {
+                    idx++;
+                    attempt();
+                    return;
+                }
+                el.style.backgroundImage = 'url("' + candidate + '")';
+            };
+            probe.onerror = function () {
+                if (el.__ytmodBgId !== id || el.__ytmodBgQuality !== q) return;
+                idx++;
+                attempt();
+            };
+            probe.src = candidate;
+        }
+        attempt();
+    }
+    function upgradeBgThumb(el) {
+        var st = el.style && el.style.backgroundImage;
+        if (!st || st.indexOf('ytimg.com') < 0) return;
+        var m = THUMB_BG_URL_RE.exec(st);
+        if (!m) return;
+        var rawUrl = m[2];
+        var id = extractThumbId(rawUrl);
+        if (!id) return;
+        var q = thumbQuality();
+        if (el.__ytmodBgId !== id) {
+            if (!THUMB_LOW_RE.test(rawUrl) && q === '360') return;
+            thumbsUpgraded++;
+            probeAndSetBg(el, id, rawUrl, q);
+        } else if (el.__ytmodBgQuality !== q) {
+            probeAndSetBg(el, id, el.__ytmodBgOrig || rawUrl, q);
+        }
+    }
+    function walkThumbTree(root, depth) {
+        var node = root || document;
+        if (!node.querySelectorAll || depth > 8) return;
+        var imgs = node.querySelectorAll('img');
+        for (var i = 0; i < imgs.length; i++) upgradeThumb(imgs[i]);
+        // Banyak thumbnail YouTube TV memakai CSS background-image inline pada <div>.
+        var styled = node.querySelectorAll('[style*="ytimg.com"]');
+        for (var k = 0; k < styled.length; k++) upgradeBgThumb(styled[k]);
+        // YouTube TV memakai Web Components; periksa juga shadow root bila ada.
+        var all = node.querySelectorAll('*');
+        for (var j = 0; j < all.length; j++) {
+            if (all[j].shadowRoot) walkThumbTree(all[j].shadowRoot, depth + 1);
+        }
+    }
+    function upgradeThumbs() {
+        walkThumbTree(document, 0);
+    }
+    function reapplyThumbs() {
+        walkThumbTree(document, 0);
+    }
+    var thumbTimer = null;
+    var thumbObserver = null;
+    function scheduleThumbs() {
+        if (thumbTimer) return;
+        thumbTimer = setTimeout(function () {
+            thumbTimer = null;
+            upgradeThumbs();
+        }, 250);
+    }
+    function attachThumbObserver() {
+        if (thumbObserver || !window.MutationObserver) return;
+        var target = document.body || document.documentElement;
+        if (!target) return;
+        thumbObserver = new MutationObserver(scheduleThumbs);
+        thumbObserver.observe(target, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['src', 'style']
+        });
+    }
+    attachThumbObserver();
+    if (!document.body) {
+        document.addEventListener('DOMContentLoaded', function () {
+            attachThumbObserver();
+            scheduleThumbs();
+        });
+    }
+    scheduleThumbs();
+    // Pengaman berkala untuk thumbnail yang berubah tanpa mutasi DOM langsung.
+    setInterval(upgradeThumbs, 2500);
 
     /* ---------- ad request blocking ---------- */
 
@@ -1075,6 +1319,8 @@
             sleep: 'Sleep timer',
             sleepSub: 'Jeda otomatis setelah durasi',
             language: 'Bahasa',
+            thumbQuality: 'Kualitas thumbnail',
+            thumbQualitySub: 'Resolusi gambar video',
             langSub: 'Bahasa menu pengaturan',
             reset: 'Reset pengaturan',
             resetSub: 'Hapus semua pengaturan mod',
@@ -1142,6 +1388,8 @@
             sleep: 'Sleep timer',
             sleepSub: 'Pause automatically after a delay',
             language: 'Language',
+            thumbQuality: 'Thumbnail quality',
+            thumbQualitySub: 'Video thumbnail resolution',
             langSub: 'Settings menu language',
             reset: 'Reset settings',
             resetSub: 'Clear every mod setting',
@@ -1464,7 +1712,8 @@
             rows.push({ label: t('clock'), sub: t('clockSub'), on: clockEnabled(), kind: 'toggle', change: function () { setClockEnabled(!clockEnabled()); } });
             rows.push({ label: t('dim'), sub: t('dimSub'), value: dimLevel() > 0 ? dimLevel() + '%' : t('off'), kind: 'value', change: cycleDim });
             rows.push({ label: t('language'), sub: t('langSub'), value: lang() === 'id' ? 'Indonesia' : 'English', kind: 'value', change: function () { storageSet(LANG_KEY, lang() === 'id' ? 'en' : 'id'); } });
-            rows.push({ label: t('reset'), sub: t('resetSub'), value: '', kind: 'action', change: resetSettings });
+            rows.push({ label: t('thumbQuality'), sub: t('thumbQualitySub'), value: thumbQualityLabel(thumbQuality()), kind: 'value', change: function (dir) { cycleThumbQuality(dir); reapplyThumbs(); } });
+            rows.push({ label: t('reset'), sub: t('resetSub'), value: '', kind: 'action', danger: true, change: resetSettings });
             rows.push({ label: t('close'), sub: t('closeSub'), value: '', kind: 'action', change: function () { closeMenu(); } });
         }
         return rows;
@@ -1505,50 +1754,8 @@
 
     /* ---------- menu rendering ---------- */
 
-    function injectMenuStyle() {
-        if (document.getElementById('ytmod-menu-style')) return;
-        var st = document.createElement('style');
-        st.id = 'ytmod-menu-style';
-        st.textContent =
-            '#ytmod-tv-menu,#ytmod-tv-menu *{box-sizing:border-box;}' +
-            '#ytmod-tv-menu{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483646;' +
-            'display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.2);' +
-            'font-family:Arial,Helvetica,sans-serif;}' +
-            '.m-shell{display:flex;width:40%;height:62%;background:rgba(38,38,43,.68);border-radius:20px;' +
-            'overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.45);}' +
-            '.m-side{width:38%;min-width:0;padding:20px 16px 14px;display:flex;flex-direction:column;}' +
-            '.m-title{font-size:22px;font-weight:bold;color:#fff;}' +
-            '.m-sub{margin-top:5px;font-size:15px;color:#c3c3cb;}' +
-            '.m-tabs{margin-top:16px;flex:1;}' +
-            '.mtab{padding:10px 15px;margin-bottom:10px;border-radius:12px;background:rgba(20,20,24,.72);' +
-            'color:#fff;font-size:17px;font-weight:bold;border:3px solid transparent;}' +
-            '.mtab.sel{background:rgba(201,184,255,.94);color:#1c1b22;}' +
-            '.mtab.focus{border-color:#fff;}' +
-            '.m-foot{font-size:13px;color:#c3c3cb;}' +
-            '.m-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding:18px 16px 12px 4px;overflow:hidden;}' +
-            '.m-list-wrap{position:relative;flex:1 1 0%;min-height:0;height:0;display:flex;overflow:hidden;}' +
-            '.m-list{position:relative;flex:1 1 0%;min-height:0;min-width:0;overflow:hidden;padding-right:6px;}' +
-            '.m-track{position:relative;padding-bottom:14px;}' +
-            '.m-scrollbar{position:relative;flex:none;width:5px;border-radius:3px;background:rgba(255,255,255,.14);margin:2px 0 8px 4px;display:none;}' +
-            '.m-thumb{position:absolute;left:0;right:0;top:0;height:32px;border-radius:3px;background:rgba(201,184,255,.88);}' +
-            '.mcard{display:flex;align-items:center;justify-content:space-between;background:rgba(20,20,24,.74);' +
-            'border-radius:12px;padding:11px 14px;margin-bottom:8px;border:3px solid transparent;}' +
-            '.mcard.sel{border-color:#c9b8ff;background:rgba(42,40,52,.88);}' +
-            '.mtext{min-width:0;flex:1;overflow-wrap:break-word;}' +
-            '.mtitle{font-size:18px;font-weight:bold;color:#fff;}' +
-            '.msub{margin-top:3px;font-size:13px;color:#b3b3bb;}' +
-            '.mval{margin-left:12px;font-size:16px;font-weight:bold;color:#c9b8ff;white-space:nowrap;}' +
-            '.msw{position:relative;width:46px;height:24px;border-radius:12px;background:#5a5a63;flex:none;margin-left:16px;}' +
-            '.msw.on{background:#7c5cff;}' +
-            '.mknob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;}' +
-            '.msw.on .mknob{left:25px;}' +
-            '.m-hint{flex:none;padding-top:8px;font-size:12px;color:#c3c3cb;}';
-        (document.head || document.documentElement).appendChild(st);
-    }
-
     function ensureMenu() {
         if (menuEl) return;
-        injectMenuStyle();
         menuEl = document.createElement('div');
         menuEl.id = MENU_ID;
         var shell = document.createElement('div');
@@ -1564,7 +1771,7 @@
         menuTabsEl.className = 'm-tabs';
         var foot = document.createElement('div');
         foot.className = 'm-foot';
-        foot.textContent = 'by:ar_sep \u00b7 v2.4.0';
+        foot.textContent = 'by:ar_sep \u00b7 v2.4.4';
         side.appendChild(menuTitleEl);
         side.appendChild(menuSubEl);
         side.appendChild(menuTabsEl);
@@ -1615,7 +1822,7 @@
         for (var j = 0; j < rows.length; j++) {
             var row = rows[j];
             var card = document.createElement('div');
-            card.className = 'mcard' + (menuFocus === 'content' && j === menuIndex ? ' sel' : '');
+            card.className = 'mcard' + (row.danger ? ' danger' : '') + (row.kind === 'info' ? ' info' : '') + (menuFocus === 'content' && j === menuIndex ? ' sel' : '');
             var text = document.createElement('div');
             text.className = 'mtext';
             var tt = document.createElement('div');
@@ -1636,6 +1843,26 @@
                 kn.className = 'mknob';
                 sw.appendChild(kn);
                 card.appendChild(sw);
+            } else if (row.kind === 'value' && row.value) {
+                var pill = document.createElement('span');
+                pill.className = 'mval-pill';
+                var al = document.createElement('span');
+                al.className = 'marr';
+                al.textContent = '\u25c2';
+                var vt = document.createElement('span');
+                vt.textContent = row.value;
+                var ar = document.createElement('span');
+                ar.className = 'marr';
+                ar.textContent = '\u25b8';
+                pill.appendChild(al);
+                pill.appendChild(vt);
+                pill.appendChild(ar);
+                card.appendChild(pill);
+            } else if (row.kind === 'submenu' && row.value) {
+                var chev = document.createElement('span');
+                chev.className = 'mval mchev';
+                chev.textContent = '\u203a';
+                card.appendChild(chev);
             } else if (row.value) {
                 var val = document.createElement('span');
                 val.className = 'mval';
@@ -2004,6 +2231,7 @@
         autonavEnabled: autonavEnabled,
         sleepMinutes: sleepMinutes,
         lang: lang,
+        thumbs: function () { return { quality: thumbQuality(), upgraded: thumbsUpgraded }; },
         segments: function () { return segments.slice(); },
         currentVideoId: function () { return currentVideoId; },
         isAdUrl: isAdUrl,

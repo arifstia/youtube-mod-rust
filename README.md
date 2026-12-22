@@ -46,8 +46,9 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
     playback speed (`0.75×`–`2×`), and sleep timer (`15` / `30` / `60` / `90` min).
   - **🎤 Karaoke** — dedicated tab for karaoke mode, per-video lyrics sync,
     vocal removal, microphone monitoring, and microphone volume.
-  - **🎨 Appearance** — digital clock toggle, menu language (`Indonesia` /
-    `English`), reset settings, and close.
+  - **🎨 Appearance** — digital clock toggle, thumbnail quality (`360p` /
+    `720p` / `1080p`), menu language (`Indonesia` / `English`), reset settings,
+    and close.
 - 🎤 **Karaoke mode** — synced lyrics from [LRCLIB](https://lrclib.net) shown
   over the video (current line large, next line dimmed), matched by video title
   and duration, with per-video sync offset (`-5.0s` to `+5.0s` in `0.5s` steps).
@@ -56,6 +57,10 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
   (`> 4.5 kHz`), and full stereo width while cancelling only the center *Mid*
   signal in the vocal band (`220 Hz – 4.5 kHz`). Includes live microphone
   monitoring through the TV speakers with adjustable gain.
+- 🖼️ **Sharper thumbnails** — YouTube TV's small `ytimg` thumbnails are upgraded
+  to high resolution (`360p` / `720p` / `1080p`, selectable), including `srcset`,
+  CSS background tiles, recycled elements and thumbnails inside shadow DOM,
+  with automatic fallback when a size is unavailable.
 - 🧩 **Own TV user script** — no external CDN or third-party script: everything
   lives in `src/tv_user.js` and is embedded into the WASM at compile time.
 - 🔤 **Clean watch overlay** — YouTube TV's low-end `app-quality-root` profile
@@ -158,7 +163,7 @@ over SDB. The widget targets the `tv-samsung` profile (Tizen 6.5+). Orsay TVs
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.4.0` |
+| Version | `2.4.4` |
 | Profile | `tv-samsung` (required Tizen 6.5+) |
 
 ## 👤 About this project
