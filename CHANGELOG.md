@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.4.6] - 2026-12-22
+
+### Diubah & Diperbarui
+- **Migrasi ke loader pure-ES5 (dukungan Tizen 5.0+ hingga 10.0)**: tidak lagi memerlukan Rust/WASM sehingga lebih ringan, cepat dimuat, dan kompatibel dengan TV Samsung lama (Tizen 5.0+).
+- **Dukungan YouTube Shorts via Cobalt 26 User-Agent**: Shorts muncul di TV Tizen 10.0 / Chromium 130.
+- **Auto-reload saat toggle Shorts**: menghidupkan atau mematikan *Tampilkan Shorts* langsung menutup menu, menampilkan toast dwibahasa, lalu memuat ulang aplikasi otomatis agar sidebar bersih tanpa jarak kosong atau ikon tumpang tindih.
+- **Perbaikan tombol Biru (reload)**: mencegah hang di layar *"Memuat YouTube..."* dan crash loop.
+- **Toast & status Karaoke dwibahasa (ID/EN)** mengikuti pilihan bahasa di menu.
+- **Pencocokan lirik Karaoke lebih ketat** agar tidak menampilkan lirik ngawur/tidak sesuai judul lagu.
+- **Tanpa fitur auto-scroll Shorts** (dihapus atas permintaan).
+- **ID Aplikasi tetap sama**: `AyYTRust01.YouTubeModRust` (`package="AyYTRust01"`), sehingga langsung menimpa versi lama tanpa membuat dua aplikasi di TV.
+- **Ikon aplikasi baru** (`icon.png`).
+
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

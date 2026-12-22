@@ -42,6 +42,7 @@
     var KARAOKE_KEY = 'ytmod_karaoke';
     var LRC_SIZE_KEY = 'ytmod_lrc_size';
     var DIM_KEY = 'ytmod_dim';
+    var SHORTS_KEY = 'ytmod_shorts_enabled';
     var AD_HOSTS = [
         'doubleclick.net',
         'googlesyndication.com',
@@ -82,6 +83,38 @@
     }
     function setAdBlockEnabled(v) {
         storageSet(ADBLOCK_KEY, v ? '1' : '0');
+    }
+    function shortsEnabled() {
+        return storageGet(SHORTS_KEY) !== '0';
+    }
+    function applyShortsVisibility() {
+        var id = 'ytmod-hide-shorts-style';
+        var existing = document.getElementById(id);
+        if (shortsEnabled()) {
+            if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+            return;
+        }
+        if (existing) return;
+        var st = document.createElement('style');
+        st.id = id;
+        st.textContent =
+            'ytlr-reel-shelf-renderer,ytlr-shorts-shelf-renderer,' +
+            'ytlr-guide-entry-renderer[aria-label*="Shorts" i],' +
+            'ytlr-pivot-bar-item-renderer[aria-label*="Shorts" i],' +
+            'ytd-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts]{' +
+            'display:none !important;height:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important;}' +
+            '.ytmod-shorts-collapsed{display:none !important;height:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important;}';
+        (document.head || document.documentElement).appendChild(st);
+    }
+    function setShortsEnabled(v) {
+        storageSet(SHORTS_KEY, v ? '1' : '0');
+        applyShortsVisibility();
+        collapseShortsSidebarGap();
+        closeMenu();
+        toast(v ? t('shortsShownToast') : t('shortsHiddenToast'));
+        setTimeout(function () {
+            try { window.opener.postMessage({ action: 'reload' }, '*'); } catch (_) {}
+        }, 350);
     }
     function sbEnabled() {
         return storageGet(SB_KEY) !== '0';
@@ -183,6 +216,7 @@
         (document.head || document.documentElement).appendChild(st);
     }
     injectStyle();
+    applyShortsVisibility();
 
     // `app-quality-root` is YouTube TV's reduced-effects profile: it swaps the
     // normal text shadows and translucent controls for solid black boxes (title,
@@ -300,7 +334,7 @@
         var q = thumbQuality();
         // Dukung elemen <img> yang di-recycle oleh YouTube TV untuk video baru.
         if (img.__ytmodVideoId !== id) {
-            if (!THUMB_LOW_RE.test(curSrc) && q === '360') return;
+            if (!THUMB_LOW_RE.test(curSrc)) return;
             img.__ytmodThumb = true;
             img.__ytmodVideoId = id;
             img.__ytmodOriginal = curSrc;
@@ -352,7 +386,7 @@
         if (!id) return;
         var q = thumbQuality();
         if (el.__ytmodBgId !== id) {
-            if (!THUMB_LOW_RE.test(rawUrl) && q === '360') return;
+            if (!THUMB_LOW_RE.test(rawUrl)) return;
             thumbsUpgraded++;
             probeAndSetBg(el, id, rawUrl, q);
         } else if (el.__ytmodBgQuality !== q) {
@@ -559,7 +593,7 @@
             arr.sort(function (a, b) { return a.start - b.start; });
             cache[vid] = arr;
             if (currentVideoId === vid) segments = arr;
-            if (arr.length) toast('SponsorBlock: ' + arr.length + ' segmen');
+            if (arr.length) toast(t('toastSbSegs').replace('{n}', arr.length));
         }).catch(function () {
             delete requested[vid];
         });
@@ -596,7 +630,7 @@
                 v.currentTime = s.end;
                 if (Date.now() - lastSkipToast > 1500) {
                     lastSkipToast = Date.now();
-                    toast('Lewati ' + s.category + ' (' + Math.round(s.end - s.start) + ' dtk) · Rewind: batal');
+                    toast(t('toastSbSkip').replace('{cat}', catLabel(s.category)).replace('{sec}', Math.round(s.end - s.start)));
                 }
                 break;
             }
@@ -702,7 +736,7 @@
             removeKaraoke();
         } else {
             if (document.body && document.body.classList && document.body.classList.contains('WEB_PAGE_TYPE_WATCH')) {
-                karaokeMsg = 'Mencari lirik...';
+                karaokeMsg = t('toastLrcSearching');
                 renderKaraoke(karaokeMsg);
             }
             scheduleLyrics(false);
@@ -714,7 +748,7 @@
             return;
         }
         resetKaraokeState(false);
-        karaokeMsg = 'Mencari lirik...';
+        karaokeMsg = t('toastLrcSearching');
         renderKaraoke(karaokeMsg);
         scheduleLyrics(true);
     }
@@ -809,7 +843,7 @@
             var wait = LRC_RETRY_DELAYS[Math.min(karaokeAttempts - 1, LRC_RETRY_DELAYS.length - 1)];
             karaokeState = 'error';
             karaokeRetryAt = Date.now() + wait;
-            karaokeMsg = msg + ' (mencoba ulang...)';
+            karaokeMsg = msg + t('toastLrcRetry');
             renderKaraoke(karaokeMsg);
         } else {
             karaokeState = 'empty';
@@ -833,7 +867,7 @@
             karaokeState = 'idle';
             karaokeAttempts = 0;
             karaokeRetryAt = 0;
-            karaokeMsg = 'Mencari lirik...';
+            karaokeMsg = t('toastLrcSearching');
             renderKaraoke(karaokeMsg);
         }
         if (karaokeState === 'loaded' || karaokeState === 'empty' || karaokeState === 'loading' || karaokeState === 'pending') {
@@ -859,7 +893,7 @@
             );
             if (!info.title || titleStale) {
                 karaokeState = 'idle';
-                scheduleKaraokeRetry(vid, 'Judul video belum terbaca');
+                scheduleKaraokeRetry(vid, t('toastLrcNoTitle'));
                 return;
             }
             karaokeLastVid = vid;
@@ -867,32 +901,90 @@
             fetchLyrics(vid, info, reqId);
         }, delay);
     }
-    function pickBestLyric(list, dur) {
+    function normTokens(s) {
+        var clean = String(s || '').toLowerCase().replace(/[^a-z0-9\s]+/g, ' ').trim();
+        if (!clean) return [];
+        var raw = clean.split(/\s+/);
+        var out = [];
+        for (var i = 0; i < raw.length; i++) {
+            var w = raw[i];
+            if (w.length < 2) continue;
+            if (w === 'the' || w === 'and' || w === 'dan' || w === 'yang' || w === 'feat' || w === 'ft' || w === 'official' || w === 'video' || w === 'music' || w === 'audio' || w === 'lyrics' || w === 'lirik') continue;
+            out.push(w);
+        }
+        return out;
+    }
+
+    function scoreLyricCandidate(item, rawTitle, rawAuthor, dur) {
+        var track = String(item.trackName || item.name || '').trim();
+        var artist = String(item.artistName || '').trim();
+        if (!track) return -1;
+
+        var titleLow = String(rawTitle || '').toLowerCase().replace(/[^a-z0-9\s]+/g, ' ');
+        var authorLow = String(rawAuthor || '').toLowerCase().replace(/[^a-z0-9\s]+/g, ' ');
+        var trackLow = track.toLowerCase().replace(/[^a-z0-9\s]+/g, ' ').trim();
+        var haystack = titleLow + ' ' + authorLow;
+
+        var trackTokens = normTokens(track);
+        var matchedTrack = 0;
+        for (var i = 0; i < trackTokens.length; i++) {
+            if (titleLow.indexOf(trackTokens[i]) >= 0) matchedTrack++;
+        }
+        var coverage = trackTokens.length ? (matchedTrack / trackTokens.length) : (titleLow.indexOf(trackLow) >= 0 ? 1 : 0);
+
+        // Tolak keras jika judul lagu tidak cocok dengan judul video (hindari lirik ngawur)
+        var exactInTitle = trackLow.length >= 3 && titleLow.indexOf(trackLow) >= 0;
+        if (!exactInTitle && coverage < 0.6) return -1;
+
+        var artistTokens = normTokens(artist);
+        var artistHit = false;
+        for (var j = 0; j < artistTokens.length; j++) {
+            if (haystack.indexOf(artistTokens[j]) >= 0) {
+                artistHit = true;
+                break;
+            }
+        }
+
+        // Cek selisih durasi (maksimal 25 detik atau 25% dari durasi video)
+        var d = Number(item.duration) || 0;
+        var diff = dur && d ? Math.abs(d - dur) : 999;
+        var maxDiff = dur > 0 ? Math.max(25, dur * 0.25) : 9999;
+        if (dur > 0 && d > 0 && diff > maxDiff) return -1;
+
+        var score = 0;
+        if (exactInTitle) score += 50;
+        score += Math.round(coverage * 40);
+        if (artistHit) score += 35;
+        if (dur > 0 && d > 0) {
+            if (diff <= 5) score += 30;
+            else if (diff <= 15) score += 15;
+            else score += 5;
+        }
+        return score;
+    }
+
+    function pickBestLyric(list, dur, rawTitle, rawAuthor) {
         var best = null;
-        var bestDiff = Infinity;
+        var bestScore = -1;
         var bestPlain = null;
-        var bestPlainDiff = Infinity;
+        var bestPlainScore = -1;
         if (Array.isArray(list)) {
             for (var i = 0; i < list.length; i++) {
                 var item = list[i];
                 if (!item) continue;
-                var d = Number(item.duration) || 0;
-                var diff = dur && d ? Math.abs(d - dur) : Infinity;
+                var sc = scoreLyricCandidate(item, rawTitle, rawAuthor, dur);
+                if (sc < 45) continue;
                 if (item.syncedLyrics) {
                     var parsed = parseLrc(item.syncedLyrics);
-                    if (parsed.length) {
-                        if (best === null || diff < bestDiff) {
-                            best = { item: item, parsed: parsed };
-                            bestDiff = diff;
-                        }
+                    if (parsed.length && sc > bestScore) {
+                        best = { item: item, parsed: parsed };
+                        bestScore = sc;
                         continue;
                     }
                 }
-                if (item.plainLyrics && String(item.plainLyrics).trim()) {
-                    if (bestPlain === null || diff < bestPlainDiff) {
-                        bestPlain = item;
-                        bestPlainDiff = diff;
-                    }
+                if (item.plainLyrics && String(item.plainLyrics).trim() && sc > bestPlainScore) {
+                    bestPlain = item;
+                    bestPlainScore = sc;
                 }
             }
         }
@@ -984,12 +1076,12 @@
     function fetchLyrics(vid, infoArg, reqId) {
         var info = infoArg || currentVideoInfo();
         if (!info.title) {
-            scheduleKaraokeRetry(vid, 'Judul video tidak terbaca');
+            scheduleKaraokeRetry(vid, t('toastLrcNoTitle'));
             return;
         }
         var queries = buildLyricQueries(info.title, info.author);
         if (!queries.length) {
-            scheduleKaraokeRetry(vid, 'Judul video tidak terbaca');
+            scheduleKaraokeRetry(vid, t('toastLrcNoTitle'));
             return;
         }
         karaokeState = 'loading';
@@ -1006,12 +1098,12 @@
             if (isStale()) return;
             if (fallbackPlain && applyPlainLyrics(fallbackPlain)) return;
             if (hadRetryableErr) {
-                scheduleKaraokeRetry(vid, 'Gagal memuat lirik');
+                scheduleKaraokeRetry(vid, t('toastLrcFail'));
             } else {
                 karaokePlain = false;
                 karaokeState = 'empty';
                 karaokeRetryAt = 0;
-                karaokeMsg = 'Lirik tidak ditemukan';
+                karaokeMsg = t('toastLrcNotFound');
                 renderKaraoke(karaokeMsg);
             }
         }
@@ -1024,7 +1116,7 @@
             var q = queries[qIdx++];
             fetchJsonWithTimeout(LRC_API + encodeURIComponent(q), LRC_FETCH_TIMEOUT_MS, reqId).then(function (list) {
                 if (isStale()) return;
-                var res = pickBestLyric(list, dur);
+                var res = pickBestLyric(list, dur, info.title, info.author);
                 if (res.synced && res.synced.parsed.length) {
                     karaokePlain = false;
                     karaokeLines = res.synced.parsed;
@@ -1301,7 +1393,7 @@
         if (micStream) return;
         var md = navigator.mediaDevices;
         if (!md || !md.getUserMedia) {
-            toast('Mikrofon tidak tersedia');
+            toast(t('toastMicUnavail'));
             storageSet(MIC_KEY, '0');
             return;
         }
@@ -1319,7 +1411,7 @@
             routeMicOutput();
         }).catch(function (e) {
             storageSet(MIC_KEY, '0');
-            toast('Mikrofon gagal: ' + (e && e.message ? e.message : e));
+            toast(t('toastMicFail') + (e && e.message ? e.message : e));
         });
     }
     function setMic(on) {
@@ -1343,7 +1435,7 @@
             if (vocalEnabled() && vocalErrorEl !== v) {
                 vocalErrorEl = v;
                 vocalErrorMsg = 'AudioContext tidak didukung';
-                toast('Hapus vokal gagal: AudioContext tidak tersedia');
+                toast(t('toastVocalNoCtx'));
             }
             return;
         }
@@ -1357,7 +1449,7 @@
                 if (vocalEnabled() && vocalErrorEl !== v) {
                     vocalErrorEl = v;
                     vocalErrorMsg = e && e.message ? String(e.message) : 'source_error';
-                    toast('Hapus vokal gagal pada video ini (CORS/stream)');
+                    toast(t('toastVocalCors'));
                 }
                 return;
             }
@@ -1566,6 +1658,14 @@
             tabPlay: 'Pemutaran',
             tabKaraoke: 'Karaoke',
             tabLook: 'Tampilan',
+            tabShorts: 'Shorts',
+            shortsShow: 'Tampilkan Shorts',
+            shortsShowSub: 'Otomatis memuat ulang aplikasi saat diubah',
+            shortsAdBlock: 'Blokir iklan Shorts',
+            shortsAdBlockSub: 'Lewati otomatis iklan Bersponsor di dalam Shorts',
+            shortsShownToast: 'Shorts aktif — memuat ulang...',
+            shortsHiddenToast: 'Shorts disembunyikan — memuat ulang...',
+            shortsAdSkipped: 'Iklan Shorts dilewati',
             hint: 'Atas/Bawah: pilih  \u00b7  Kanan/OK: buka  \u00b7  Kiri/Kanan: ubah  \u00b7  Kembali: kembali',
             hintBack: 'OK: ubah  \u00b7  Kembali: menu utama',
             adBlock: 'Blokir iklan',
@@ -1627,13 +1727,36 @@
             resetSub: 'Hapus semua pengaturan mod',
             close: 'Tutup',
             closeSub: 'Tutup menu dan kembali ke video',
+            openShorts: 'Buka Shorts (Uji)',
+            openShortsSub: 'Navigasi langsung ke #/shorts',
+            shortsDiag: 'Info Diagnostik',
+            shortsOpening: 'Membuka #/shorts...',
+            shortsFailed: 'Gagal membuka #/shorts',
             on: 'AKTIF',
             off: 'MATI',
             segments: 'segmen',
             minutes: 'mnt',
             resetDone: 'Pengaturan direset',
             sleepDone: 'Sleep timer: video dijeda',
-            modSummary: 'Buka menu pengaturan YouTube Mod'
+            modSummary: 'Buka menu pengaturan YouTube Mod',
+            toastSbSegs: 'SponsorBlock: {n} segmen',
+            toastSbSkip: 'Lewati {cat} ({sec} dtk) \u00b7 Rewind: batal',
+            toastSbOn: 'SponsorBlock: AKTIF',
+            toastSbOff: 'SponsorBlock: MATI',
+            toastSbUndo: 'Batal lewati {cat}',
+            toastReload: 'Memuat ulang...',
+            toastClockOn: 'Jam: AKTIF',
+            toastClockOff: 'Jam: MATI',
+            toastLrcReload: 'Memuat ulang lirik...',
+            toastLrcSearching: 'Mencari lirik...',
+            toastLrcNotFound: 'Lirik tidak ditemukan',
+            toastLrcNoTitle: 'Judul video belum terbaca',
+            toastLrcFail: 'Gagal memuat lirik',
+            toastLrcRetry: ' (mencoba ulang...)',
+            toastMicUnavail: 'Mikrofon tidak tersedia',
+            toastMicFail: 'Mikrofon gagal: ',
+            toastVocalNoCtx: 'Hapus vokal gagal: AudioContext tidak tersedia',
+            toastVocalCors: 'Hapus vokal gagal pada video ini (CORS/stream)'
         },
         en: {
             title: 'YouTube mod settings',
@@ -1643,6 +1766,14 @@
             tabPlay: 'Playback',
             tabKaraoke: 'Karaoke',
             tabLook: 'Appearance',
+            tabShorts: 'Shorts',
+            shortsShow: 'Show Shorts',
+            shortsShowSub: 'Automatically reloads the app when toggled',
+            shortsAdBlock: 'Block Shorts ads',
+            shortsAdBlockSub: 'Auto-skip Sponsored ads inside Shorts',
+            shortsShownToast: 'Shorts enabled (press Blue to reload)',
+            shortsHiddenToast: 'Shorts hidden (press Blue to reload)',
+            shortsAdSkipped: 'Shorts ad skipped',
             hint: 'Up/Down: select  \u00b7  Right/OK: open  \u00b7  Left/Right: change  \u00b7  Back: back',
             hintBack: 'OK: change  \u00b7  Back: main menu',
             adBlock: 'Block ads',
@@ -1704,13 +1835,36 @@
             resetSub: 'Clear every mod setting',
             close: 'Close',
             closeSub: 'Close the menu and return to the video',
+            openShorts: 'Open Shorts (Test)',
+            openShortsSub: 'Navigate directly to #/shorts',
+            shortsDiag: 'Diagnostics Info',
+            shortsOpening: 'Opening #/shorts...',
+            shortsFailed: 'Failed to open #/shorts',
             on: 'ON',
             off: 'OFF',
             segments: 'segments',
             minutes: 'min',
             resetDone: 'Settings reset',
             sleepDone: 'Sleep timer: video paused',
-            modSummary: 'Open the YouTube Mod settings menu'
+            modSummary: 'Open the YouTube Mod settings menu',
+            toastSbSegs: 'SponsorBlock: {n} segments',
+            toastSbSkip: 'Skipped {cat} ({sec}s) \u00b7 Rewind: undo',
+            toastSbOn: 'SponsorBlock: ON',
+            toastSbOff: 'SponsorBlock: OFF',
+            toastSbUndo: 'Undo skip {cat}',
+            toastReload: 'Reloading...',
+            toastClockOn: 'Clock: ON',
+            toastClockOff: 'Clock: OFF',
+            toastLrcReload: 'Reloading lyrics...',
+            toastLrcSearching: 'Searching lyrics...',
+            toastLrcNotFound: 'Lyrics not found',
+            toastLrcNoTitle: 'Video title not ready yet',
+            toastLrcFail: 'Failed to load lyrics',
+            toastLrcRetry: ' (retrying...)',
+            toastMicUnavail: 'Microphone unavailable',
+            toastMicFail: 'Microphone failed: ',
+            toastVocalNoCtx: 'Vocal cut failed: AudioContext unavailable',
+            toastVocalCors: 'Vocal cut failed on this video (CORS/stream)'
         }
     };
     var menuEl = null;
@@ -1977,7 +2131,8 @@
             { id: 'block', label: '\ud83d\udee1 ' + t('tabBlock') },
             { id: 'play', label: '\u25b6 ' + t('tabPlay') },
             { id: 'karaoke', label: '\ud83c\udfa4 ' + t('tabKaraoke') },
-            { id: 'look', label: '\ud83c\udfa8 ' + t('tabLook') }
+            { id: 'look', label: '\ud83c\udfa8 ' + t('tabLook') },
+            { id: 'shorts', label: '\u26a1 ' + t('tabShorts') }
         ];
     }
     function activeCount() {
@@ -1991,6 +2146,7 @@
         if (clockEnabled()) n++;
         if (dimLevel() > 0) n++;
         if (autonavEnabled()) n++;
+        if (shortsEnabled()) n++;
         return n;
     }
     function tabRows(id) {
@@ -2010,20 +2166,26 @@
             rows.push({ label: t('karaoke'), sub: t('karaokeSub'), on: karaokeEnabled(), kind: 'toggle', change: function () { setKaraoke(!karaokeEnabled()); } });
             rows.push({ label: t('lrcSize'), sub: t('lrcSizeSub'), value: lyricsSizeLabel(), kind: 'value', change: cycleLyricsSize });
             rows.push({ label: t('sync'), sub: t('syncSub'), value: offsetLabel(), kind: 'value', change: function (dir) { adjustLrcOffset(dir); } });
-            rows.push({ label: t('lrcRetry'), sub: t('lrcRetrySub'), value: '', kind: 'action', change: function () { retryKaraoke(); closeMenu(); toast('Memuat ulang lirik...'); } });
+            rows.push({ label: t('lrcRetry'), sub: t('lrcRetrySub'), value: '', kind: 'action', change: function () { retryKaraoke(); closeMenu(); toast(t('toastLrcReload')); } });
             rows.push({ label: t('vocal'), sub: t('vocalSub'), on: vocalEnabled(), kind: 'toggle', change: function () { setVocal(!vocalEnabled()); } });
             rows.push({ label: t('vocalMode'), sub: t('vocalModeSub'), value: vocalModeLabel(), kind: 'value', change: cycleVocalMode });
             rows.push({ label: t('vocalStr'), sub: t('vocalStrSub'), value: Math.round(vocalStrength() * 100) + '%', kind: 'value', change: cycleVocalStrength });
             rows.push({ label: t('mic'), sub: t('micSub'), on: micEnabled(), kind: 'toggle', change: function () { setMic(!micEnabled()); } });
             rows.push({ label: t('micVol'), sub: t('micVolSub'), value: Math.round(micGainValue() * 100) + '%', kind: 'value', change: cycleMicGain });
             rows.push({ label: t('micEcho'), sub: t('micEchoSub'), on: micEchoEnabled(), kind: 'toggle', change: function () { setMicEcho(!micEchoEnabled()); } });
-        } else {
+        } else if (id === 'look') {
             rows.push({ label: t('clock'), sub: t('clockSub'), on: clockEnabled(), kind: 'toggle', change: function () { setClockEnabled(!clockEnabled()); } });
             rows.push({ label: t('dim'), sub: t('dimSub'), value: dimLevel() > 0 ? dimLevel() + '%' : t('off'), kind: 'value', change: cycleDim });
             rows.push({ label: t('language'), sub: t('langSub'), value: lang() === 'id' ? 'Indonesia' : 'English', kind: 'value', change: function () { storageSet(LANG_KEY, lang() === 'id' ? 'en' : 'id'); } });
             rows.push({ label: t('thumbQuality'), sub: t('thumbQualitySub'), value: thumbQualityLabel(thumbQuality()), kind: 'value', change: function (dir) { cycleThumbQuality(dir); reapplyThumbs(); } });
             rows.push({ label: t('reset'), sub: t('resetSub'), value: '', kind: 'action', danger: true, change: resetSettings });
             rows.push({ label: t('close'), sub: t('closeSub'), value: '', kind: 'action', change: function () { closeMenu(); } });
+        } else if (id === 'shorts') {
+            var sd = shortsDiagInfo();
+            rows.push({ label: t('shortsShow'), sub: t('shortsShowSub'), on: shortsEnabled(), kind: 'toggle', change: function () { setShortsEnabled(!shortsEnabled()); } });
+            rows.push({ label: t('shortsAdBlock'), sub: t('shortsAdBlockSub'), on: adBlockEnabled(), kind: 'toggle', change: function () { setAdBlockEnabled(!adBlockEnabled()); } });
+            rows.push({ label: t('openShorts'), sub: t('openShortsSub'), value: '', kind: 'action', change: openShortsTest });
+            rows.push({ label: t('shortsDiag'), sub: sd.clientName + ' ' + sd.clientVersion + ' \u00b7 ' + (sd.userAgent ? sd.userAgent.slice(0, 56) : '-'), value: sd.isShorts ? 'SHORTS' : (sd.isWatch ? 'WATCH' : 'BROWSE'), kind: 'info' });
         }
         return rows;
     }
@@ -2109,7 +2271,7 @@
         menuTabsEl.className = 'm-tabs';
         var foot = document.createElement('div');
         foot.className = 'm-foot';
-        foot.textContent = 'by:ar_sep \u00b7 v2.4.5';
+        foot.textContent = 'by:ar_sep \u00b7 v2.4.6 (Tizen 5.0+)';
         side.appendChild(menuTitleEl);
         side.appendChild(menuSubEl);
         side.appendChild(menuTabsEl);
@@ -2328,7 +2490,29 @@
         if (evt.stopImmediatePropagation) evt.stopImmediatePropagation();
     }
 
+    function dispatchKey(code, keyName, codeName) {
+        try {
+            var target = document.activeElement || document.body || window;
+            var mk = function (type) {
+                var ev;
+                try {
+                    ev = new KeyboardEvent(type, { key: keyName, code: codeName, keyCode: code, which: code, bubbles: true, cancelable: true });
+                } catch (_) {
+                    ev = document.createEvent('Event');
+                    ev.initEvent(type, true, true);
+                }
+                try { Object.defineProperty(ev, 'keyCode', { value: code }); } catch (_) {}
+                try { Object.defineProperty(ev, 'which', { value: code }); } catch (_) {}
+                ev.__ytmodSynthetic = true;
+                return ev;
+            };
+            target.dispatchEvent(mk('keydown'));
+            setTimeout(function () { try { target.dispatchEvent(mk('keyup')); } catch (_) {} }, 30);
+        } catch (_) {}
+    }
+
     window.addEventListener('keydown', function (evt) {
+        if (evt.__ytmodSynthetic) return;
         var code = evt.keyCode;
         if (code === KEY_YELLOW) {
             if (!once(KEY_YELLOW)) {
@@ -2340,7 +2524,17 @@
             consume(evt);
             return;
         }
-        if (!menuOpen()) return;
+        if (!menuOpen()) {
+            // Pada mode UA Cobalt di Tizen, keyCode 10009 (Return/Back) sering diabaikan.
+            // Teruskan sebagai Escape (27) agar navigasi Kembali YouTube TV tetap berfungsi.
+            if (code === KEY_BACK) {
+                evt.preventDefault();
+                evt.stopPropagation();
+                if (evt.stopImmediatePropagation) evt.stopImmediatePropagation();
+                dispatchKey(KEY_ESC, 'Escape', 'Escape');
+            }
+            return;
+        }
         if (code === KEY_UP) menuMove(-1);
         else if (code === KEY_DOWN) menuMove(1);
         else if (code === KEY_LEFT) {
@@ -2411,9 +2605,80 @@
 
     if (!JSON.parse.__ytmodSettings) {
         var prevParse = JSON.parse;
+        function isAdObject(obj) {
+            if (!obj || typeof obj !== 'object') return false;
+            if (obj.isAd === true || obj.adClientParams || obj.adLoggingData) return true;
+            if (obj.adSlotRenderer || obj.inFeedAdLayoutRenderer || obj.promotedSparklesWebRenderer) return true;
+            var cmd = obj.command;
+            if (cmd && cmd.reelWatchEndpoint && (cmd.reelWatchEndpoint.adClientParams || cmd.reelWatchEndpoint.adLoggingData)) return true;
+            var pr = obj.playerResponse;
+            if (pr && (pr.adPlacements && pr.adPlacements.length || pr.adSlots && pr.adSlots.length)) return true;
+            return false;
+        }
+        function isShortsObject(obj) {
+            if (!obj || typeof obj !== 'object') return false;
+            if (obj.reelShelfRenderer || obj.shortsLockupViewModel || obj.reelItemRenderer || obj.shortsShelfRenderer) return true;
+            var pb = obj.pivotBarItemRenderer;
+            if (pb && (pb.pivotIdentifier === 'FEshorts' || (pb.navigationEndpoint && pb.navigationEndpoint.browseEndpoint && pb.navigationEndpoint.browseEndpoint.browseId === 'FEshorts'))) return true;
+            var ge = obj.guideEntryRenderer;
+            if (ge) {
+                var bid = ge.navigationEndpoint && ge.navigationEndpoint.browseEndpoint && ge.navigationEndpoint.browseEndpoint.browseId;
+                var eid = ge.entryData && ge.entryData.guideEntryData && ge.entryData.guideEntryData.guideEntryId;
+                var txt = ge.formattedTitle && (ge.formattedTitle.simpleText || (ge.formattedTitle.runs && ge.formattedTitle.runs[0] && ge.formattedTitle.runs[0].text)) || '';
+                if (bid === 'FEshorts' || eid === 'FEshorts' || String(txt).toLowerCase() === 'shorts') return true;
+            }
+            if (obj.browseId === 'FEshorts' || obj.guideEntryId === 'FEshorts') return true;
+            return false;
+        }
+        function stripShortsAndAds(node, depth) {
+            if (!node || typeof node !== 'object' || depth > 5) return;
+            var blockAds = adBlockEnabled();
+            var hideShorts = !shortsEnabled();
+            if (!blockAds && !hideShorts) return;
+            if (blockAds) {
+                if (Array.isArray(node.adPlacements)) node.adPlacements = [];
+                if (Array.isArray(node.adSlots)) node.adSlots = [];
+                if (node.playerAds) node.playerAds = false;
+                if (node.adBreakHeartbeatParams) node.adBreakHeartbeatParams = '';
+                if (node.playerResponse && typeof node.playerResponse === 'object') {
+                    if (Array.isArray(node.playerResponse.adPlacements)) node.playerResponse.adPlacements = [];
+                    if (Array.isArray(node.playerResponse.adSlots)) node.playerResponse.adSlots = [];
+                    if (node.playerResponse.playerAds) node.playerResponse.playerAds = false;
+                }
+                if (Array.isArray(node.entries)) {
+                    node.entries = node.entries.filter(function (e) { return !isAdObject(e); });
+                }
+            }
+            if (Array.isArray(node.entries)) {
+                try { captureShortsEntries(node.entries); } catch (_) {}
+            }
+            var arrKeys = ['contents', 'items', 'tabs', 'guideSections', 'sections'];
+            for (var ak = 0; ak < arrKeys.length; ak++) {
+                var arr = node[arrKeys[ak]];
+                if (Array.isArray(arr)) {
+                    node[arrKeys[ak]] = arr.filter(function (it) {
+                        if (blockAds && isAdObject(it)) return false;
+                        if (hideShorts && isShortsObject(it)) return false;
+                        return true;
+                    });
+                    if (depth < 3) {
+                        for (var i = 0; i < node[arrKeys[ak]].length && i < 30; i++) {
+                            stripShortsAndAds(node[arrKeys[ak]][i], depth + 1);
+                        }
+                    }
+                }
+            }
+            if (node.sectionListRenderer) stripShortsAndAds(node.sectionListRenderer, depth + 1);
+            if (node.richGridRenderer) stripShortsAndAds(node.richGridRenderer, depth + 1);
+            if (node.twoColumnBrowseResultsRenderer) stripShortsAndAds(node.twoColumnBrowseResultsRenderer, depth + 1);
+            if (node.singleColumnBrowseResultsRenderer) stripShortsAndAds(node.singleColumnBrowseResultsRenderer, depth + 1);
+            if (node.shelfRenderer && node.shelfRenderer.content) stripShortsAndAds(node.shelfRenderer.content, depth + 1);
+            if (node.tabRenderer && node.tabRenderer.content) stripShortsAndAds(node.tabRenderer.content, depth + 1);
+        }
         var parseWrap = function () {
             var res = prevParse.apply(this, arguments);
             try { patchSettings(res); } catch (_) {}
+            try { stripShortsAndAds(res, 0); } catch (_) {}
             return res;
         };
         parseWrap.__ytmodSettings = true;
@@ -2433,12 +2698,47 @@
         return null;
     }
 
+    var resolveTargets = [];
+    var shortsQueue = [];
+    var shortsQueueSeen = {};
+
+    function captureShortsEntries(entries) {
+        if (!Array.isArray(entries)) return;
+        for (var i = 0; i < entries.length; i++) {
+            var e = entries[i];
+            if (!e || typeof e !== 'object') continue;
+            if (e.isAd === true || e.adClientParams || e.adLoggingData || e.adSlotRenderer || (e.command && e.command.reelWatchEndpoint && (e.command.reelWatchEndpoint.adClientParams || e.command.reelWatchEndpoint.adLoggingData))) continue;
+            var ep = (e.command && e.command.reelWatchEndpoint) || e.reelWatchEndpoint;
+            if (!ep || !ep.videoId || !/^[A-Za-z0-9_-]{11}$/.test(ep.videoId)) continue;
+            if (shortsQueueSeen[ep.videoId]) continue;
+            shortsQueueSeen[ep.videoId] = true;
+            shortsQueue.push(ep);
+            if (shortsQueue.length > 150) {
+                var old = shortsQueue.shift();
+                if (old && old.videoId) delete shortsQueueSeen[old.videoId];
+            }
+        }
+    }
+
+    function callResolveCommand(cmd) {
+        for (var i = 0; i < resolveTargets.length; i++) {
+            var target = resolveTargets[i];
+            if (!target || typeof target.resolveCommand !== 'function') continue;
+            try {
+                var ok = target.resolveCommand(cmd);
+                if (ok !== false) return true;
+            } catch (_) {}
+        }
+        return false;
+    }
+
     function patchResolve() {
         var root = window._yttv;
         if (!root) return;
         for (var key in root) {
             var ent = root[key];
             if (!ent || !ent.instance || typeof ent.instance.resolveCommand !== 'function') continue;
+            if (resolveTargets.indexOf(ent.instance) < 0) resolveTargets.push(ent.instance);
             var cur = ent.instance.resolveCommand;
             if (cur.__ytmodResolve) continue;
             (function (target, orig) {
@@ -2447,6 +2747,11 @@
                         openMenu();
                         return true;
                     }
+                    try {
+                        if (cmd && cmd.reelWatchEndpoint && cmd.reelWatchEndpoint.videoId) {
+                            captureShortsEntries([{ reelWatchEndpoint: cmd.reelWatchEndpoint }]);
+                        }
+                    } catch (_) {}
                     return orig.apply(this, arguments);
                 };
                 wrap.__ytmodResolve = true;
@@ -2464,10 +2769,66 @@
     // page is gone, for a few seconds, so late/replacement elements are caught.
     var nonWatchSince = 0;
     var pauseUntil = 0;
+    function isShortsPage() {
+        var h = (location.hash || '').toLowerCase();
+        if (h.indexOf('shorts') >= 0 || h.indexOf('reel') >= 0) return true;
+        var body = document.body;
+        if (body && body.classList) {
+            var cls = String(body.className || '').toLowerCase();
+            if (cls.indexOf('shorts') >= 0 || cls.indexOf('reel') >= 0) return true;
+        }
+        try {
+            if (document.querySelector('ytlr-reel-player, ytlr-shorts-player, ytlr-reel-video-renderer, [is-shorts]')) return true;
+        } catch (_) {}
+        return false;
+    }
+    function shortsDiagInfo() {
+        var clientName = '-';
+        var clientVer = '-';
+        var hl = '-';
+        var gl = '-';
+        try {
+            var d = window.ytcfg && window.ytcfg.data_;
+            if (d) {
+                if (d.INNERTUBE_CLIENT_NAME) clientName = String(d.INNERTUBE_CLIENT_NAME);
+                if (d.INNERTUBE_CLIENT_VERSION) clientVer = String(d.INNERTUBE_CLIENT_VERSION);
+                if (d.HL) hl = String(d.HL);
+                if (d.GL) gl = String(d.GL);
+            }
+        } catch (_) {}
+        var ua = '';
+        try { ua = String(navigator.userAgent || ''); } catch (_) {}
+        var bodyCls = '';
+        try { bodyCls = document.body ? String(document.body.className || '') : ''; } catch (_) {}
+        var isWatchNow = !!(document.body && document.body.classList && document.body.classList.contains('WEB_PAGE_TYPE_WATCH'));
+        return {
+            clientName: clientName,
+            clientVersion: clientVer,
+            hl: hl,
+            gl: gl,
+            hash: String(location.hash || ''),
+            isWatch: isWatchNow,
+            isShorts: isShortsPage(),
+            bodyClass: bodyCls,
+            userAgent: ua
+        };
+    }
+    function openShortsTest() {
+        closeMenu();
+        try {
+            if (location.hash !== '#/shorts') {
+                location.hash = '#/shorts';
+            }
+            toast(t('shortsOpening'));
+        } catch (_) {
+            toast(t('shortsFailed'));
+        }
+    }
+
     function pageTick() {
         var body = document.body;
         var isWatch = !!(body && body.classList && body.classList.contains('WEB_PAGE_TYPE_WATCH'));
-        if (isWatch) {
+        if (isWatch || isShortsPage()) {
             nonWatchSince = 0;
             pauseUntil = 0;
             return;
@@ -2488,6 +2849,152 @@
         }
     }
     setInterval(pageTick, 500);
+
+    /* ---------- Shorts ad auto-skip & Browse ad hide (tanpa auto-scroll) ---------- */
+
+    var lastShortsAdSkipAt = 0;
+
+    function isVerticalShortVideo(v) {
+        if (!v || !v.videoWidth || !v.videoHeight) return false;
+        return v.videoHeight > v.videoWidth && isFinite(v.duration) && v.duration > 0 && v.duration <= 185;
+    }
+
+    function isActiveShortsContext(v) {
+        if (isShortsPage()) return true;
+        var vid = karaokeVideoId();
+        if (vid && shortsQueueSeen[vid]) return true;
+        if (v && isVerticalShortVideo(v)) return true;
+        return false;
+    }
+
+    function activePlayingVideo() {
+        var vids = document.querySelectorAll('video');
+        var best = null;
+        for (var i = 0; i < vids.length; i++) {
+            var el = vids[i];
+            if (!el || el.readyState < 1 || !isFinite(el.duration) || el.duration <= 0) continue;
+            if (!el.paused && el.videoWidth > 0 && el.videoHeight > 0) return el;
+            if (!best && el.videoWidth > 0 && el.videoHeight > 0) best = el;
+        }
+        return best || vids[0] || null;
+    }
+
+    function hasVisibleSponsoredBadge() {
+        try {
+            var nodes = document.querySelectorAll('yt-formatted-string, span, div');
+            var checked = 0;
+            for (var i = 0; i < nodes.length && checked < 600; i++) {
+                var el = nodes[i];
+                if (el.children && el.children.length > 0) continue;
+                var txt = (el.textContent || '').trim();
+                if (txt === 'Bersponsor' || txt === 'Sponsored') {
+                    var rect = el.getBoundingClientRect();
+                    if (rect && rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight) {
+                        return true;
+                    }
+                }
+                checked++;
+            }
+        } catch (_) {}
+        return false;
+    }
+
+    function hideBrowseAdTiles() {
+        if (!adBlockEnabled()) return;
+        try {
+            var els = document.querySelectorAll('yt-formatted-string, span, div');
+            var checked = 0;
+            for (var i = 0; i < els.length && checked < 800; i++) {
+                var el = els[i];
+                if (el.children && el.children.length > 0) continue;
+                var txt = (el.textContent || '').trim();
+                if (txt === 'Bersponsor' || txt === 'Sponsored' || txt.indexOf('Bersponsor \u00b7') === 0 || txt.indexOf('Sponsored \u00b7') === 0) {
+                    var card = el.closest ? el.closest('ytlr-tile-renderer, ytlr-ad-slot-renderer, ytlr-compact-video-renderer, ytlr-feed-nudge-renderer') : null;
+                    if (card && card.style && card.style.display !== 'none') {
+                        card.style.display = 'none';
+                    }
+                }
+                checked++;
+            }
+        } catch (_) {}
+    }
+
+    function collapseShortsSidebarGap() {
+        if (shortsEnabled()) {
+            var old = document.querySelectorAll('.ytmod-shorts-collapsed');
+            for (var r = 0; r < old.length; r++) {
+                old[r].classList.remove('ytmod-shorts-collapsed');
+            }
+            var shifted = document.querySelectorAll('.ytmod-shorts-shifted');
+            for (var s = 0; s < shifted.length; s++) {
+                shifted[s].classList.remove('ytmod-shorts-shifted');
+                shifted[s].style.marginTop = '';
+                shifted[s].__ytmodShifted = false;
+            }
+            return;
+        }
+        try {
+            var els = document.querySelectorAll('ytlr-guide-entry-renderer[aria-label*="Shorts" i], ytlr-pivot-bar-item-renderer[aria-label*="Shorts" i], [aria-label="Shorts"], [aria-label="shorts"]');
+            for (var i = 0; i < els.length; i++) {
+                var el = els[i];
+                if (!el.classList.contains('ytmod-shorts-collapsed')) {
+                    el.classList.add('ytmod-shorts-collapsed');
+                }
+                // Jika parent hanya membungkus item Shorts ini, ikut sembunyikan agar tidak menyisakan ruang kosong
+                var p = el.parentElement;
+                if (p && p.children && p.children.length === 1 && p.tagName !== 'BODY' && p.tagName !== 'YTLR-GUIDE-SECTION-RENDERER') {
+                    if (!p.classList.contains('ytmod-shorts-collapsed')) {
+                        p.classList.add('ytmod-shorts-collapsed');
+                    }
+                }
+                // Rapikan offset vertikal (margin-top / transform translateY) bila sidebar memakai posisi absolut
+                var target = (p && p.children && p.children.length === 1) ? p : el;
+                var listParent = target.parentElement;
+                if (listParent && listParent.children && listParent.children.length > 2) {
+                    var step = 0;
+                    var prevTop = null;
+                    var passed = false;
+                    for (var c = 0; c < listParent.children.length; c++) {
+                        var ch = listParent.children[c];
+                        if (ch === target) { passed = true; continue; }
+                        var cs = window.getComputedStyle ? window.getComputedStyle(ch) : null;
+                        if (cs && (cs.position === 'absolute' || (cs.transform && cs.transform !== 'none'))) {
+                            var rect = ch.getBoundingClientRect();
+                            if (!passed) {
+                                if (prevTop !== null && rect.top > prevTop) step = rect.top - prevTop;
+                                prevTop = rect.top;
+                            } else if (step > 0 && !ch.__ytmodShifted) {
+                                ch.__ytmodShifted = true;
+                                ch.classList.add('ytmod-shorts-shifted');
+                                ch.style.marginTop = '-' + Math.round(step) + 'px';
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (_) {}
+    }
+
+    function shortsTick() {
+        if (menuOpen()) return;
+        collapseShortsSidebarGap();
+        var v = activePlayingVideo();
+        if (!isActiveShortsContext(v)) {
+            hideBrowseAdTiles();
+            return;
+        }
+        var now = Date.now();
+        if (adBlockEnabled() && now - lastShortsAdSkipAt > 1200) {
+            var player = playerEl();
+            var adClass = !!(player && player.classList && player.classList.contains('ad-showing'));
+            if (adClass || hasVisibleSponsoredBadge()) {
+                lastShortsAdSkipAt = now;
+                dispatchKey(KEY_DOWN, 'ArrowDown', 'ArrowDown');
+                toast(t('shortsAdSkipped'));
+            }
+        }
+    }
+    setInterval(shortsTick, 400);
 
     /* ---------- remote shortcuts ---------- */
 
@@ -2526,10 +3033,10 @@
             var on = !sbEnabled();
             setSbEnabled(on);
             refreshSb();
-            toast(on ? 'SponsorBlock: ON' : 'SponsorBlock: OFF');
+            toast(on ? t('toastSbOn') : t('toastSbOff'));
         } else if (evt.keyCode === KEY_BLUE) {
             if (!once(KEY_BLUE)) return;
-            toast('Memuat ulang...');
+            toast(t('toastReload'));
             try { window.opener.postMessage({ action: 'reload' }, '*'); } catch (_) {}
         } else if (evt.keyCode === KEY_REWIND) {
             if (lastSkip && Date.now() - lastSkip.at < 8000) {
@@ -2537,7 +3044,7 @@
                 if (vidEl && isFinite(lastSkip.from)) {
                     vidEl.currentTime = lastSkip.from;
                     skipIgnoreUntil = Date.now() + 10000;
-                    toast('Batal lewati ' + lastSkip.category);
+                    toast(t('toastSbUndo').replace('{cat}', catLabel(lastSkip.category)));
                     lastSkip = null;
                 }
             }
@@ -2578,6 +3085,88 @@
         lyricsSize: lyricsSize,
         vocalStrength: vocalStrength,
         micEchoEnabled: micEchoEnabled,
-        buildLyricQueries: buildLyricQueries
+        buildLyricQueries: buildLyricQueries,
+        isShortsPage: isShortsPage,
+        shortsDiag: shortsDiagInfo,
+        openShorts: openShortsTest,
+        shortsEnabled: shortsEnabled
     };
+
+    /* ---------- Exit, Jam digital & patch iklan inti ---------- */
+    (function () {
+        var CLOCK_ID = 'ytmod-clock';
+        var KEY = 'ytmod_clock_enabled';
+        var EXIT = 10182;
+        var RED = 403;
+
+        if (!window.__ytmodAdBlock) {
+            window.__ytmodAdBlock = true;
+            var origParse = JSON.parse;
+            JSON.parse = function () {
+                var res = origParse.apply(this, arguments);
+                try {
+                    if (res && typeof res === 'object') {
+                        if (Array.isArray(res.adPlacements)) res.adPlacements = [];
+                        if (Array.isArray(res.adSlots)) res.adSlots = [];
+                        if (res.playerAds) res.playerAds = false;
+                        if (res.adBreakHeartbeatParams) res.adBreakHeartbeatParams = '';
+                        if (res.paidContentOverlay) res.paidContentOverlay = null;
+                    }
+                } catch (_) {}
+                return res;
+            };
+        }
+
+        try { tizen.tvinputdevice.registerKey('Exit'); } catch (_) {}
+        try { tizen.tvinputdevice.registerKey('ColorF0Red'); } catch (_) {}
+
+        function cEnabled() {
+            try { return localStorage.getItem(KEY) !== '0'; } catch (_) { return true; }
+        }
+        function setCEnabled(v) {
+            try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (_) {}
+        }
+        function pad2(n) { return n < 10 ? '0' + n : String(n); }
+        function renderClock() {
+            var el = document.getElementById(CLOCK_ID);
+            if (!cEnabled()) {
+                if (el) el.style.display = 'none';
+                return;
+            }
+            if (!el) {
+                el = document.createElement('div');
+                el.id = CLOCK_ID;
+                el.style.cssText = 'position:fixed;top:18px;right:24px;z-index:2147483647;padding:4px 8px;border-radius:4px;background:rgba(0,0,0,0.45);color:#fff;font-family:Arial,sans-serif;font-size:18px;font-weight:bold;line-height:1;pointer-events:none;letter-spacing:0.5px;';
+                (document.body || document.documentElement).appendChild(el);
+            }
+            el.style.display = 'block';
+            var d = new Date();
+            var tStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+            if (el.textContent !== tStr) el.textContent = tStr;
+        }
+        renderClock();
+        setInterval(renderClock, 1000);
+
+        var lastK = 0;
+        var lastT = 0;
+        window.addEventListener('keydown', function (evt) {
+            if (evt.keyCode === EXIT) {
+                var now = Date.now();
+                if (lastK === EXIT && now - lastT < 300) return;
+                lastK = EXIT; lastT = now;
+                try { window.opener.postMessage({ action: 'exit' }, '*'); } catch (_) {}
+                return;
+            }
+            if (evt.keyCode === RED) {
+                var now2 = Date.now();
+                if (lastK === RED && now2 - lastT < 300) return;
+                lastK = RED; lastT = now2;
+                var on = !cEnabled();
+                setCEnabled(on);
+                renderClock();
+                toast(on ? t('toastClockOn') : t('toastClockOff'));
+            }
+        }, true);
+    })();
+
 })();
