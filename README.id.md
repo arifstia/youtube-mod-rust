@@ -15,7 +15,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![Menu pengaturan YouTube Mod di atas YouTube TV, dengan jam digital di pojok kanan atas](settings-menu-v239.png)
+![Menu pengaturan YouTube Mod di atas YouTube TV, dengan jam digital di pojok kanan atas](settings-menu.png)
 
 </div>
 
@@ -215,7 +215,7 @@ serta skrip build/paket semuanya ditulis untuk repo ini oleh
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
 | `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
-|  `settings-menu-v239.png` | Screenshot menu pengaturan di TV |
+|  `settings-menu.png` | Screenshot menu pengaturan di TV |
 | `build.sh` | Build WASM lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
 

@@ -15,7 +15,7 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![The YouTube Mod settings menu over YouTube TV, with the digital clock in the top-right corner](settings-menu-v239.png)
+![The YouTube Mod settings menu over YouTube TV, with the digital clock in the top-right corner](settings-menu.png)
 
 </div>
 
@@ -218,7 +218,7 @@ the build/package scripts were all written for this repository by
 | `config.xml` | Tizen widget manifest |
 | `icon.png` | App icon (512×512) |
 | `screenshot.png` | Screenshot of the loader running YouTube TV + clock |
-|  `settings-menu-v239.png` | Screenshot of the on-TV settings menu |
+|  `settings-menu.png` | Screenshot of the on-TV settings menu |
 | `build.sh` | Build WASM, then package the `.wgt` |
 | `package.py` | Zip the `dist/` folder into a `.wgt` |
 
