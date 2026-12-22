@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.5] - 2026-12-22
+
+### Added
+
+- 3D settings header: the sidebar title now renders "YouTube / Pengaturan Mod" with orbiting rings, floating particles and a glowing underline.
+- Vocal cut modes: Balanced (250 Hz - 4.2 kHz), Aggressive (175 Hz - 5.8 kHz, default) and Total (L-R, sub-bass below 120 Hz kept), using cascaded 24 dB/oct filters, makeup gain and a safety limiter.
+- "Muat ulang lirik / Reload lyrics" action in the Karaoke tab.
+
+### Fixed
+
+- Lyrics loading now tracks state, times out after 9 seconds, retries automatically (4 s / 8 s / 15 s / 25 s), aborts on video change, ignores stale video titles and skips empty LRC lines.
+- Vocal removal reports AudioContext/CORS errors instead of failing silently, resumes a suspended AudioContext and checks the video element every second.
+- Default vocal strength is now 100%.
+
 ## [2.4.4] - 2026-12-22
 
 ### Added

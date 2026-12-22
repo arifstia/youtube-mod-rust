@@ -42,20 +42,22 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   - **▶ Pemutaran** — kunci kualitas video (`Auto` / `1080p` / `720p`), toggle
     subtitle, autoplay berikutnya, kecepatan putar (`0,75×`–`2×`), dan sleep
     timer (`15` / `30` / `60` / `90` menit).
-  - **🎤 Karaoke** — tab khusus mode karaoke, sinkron lirik per video, hapus
-    vokal, mikrofon, dan volume mikrofon.
+  - **🎤 Karaoke** — tab khusus mode karaoke, sinkron lirik per video, muat
+    ulang lirik, mode hapus vokal (`Seimbang` / `Agresif` / `Total`), kekuatan
+    hapus vokal, mikrofon, dan volume mikrofon.
   - **🎨 Tampilan** — jam digital, kualitas thumbnail (`360p` / `720p` /
     `1080p`), bahasa menu (`Indonesia` / `English`), reset pengaturan, dan
     tutup.
 - 🎤 **Mode karaoke** — lirik tersinkron dari [LRCLIB](https://lrclib.net) di
   atas video (baris aktif besar, baris berikutnya redup), dicocokkan dari judul
   dan durasi video, dengan offset sinkron per video (`-5,0 dtk` s.d. `+5,0 dtk`,
-  langkah `0,5 dtk`).
-- 🎚️ **Hapus vokal selektif frekuensi & mikrofon** — filter Mid/Side Web Audio
-  mempertahankan bass/kick (`< 220 Hz`), cymbal/hi-hat (`> 4,5 kHz`), dan lebar
-  stereo, sementara hanya sinyal tengah di rentang vokal (`220 Hz – 4,5 kHz`)
-  yang ditekan. Termasuk monitoring mikrofon ke speaker TV dengan gain yang
-  bisa diatur.
+  langkah `0,5 dtk`). Pemuatan mencoba ulang otomatis dengan timeout, dan
+  **Muat ulang lirik** mengambil ulang lirik video saat ini.
+- 🎚️ **Hapus vokal & mikrofon** — filter Mid/Side Web Audio dengan tiga mode:
+  **Seimbang** (`250 Hz – 4,2 kHz`), **Agresif** (`175 Hz – 5,8 kHz`, default),
+  dan **Total** (L-R murni, hanya sub-bass di bawah `120 Hz` yang dipertahankan),
+  memakai filter 24 dB/oct bertingkat, makeup gain, dan limiter. Termasuk
+  monitoring mikrofon ke speaker TV dengan gain yang bisa diatur.
 - 🖼️ **Thumbnail lebih tajam** — thumbnail `ytimg` kecil dari YouTube TV
   dinaikkan resolusinya (`360p` / `720p` / `1080p`, bisa dipilih), termasuk
   `srcset`, tile CSS background, elemen yang didaur ulang, dan thumbnail di
@@ -163,7 +165,7 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 6.5+). TV Orsay
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.4.4` |
+| Version | `2.4.5` |
 | Profile | `tv-samsung` (required Tizen 6.5+) |
 
 ## 👤 Tentang proyek ini

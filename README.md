@@ -45,18 +45,21 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
     back to `Auto` unlocks player quality), subtitle toggle, autoplay next,
     playback speed (`0.75×`–`2×`), and sleep timer (`15` / `30` / `60` / `90` min).
   - **🎤 Karaoke** — dedicated tab for karaoke mode, per-video lyrics sync,
-    vocal removal, microphone monitoring, and microphone volume.
+    reload lyrics, vocal cut mode (`Seimbang` / `Agresif` / `Total`), vocal
+    removal strength, microphone monitoring, and microphone volume.
   - **🎨 Appearance** — digital clock toggle, thumbnail quality (`360p` /
     `720p` / `1080p`), menu language (`Indonesia` / `English`), reset settings,
     and close.
 - 🎤 **Karaoke mode** — synced lyrics from [LRCLIB](https://lrclib.net) shown
   over the video (current line large, next line dimmed), matched by video title
   and duration, with per-video sync offset (`-5.0s` to `+5.0s` in `0.5s` steps).
-- 🎚️ **Frequency-selective vocal removal & microphone** — uses Mid/Side Web
-  Audio filtering to preserve bass/kick drum (`< 220 Hz`), cymbals/hi-hats
-  (`> 4.5 kHz`), and full stereo width while cancelling only the center *Mid*
-  signal in the vocal band (`220 Hz – 4.5 kHz`). Includes live microphone
-  monitoring through the TV speakers with adjustable gain.
+  Loading retries automatically with timeouts, and **Reload lyrics** re-fetches
+  the current video on demand.
+- 🎚️ **Vocal cut & microphone** — Mid/Side Web Audio removal with three modes:
+  **Balanced** (`250 Hz – 4.2 kHz`), **Aggressive** (`175 Hz – 5.8 kHz`,
+  default) and **Total** (pure L-R, keeping only sub-bass below `120 Hz`),
+  using cascaded 24 dB/oct filters, makeup gain and a limiter. Includes live
+  microphone monitoring through the TV speakers with adjustable gain.
 - 🖼️ **Sharper thumbnails** — YouTube TV's small `ytimg` thumbnails are upgraded
   to high resolution (`360p` / `720p` / `1080p`, selectable), including `srcset`,
   CSS background tiles, recycled elements and thumbnails inside shadow DOM,
@@ -163,7 +166,7 @@ over SDB. The widget targets the `tv-samsung` profile (Tizen 6.5+). Orsay TVs
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.4.4` |
+| Version | `2.4.5` |
 | Profile | `tv-samsung` (required Tizen 6.5+) |
 
 ## 👤 About this project

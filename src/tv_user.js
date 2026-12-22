@@ -125,11 +125,11 @@
             '.m-shell{display:flex;width:62%;max-width:1080px;min-width:580px;height:74%;max-height:760px;' +
             'background:rgba(22,22,28,.90);border:1px solid rgba(255,255,255,.10);border-radius:24px;' +
             'overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.65);}' +
-            '.m-side{width:30%;max-width:290px;min-width:0;padding:24px 20px 18px;display:flex;flex-direction:column;' +
+            '.m-side{width:30%;max-width:290px;min-width:0;padding:20px 18px 16px;display:flex;flex-direction:column;' +
             'background:rgba(14,14,18,.55);border-right:1px solid rgba(255,255,255,.08);}' +
-            '.m-title{font-size:26px;font-weight:bold;color:#fff;letter-spacing:.2px;}' +
+            '.m-title{position:relative;padding:12px 6px 11px;border-radius:14px;overflow:hidden;text-align:center;background:radial-gradient(ellipse at center,#300000 0%,#100505 55%,rgba(3,3,3,.45) 100%);-webkit-perspective:600px;perspective:600px;}' +'.yt3d-scene{position:relative;z-index:1;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;-webkit-animation:yt3d-float 5s ease-in-out infinite;animation:yt3d-float 5s ease-in-out infinite;}' +'.yt3d-orbit{position:absolute;width:152px;height:152px;border:2px solid transparent;border-top-color:#ff1717;border-bottom-color:#ff1717;border-radius:50%;top:50%;left:50%;-webkit-transform:translate(-50%,-50%) rotateX(65deg);transform:translate(-50%,-50%) rotateX(65deg);box-shadow:0 0 10px #ff1717,inset 0 0 10px #ff1717;pointer-events:none;z-index:0;-webkit-animation:yt3d-spin 9s linear infinite;animation:yt3d-spin 9s linear infinite;}' +'.yt3d-orbit.two{width:120px;height:120px;opacity:.5;-webkit-transform:translate(-50%,-50%) rotateX(65deg) rotateY(65deg);transform:translate(-50%,-50%) rotateX(65deg) rotateY(65deg);-webkit-animation:yt3d-spin-rev 12s linear infinite;animation:yt3d-spin-rev 12s linear infinite;}' +'.yt3d-title{position:relative;z-index:2;font-family:Arial,sans-serif;font-weight:900;font-style:italic;line-height:1.12;letter-spacing:-0.8px;-webkit-transform:rotateX(8deg);transform:rotateX(8deg);}' +'.yt3d-youtube{display:block;font-size:26px;color:#fff;background:linear-gradient(#fff 15%,#aaa 50%,#fff 75%,#777);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-filter:drop-shadow(1px 3px 0 #555) drop-shadow(2px 5px 1px #111) drop-shadow(0 0 10px #ff2222);filter:drop-shadow(1px 3px 0 #555) drop-shadow(2px 5px 1px #111) drop-shadow(0 0 10px #ff2222);}' +'.yt3d-mod{display:block;font-size:20px;color:#ff1616;white-space:nowrap;background:linear-gradient(180deg,#fff 0%,#ff4444 25%,#d00000 65%,#720000 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-filter:drop-shadow(1px 3px 0 #750000) drop-shadow(2px 5px 1px #160000) drop-shadow(0 0 12px red);filter:drop-shadow(1px 3px 0 #750000) drop-shadow(2px 5px 1px #160000) drop-shadow(0 0 12px red);}' +'.yt3d-underline{position:relative;z-index:2;width:78%;height:3px;margin:8px auto 0;background:linear-gradient(90deg,transparent,#ff0000,#fff,#ff0000,transparent);box-shadow:0 0 10px red,0 0 22px red;-webkit-animation:yt3d-shine 2s ease-in-out infinite alternate;animation:yt3d-shine 2s ease-in-out infinite alternate;}' +'.yt3d-particle{position:absolute;width:3px;height:3px;background:#ff3333;border-radius:50%;box-shadow:0 0 8px red;pointer-events:none;z-index:1;-webkit-animation:yt3d-particle 4s ease-in-out infinite;animation:yt3d-particle 4s ease-in-out infinite;}' +'.yt3d-particle.p1{top:18%;left:12%;}' +'.yt3d-particle.p2{top:74%;left:82%;-webkit-animation-delay:1s;animation-delay:1s;}' +'.yt3d-particle.p3{top:28%;left:86%;-webkit-animation-delay:2s;animation-delay:2s;}' +'.yt3d-particle.p4{top:78%;left:16%;-webkit-animation-delay:1.5s;animation-delay:1.5s;}' + '@keyframes yt3d-float{0%,100%{transform:translateY(0) rotateY(-3deg)}50%{transform:translateY(-5px) rotateY(3deg)}}@keyframes yt3d-spin{to{transform:translate(-50%,-50%) rotateX(65deg) rotateZ(360deg)}}@keyframes yt3d-spin-rev{to{transform:translate(-50%,-50%) rotateX(65deg) rotateY(65deg) rotateZ(-360deg)}}@keyframes yt3d-shine{from{opacity:.45;transform:scaleX(.72)}to{opacity:1;transform:scaleX(1)}}@keyframes yt3d-particle{0%,100%{transform:translateY(0);opacity:.2}50%{transform:translateY(-16px);opacity:1}}@-webkit-keyframes yt3d-float{0%,100%{-webkit-transform:translateY(0) rotateY(-3deg)}50%{-webkit-transform:translateY(-5px) rotateY(3deg)}}@-webkit-keyframes yt3d-spin{to{-webkit-transform:translate(-50%,-50%) rotateX(65deg) rotateZ(360deg)}}@-webkit-keyframes yt3d-spin-rev{to{-webkit-transform:translate(-50%,-50%) rotateX(65deg) rotateY(65deg) rotateZ(-360deg)}}@-webkit-keyframes yt3d-shine{from{opacity:.45;-webkit-transform:scaleX(.72)}to{opacity:1;-webkit-transform:scaleX(1)}}@-webkit-keyframes yt3d-particle{0%,100%{-webkit-transform:translateY(0);opacity:.2}50%{-webkit-transform:translateY(-16px);opacity:1}}' +
             '.m-sub{margin-top:6px;font-size:15px;color:#b8b8c8;}' +
-            '.m-tabs{margin-top:20px;flex:1;}' +
+            '.m-tabs{margin-top:14px;flex:1;}' +
             '.mtab{padding:12px 16px;margin-bottom:10px;border-radius:14px;background:rgba(255,255,255,.05);' +
             'color:#e6e6f0;font-size:18px;font-weight:bold;border:2px solid transparent;' +
             '-webkit-transition:background .15s ease,border-color .15s ease,color .15s ease;' +
@@ -609,10 +609,24 @@
 
     var KARAOKE_ID = 'ytmod-karaoke';
     var LRC_API = 'https://lrclib.net/api/search?q=';
+    var LRC_FETCH_TIMEOUT_MS = 9000;
+    var LRC_MAX_RETRIES = 4;
+    var LRC_RETRY_DELAYS = [4000, 8000, 15000, 25000];
     var karaokeLines = [];
     var karaokeIndex = -1;
     var karaokeVid = null;
     var karaokePlain = false;
+    // idle | pending | loading | loaded | error | empty
+    var karaokeState = 'idle';
+    var karaokeAttempts = 0;
+    var karaokeRetryAt = 0;
+    var karaokeTimer = null;
+    var karaokeReqId = 0;
+    var karaokeAbort = null;
+    var karaokeLastVid = null;
+    var karaokeLastTitle = '';
+    var karaokeVidChangedAt = 0;
+    var karaokeMsg = '';
     var LRC_SIZES = ['sm', 'md', 'lg'];
     function lyricsSize() {
         var s = storageGet(LRC_SIZE_KEY);
@@ -638,32 +652,83 @@
         return t('sizeMedium');
     }
 
+    function cancelKaraokeWork() {
+        karaokeReqId++;
+        if (karaokeTimer) {
+            clearTimeout(karaokeTimer);
+            karaokeTimer = null;
+        }
+        if (karaokeAbort) {
+            try { karaokeAbort.abort(); } catch (_) {}
+            karaokeAbort = null;
+        }
+    }
+    function resetKaraokeState(clearLastTitle) {
+        cancelKaraokeWork();
+        karaokeLines = [];
+        karaokeIndex = -1;
+        karaokeVid = null;
+        karaokePlain = false;
+        karaokeState = 'idle';
+        karaokeAttempts = 0;
+        karaokeRetryAt = 0;
+        karaokeMsg = '';
+        if (clearLastTitle) {
+            karaokeLastVid = null;
+            karaokeLastTitle = '';
+            karaokeVidChangedAt = 0;
+        }
+    }
+    function karaokeVideoId() {
+        var vid = videoIdFromHash();
+        if (vid) return vid;
+        var p = playerEl();
+        if (p && typeof p.getVideoData === 'function') {
+            try {
+                var vd = p.getVideoData();
+                var pid = vd && vd.video_id ? String(vd.video_id) : '';
+                if (/^[A-Za-z0-9_-]{11}$/.test(pid)) return pid;
+            } catch (_) {}
+        }
+        return null;
+    }
     function karaokeEnabled() {
         return storageGet(KARAOKE_KEY) === '1';
     }
     function setKaraoke(v) {
         storageSet(KARAOKE_KEY, v ? '1' : '0');
-        karaokeLines = [];
-        karaokeIndex = -1;
-        karaokeVid = null;
+        resetKaraokeState(true);
         if (!v) {
             removeKaraoke();
         } else {
             if (document.body && document.body.classList && document.body.classList.contains('WEB_PAGE_TYPE_WATCH')) {
-                renderKaraoke('Mencari lirik...');
+                karaokeMsg = 'Mencari lirik...';
+                renderKaraoke(karaokeMsg);
             }
-            scheduleLyrics();
+            scheduleLyrics(false);
         }
+    }
+    function retryKaraoke() {
+        if (!karaokeEnabled()) {
+            setKaraoke(true);
+            return;
+        }
+        resetKaraokeState(false);
+        karaokeMsg = 'Mencari lirik...';
+        renderKaraoke(karaokeMsg);
+        scheduleLyrics(true);
     }
     function currentVideoInfo() {
         var title = '';
         var author = '';
+        var videoId = '';
         var p = playerEl();
         if (p && typeof p.getVideoData === 'function') {
             try {
                 var vd = p.getVideoData();
                 if (vd && vd.title) title = String(vd.title);
                 if (vd && vd.author) author = String(vd.author);
+                if (vd && vd.video_id) videoId = String(vd.video_id);
             } catch (_) {}
         }
         if (!title) {
@@ -679,7 +744,8 @@
         }
         return {
             title: String(title || '').replace(/\s+/g, ' ').trim(),
-            author: String(author || '').replace(/\s+/g, ' ').trim()
+            author: String(author || '').replace(/\s+/g, ' ').trim(),
+            videoId: videoId
         };
     }
     function currentVideoTitle() {
@@ -736,26 +802,69 @@
         }
         return queries.slice(0, 5);
     }
-    function scheduleLyrics(attempt) {
-        var vid = videoIdFromHash();
+    function scheduleKaraokeRetry(vid, msg) {
+        if (karaokeVideoId() !== vid || !karaokeEnabled()) return;
+        karaokeAttempts++;
+        if (karaokeAttempts <= LRC_MAX_RETRIES) {
+            var wait = LRC_RETRY_DELAYS[Math.min(karaokeAttempts - 1, LRC_RETRY_DELAYS.length - 1)];
+            karaokeState = 'error';
+            karaokeRetryAt = Date.now() + wait;
+            karaokeMsg = msg + ' (mencoba ulang...)';
+            renderKaraoke(karaokeMsg);
+        } else {
+            karaokeState = 'empty';
+            karaokeRetryAt = 0;
+            karaokeMsg = msg;
+            renderKaraoke(karaokeMsg);
+        }
+    }
+    function scheduleLyrics(forceNow) {
+        var vid = karaokeVideoId();
         if (!vid || !karaokeEnabled()) return;
-        if (!attempt) {
-            if (vid === karaokeVid) return;
+        if (vid !== karaokeVid) {
+            cancelKaraokeWork();
+            if (karaokeLastVid !== vid) {
+                karaokeVidChangedAt = Date.now();
+            }
             karaokeVid = vid;
             karaokeLines = [];
             karaokeIndex = -1;
             karaokePlain = false;
-            renderKaraoke('Mencari lirik...');
+            karaokeState = 'idle';
+            karaokeAttempts = 0;
+            karaokeRetryAt = 0;
+            karaokeMsg = 'Mencari lirik...';
+            renderKaraoke(karaokeMsg);
         }
-        var delay = attempt ? 2500 : 1800;
-        setTimeout(function () {
-            if (videoIdFromHash() !== vid || !karaokeEnabled()) return;
+        if (karaokeState === 'loaded' || karaokeState === 'empty' || karaokeState === 'loading' || karaokeState === 'pending') {
+            return;
+        }
+        if (!forceNow && karaokeState === 'error' && Date.now() < karaokeRetryAt) {
+            return;
+        }
+        var reqId = ++karaokeReqId;
+        karaokeState = 'pending';
+        var delay = forceNow ? 150 : (karaokeAttempts > 0 ? 500 : 1200);
+        karaokeTimer = setTimeout(function () {
+            karaokeTimer = null;
+            if (reqId !== karaokeReqId || karaokeVideoId() !== vid || !karaokeEnabled()) return;
             var info = currentVideoInfo();
-            if (!info.title && !attempt) {
-                scheduleLyrics(1);
+            var titleStale = (
+                karaokeLastVid &&
+                karaokeLastVid !== vid &&
+                info.title &&
+                info.title === karaokeLastTitle &&
+                (!info.videoId || info.videoId !== vid) &&
+                (Date.now() - karaokeVidChangedAt) < 4500
+            );
+            if (!info.title || titleStale) {
+                karaokeState = 'idle';
+                scheduleKaraokeRetry(vid, 'Judul video belum terbaca');
                 return;
             }
-            fetchLyrics(vid, info);
+            karaokeLastVid = vid;
+            karaokeLastTitle = info.title;
+            fetchLyrics(vid, info, reqId);
         }, delay);
     }
     function pickBestLyric(list, dur) {
@@ -770,11 +879,16 @@
                 var d = Number(item.duration) || 0;
                 var diff = dur && d ? Math.abs(d - dur) : Infinity;
                 if (item.syncedLyrics) {
-                    if (best === null || diff < bestDiff) {
-                        best = item;
-                        bestDiff = diff;
+                    var parsed = parseLrc(item.syncedLyrics);
+                    if (parsed.length) {
+                        if (best === null || diff < bestDiff) {
+                            best = { item: item, parsed: parsed };
+                            bestDiff = diff;
+                        }
+                        continue;
                     }
-                } else if (item.plainLyrics) {
+                }
+                if (item.plainLyrics && String(item.plainLyrics).trim()) {
                     if (bestPlain === null || diff < bestPlainDiff) {
                         bestPlain = item;
                         bestPlainDiff = diff;
@@ -795,53 +909,140 @@
         karaokePlain = true;
         karaokeLines = plainArr;
         karaokeIndex = 0;
+        karaokeState = 'loaded';
+        karaokeAttempts = 0;
+        karaokeRetryAt = 0;
+        karaokeMsg = '';
         renderKaraoke('');
         return true;
     }
-    function fetchLyrics(vid, infoArg) {
+    function fetchJsonWithTimeout(url, timeoutMs, reqId) {
+        var ctrl = null;
+        if (typeof AbortController === 'function') {
+            try { ctrl = new AbortController(); } catch (_) { ctrl = null; }
+        }
+        if (karaokeAbort) {
+            try { karaokeAbort.abort(); } catch (_) {}
+        }
+        karaokeAbort = ctrl;
+        var opts = ctrl ? { signal: ctrl.signal } : undefined;
+        return new Promise(function (resolve, reject) {
+            var settled = false;
+            var timer = setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                if (ctrl) { try { ctrl.abort(); } catch (_) {} }
+                if (karaokeAbort === ctrl) karaokeAbort = null;
+                reject(new Error('timeout'));
+            }, timeoutMs);
+            fetch(url, opts).then(function (r) {
+                if (settled) return;
+                if (r.status === 429 || r.status >= 500) {
+                    settled = true;
+                    clearTimeout(timer);
+                    if (karaokeAbort === ctrl) karaokeAbort = null;
+                    var err = new Error('http_' + r.status);
+                    err.retryable = true;
+                    reject(err);
+                    return;
+                }
+                if (!r.ok) {
+                    settled = true;
+                    clearTimeout(timer);
+                    if (karaokeAbort === ctrl) karaokeAbort = null;
+                    resolve([]);
+                    return;
+                }
+                return r.json().then(function (data) {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    if (karaokeAbort === ctrl) karaokeAbort = null;
+                    resolve(data);
+                }, function (parseErr) {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    if (karaokeAbort === ctrl) karaokeAbort = null;
+                    reject(parseErr);
+                });
+            }, function (netErr) {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                if (karaokeAbort === ctrl) karaokeAbort = null;
+                if (reqId !== karaokeReqId) {
+                    reject(new Error('stale'));
+                    return;
+                }
+                netErr = netErr || new Error('network');
+                netErr.retryable = true;
+                reject(netErr);
+            });
+        });
+    }
+    function fetchLyrics(vid, infoArg, reqId) {
         var info = infoArg || currentVideoInfo();
         if (!info.title) {
-            renderKaraoke('Judul video tidak terbaca');
+            scheduleKaraokeRetry(vid, 'Judul video tidak terbaca');
             return;
         }
         var queries = buildLyricQueries(info.title, info.author);
         if (!queries.length) {
-            renderKaraoke('Judul video tidak terbaca');
+            scheduleKaraokeRetry(vid, 'Judul video tidak terbaca');
             return;
         }
+        karaokeState = 'loading';
         var vEl = document.querySelector('video');
-        var dur = vEl && isFinite(vEl.duration) ? vEl.duration : 0;
+        var dur = vEl && isFinite(vEl.duration) && vEl.duration > 0 ? vEl.duration : 0;
         var fallbackPlain = null;
+        var hadRetryableErr = false;
         var qIdx = 0;
 
-        function tryNext() {
-            if (videoIdFromHash() !== vid || !karaokeEnabled()) return;
-            if (qIdx >= queries.length) {
-                if (fallbackPlain && applyPlainLyrics(fallbackPlain)) return;
+        function isStale() {
+            return reqId !== karaokeReqId || karaokeVideoId() !== vid || !karaokeEnabled();
+        }
+        function finishAllQueries() {
+            if (isStale()) return;
+            if (fallbackPlain && applyPlainLyrics(fallbackPlain)) return;
+            if (hadRetryableErr) {
+                scheduleKaraokeRetry(vid, 'Gagal memuat lirik');
+            } else {
                 karaokePlain = false;
-                renderKaraoke('Lirik tidak ditemukan');
+                karaokeState = 'empty';
+                karaokeRetryAt = 0;
+                karaokeMsg = 'Lirik tidak ditemukan';
+                renderKaraoke(karaokeMsg);
+            }
+        }
+        function tryNext() {
+            if (isStale()) return;
+            if (qIdx >= queries.length) {
+                finishAllQueries();
                 return;
             }
             var q = queries[qIdx++];
-            fetch(LRC_API + encodeURIComponent(q)).then(function (r) {
-                return r.ok ? r.json() : [];
-            }).then(function (list) {
-                if (videoIdFromHash() !== vid || !karaokeEnabled()) return;
+            fetchJsonWithTimeout(LRC_API + encodeURIComponent(q), LRC_FETCH_TIMEOUT_MS, reqId).then(function (list) {
+                if (isStale()) return;
                 var res = pickBestLyric(list, dur);
-                if (res.synced) {
+                if (res.synced && res.synced.parsed.length) {
                     karaokePlain = false;
-                    karaokeLines = parseLrc(res.synced.syncedLyrics);
+                    karaokeLines = res.synced.parsed;
                     karaokeIndex = -1;
+                    karaokeState = 'loaded';
+                    karaokeAttempts = 0;
+                    karaokeRetryAt = 0;
+                    karaokeMsg = '';
                     renderKaraoke('');
                     return;
                 }
                 if (res.plain && !fallbackPlain) fallbackPlain = res.plain;
                 tryNext();
-            }).catch(function () {
-                if (videoIdFromHash() !== vid || !karaokeEnabled()) return;
-                if (qIdx < queries.length) tryNext();
-                else if (fallbackPlain && applyPlainLyrics(fallbackPlain)) return;
-                else renderKaraoke('Gagal memuat lirik');
+            }).catch(function (err) {
+                if (isStale()) return;
+                if (err && err.message === 'stale') return;
+                hadRetryableErr = true;
+                tryNext();
             });
         }
         tryNext();
@@ -859,6 +1060,7 @@
                 times.push(parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + frac / 1000);
             }
             var txt = row.replace(/\[[^\]]*\]/g, '').trim();
+            if (!txt) continue;
             for (var j = 0; j < times.length; j++) out.push({ t: times[j], text: txt });
         }
         out.sort(function (a, b) { return a.t - b.t; });
@@ -917,7 +1119,7 @@
         return isFinite(v) ? v : 0;
     }
     function adjustLrcOffset(dir) {
-        var vid = videoIdFromHash() || karaokeVid;
+        var vid = karaokeVideoId() || karaokeVid;
         if (!vid) return;
         var v = lrcOffset(vid) + (dir >= 0 ? 0.5 : -0.5);
         if (v < -5) v = -5;
@@ -927,7 +1129,7 @@
         storageSet('ytmod_lrc_offsets', JSON.stringify(o));
     }
     function offsetLabel() {
-        var o = lrcOffset(videoIdFromHash() || karaokeVid || '');
+        var o = lrcOffset(karaokeVideoId() || karaokeVid || '');
         return (o > 0 ? '+' : '') + o.toFixed(1) + ' ' + t('seconds');
     }
 
@@ -938,10 +1140,16 @@
         }
         var watching = document.body && document.body.classList && document.body.classList.contains('WEB_PAGE_TYPE_WATCH');
         if (!watching) {
+            if (karaokeVid || karaokeState !== 'idle') resetKaraokeState(true);
             removeKaraoke();
             return;
         }
-        scheduleLyrics();
+        scheduleLyrics(false);
+        var elExists = !!document.getElementById(KARAOKE_ID);
+        if (karaokeState !== 'loaded') {
+            if (karaokeMsg && !elExists) renderKaraoke(karaokeMsg);
+            return;
+        }
         var v = document.querySelector('video');
         if (!v || !isFinite(v.currentTime) || !karaokeLines.length) return;
         var idx = -1;
@@ -954,13 +1162,13 @@
             }
         } else {
             // Positive offset delays the lyrics (useful when they run too early).
-            var now = Math.max(0, v.currentTime - lrcOffset(videoIdFromHash() || karaokeVid));
+            var now = Math.max(0, v.currentTime - lrcOffset(karaokeVideoId() || karaokeVid));
             for (var i = 0; i < karaokeLines.length; i++) {
                 if (now >= karaokeLines[i].t) idx = i;
                 else break;
             }
         }
-        if (idx !== karaokeIndex) {
+        if (idx !== karaokeIndex || !elExists) {
             karaokeIndex = idx;
             renderKaraoke('');
         }
@@ -974,8 +1182,12 @@
     var MIC_ECHO_KEY = 'ytmod_mic_echo';
     var VOCAL_KEY = 'ytmod_vocal';
     var VOCAL_STRENGTH_KEY = 'ytmod_vocal_strength';
+    var VOCAL_MODE_KEY = 'ytmod_vocal_mode';
     var MIC_GAINS = [0.3, 0.6, 1.0, 1.4];
     var VOCAL_STRENGTHS = [0.5, 0.75, 1.0];
+    var VOCAL_MODES = ['balanced', 'aggressive', 'total'];
+    var vocalErrorMsg = '';
+    var vocalErrorEl = null;
     var audioCtx = null;
     var micStream = null;
     var micSource = null;
@@ -1015,14 +1227,33 @@
         routeMicOutput();
     }
     function vocalStrength() {
-        var v = parseFloat(storageGet(VOCAL_STRENGTH_KEY));
-        return isFinite(v) && v >= 0.5 && v <= 1 ? v : 0.75;
+        var raw = storageGet(VOCAL_STRENGTH_KEY);
+        if (raw === null || raw === '') return 1.0;
+        var v = parseFloat(raw);
+        return isFinite(v) && v >= 0.5 && v <= 1 ? v : 1.0;
     }
     function cycleVocalStrength(dir) {
         var idx = VOCAL_STRENGTHS.indexOf(vocalStrength());
-        if (idx < 0) idx = 1;
+        if (idx < 0) idx = 2;
         var step = dir < 0 ? -1 : 1;
         storageSet(VOCAL_STRENGTH_KEY, String(VOCAL_STRENGTHS[(idx + step + VOCAL_STRENGTHS.length) % VOCAL_STRENGTHS.length]));
+        if (vocalEnabled()) applyVocal();
+    }
+    function vocalMode() {
+        var m = storageGet(VOCAL_MODE_KEY);
+        return VOCAL_MODES.indexOf(m) >= 0 ? m : 'aggressive';
+    }
+    function vocalModeLabel() {
+        var m = vocalMode();
+        if (m === 'balanced') return t('vocalModeBalanced');
+        if (m === 'total') return t('vocalModeTotal');
+        return t('vocalModeAggressive');
+    }
+    function cycleVocalMode(dir) {
+        var idx = VOCAL_MODES.indexOf(vocalMode());
+        if (idx < 0) idx = 1;
+        var step = dir < 0 ? -1 : 1;
+        storageSet(VOCAL_MODE_KEY, VOCAL_MODES[(idx + step + VOCAL_MODES.length) % VOCAL_MODES.length]);
         if (vocalEnabled()) applyVocal();
     }
     var videoSource = null;
@@ -1108,10 +1339,28 @@
         var v = document.querySelector('video');
         if (!v) return;
         var ctx = ensureAudio();
-        if (!ctx) return;
+        if (!ctx) {
+            if (vocalEnabled() && vocalErrorEl !== v) {
+                vocalErrorEl = v;
+                vocalErrorMsg = 'AudioContext tidak didukung';
+                toast('Hapus vokal gagal: AudioContext tidak tersedia');
+            }
+            return;
+        }
         if (v !== videoSourceEl) {
             if (videoSource) { try { videoSource.disconnect(); } catch (_) {} }
-            try { videoSource = ctx.createMediaElementSource(v); } catch (_) { return; }
+            try {
+                videoSource = ctx.createMediaElementSource(v);
+                vocalErrorMsg = '';
+                vocalErrorEl = null;
+            } catch (e) {
+                if (vocalEnabled() && vocalErrorEl !== v) {
+                    vocalErrorEl = v;
+                    vocalErrorMsg = e && e.message ? String(e.message) : 'source_error';
+                    toast('Hapus vokal gagal pada video ini (CORS/stream)');
+                }
+                return;
+            }
             videoSourceEl = v;
         }
         if (!outAnalyser) {
@@ -1122,10 +1371,12 @@
         try { videoSource.disconnect(); } catch (_) {}
         try { outAnalyser.disconnect(); } catch (_) {}
         if (vocalEnabled()) {
-            // Frequency-selective Mid/Side vocal reduction:
-            // keep full bass/kick/gendang (< 350 Hz), highs/cymbals/slap (> 3.2 kHz),
-            // and stereo instruments intact, while attenuating only the center Mid
-            // signal inside the core lead-vocal band (350 Hz - 3.2 kHz).
+            // 24 dB/oct Mid/Side vocal cancellation with selectable modes:
+            //  - balanced:   keep Mid < 250 Hz & > 4.2 kHz, cancel 250 Hz - 4.2 kHz
+            //  - aggressive: keep Mid < 175 Hz & > 5.8 kHz, cancel 175 Hz - 5.8 kHz (default)
+            //  - total:      pure Side (L-R) across almost full spectrum; keep sub-bass < 120 Hz only
+            var mode = vocalMode();
+            var strength = vocalStrength();
             var splitter = ctx.createChannelSplitter(2);
             var mergerOut = ctx.createChannelMerger(2);
 
@@ -1138,19 +1389,24 @@
             var sideSum = ctx.createGain(); sideSum.gain.value = 1;
             var sideInv = ctx.createGain(); sideInv.gain.value = -1;
 
-            var lowKeep = ctx.createBiquadFilter();
-            lowKeep.type = 'lowpass';
-            lowKeep.frequency.value = 350;
-            lowKeep.Q.value = 0.707;
+            var lowFreq = mode === 'total' ? 120 : (mode === 'balanced' ? 250 : 175);
+            var highFreq = mode === 'balanced' ? 4200 : 5800;
 
-            var highKeep = ctx.createBiquadFilter();
-            highKeep.type = 'highpass';
-            highKeep.frequency.value = 3200;
-            highKeep.Q.value = 0.707;
+            // Cascaded 2-stage Butterworth filters (24 dB/oct) for tighter vocal band cut
+            var lowKeep1 = ctx.createBiquadFilter();
+            lowKeep1.type = 'lowpass';
+            lowKeep1.frequency.value = lowFreq;
+            lowKeep1.Q.value = 0.707;
+            var lowKeep2 = ctx.createBiquadFilter();
+            lowKeep2.type = 'lowpass';
+            lowKeep2.frequency.value = lowFreq;
+            lowKeep2.Q.value = 0.707;
 
             var midKeep = ctx.createGain(); midKeep.gain.value = 1;
             var midDry = ctx.createGain();
-            midDry.gain.value = Math.max(0, Math.min(1, 1 - vocalStrength()));
+            midDry.gain.value = Math.max(0, Math.min(1, 1 - strength));
+
+            var nodes = [splitter, mergerOut, midL, midR, midSum, sideL, sideR, sideSum, sideInv, lowKeep1, lowKeep2, midKeep, midDry];
 
             videoSource.connect(splitter);
             // Mid = 0.5 * (L + R)
@@ -1159,11 +1415,27 @@
             midL.connect(midSum);
             midR.connect(midSum);
 
-            // Preserve low-end (kick/bass), high-end (cymbals/air), and optional dry vocal bleed
-            midSum.connect(lowKeep);
-            midSum.connect(highKeep);
-            lowKeep.connect(midKeep);
-            highKeep.connect(midKeep);
+            // Preserve bass/kick punch below vocal fundamental
+            midSum.connect(lowKeep1);
+            lowKeep1.connect(lowKeep2);
+            lowKeep2.connect(midKeep);
+
+            // Preserve high air/cymbals in balanced & aggressive modes (skipped in total)
+            if (mode !== 'total') {
+                var highKeep1 = ctx.createBiquadFilter();
+                highKeep1.type = 'highpass';
+                highKeep1.frequency.value = highFreq;
+                highKeep1.Q.value = 0.707;
+                var highKeep2 = ctx.createBiquadFilter();
+                highKeep2.type = 'highpass';
+                highKeep2.frequency.value = highFreq;
+                highKeep2.Q.value = 0.707;
+                midSum.connect(highKeep1);
+                highKeep1.connect(highKeep2);
+                highKeep2.connect(midKeep);
+                nodes.push(highKeep1, highKeep2);
+            }
+
             if (midDry.gain.value > 0.001) {
                 midSum.connect(midDry);
                 midDry.connect(midKeep);
@@ -1182,8 +1454,26 @@
             sideSum.connect(mergerOut, 0, 0);
             sideInv.connect(mergerOut, 0, 1);
 
-            mergerOut.connect(outAnalyser);
-            vocalNodes = [splitter, mergerOut, midL, midR, midSum, sideL, sideR, sideSum, sideInv, lowKeep, highKeep, midKeep, midDry];
+            // Gentle makeup gain + safety limiter so music stays full without clipping
+            var makeup = ctx.createGain();
+            makeup.gain.value = mode === 'total' ? 1.28 : (mode === 'aggressive' ? 1.18 : 1.08);
+            mergerOut.connect(makeup);
+            nodes.push(makeup);
+
+            if (typeof ctx.createDynamicsCompressor === 'function') {
+                var lim = ctx.createDynamicsCompressor();
+                lim.threshold.value = -3;
+                lim.knee.value = 6;
+                lim.ratio.value = 8;
+                lim.attack.value = 0.005;
+                lim.release.value = 0.12;
+                makeup.connect(lim);
+                lim.connect(outAnalyser);
+                nodes.push(lim);
+            } else {
+                makeup.connect(outAnalyser);
+            }
+            vocalNodes = nodes;
         } else {
             videoSource.connect(outAnalyser);
         }
@@ -1197,8 +1487,11 @@
         if (vocalEnabled()) {
             var v = document.querySelector('video');
             if (v && v !== videoSourceEl) applyVocal();
+            else if (audioCtx && audioCtx.state === 'suspended') {
+                try { audioCtx.resume(); } catch (_) {}
+            }
         }
-    }, 3000);
+    }, 1000);
 
     /* ---------- settings menu ---------- */
 
@@ -1267,6 +1560,7 @@
     var STR = {
         id: {
             title: 'Pengaturan YouTube Mod',
+            titleMod: 'Pengaturan Mod',
             activeFeatures: 'fitur aktif',
             tabBlock: 'Pemblokiran',
             tabPlay: 'Pemutaran',
@@ -1300,6 +1594,13 @@
             vocalSub: 'Buang vokal tengah lagu',
             vocalStr: 'Kekuatan vokal',
             vocalStrSub: 'Tingkat peredaman vokal tengah',
+            vocalMode: 'Mode hapus vokal',
+            vocalModeSub: 'Seimbang, Agresif, atau Total (L-R)',
+            vocalModeBalanced: 'Seimbang',
+            vocalModeAggressive: 'Agresif',
+            vocalModeTotal: 'Total',
+            lrcRetry: 'Muat ulang lirik',
+            lrcRetrySub: 'Cari ulang lirik video saat ini',
             lrcSize: 'Ukuran lirik',
             lrcSizeSub: 'Ukuran teks lirik karaoke',
             sizeSmall: 'Kecil',
@@ -1336,6 +1637,7 @@
         },
         en: {
             title: 'YouTube mod settings',
+            titleMod: 'Mod Settings',
             activeFeatures: 'active features',
             tabBlock: 'Blocking',
             tabPlay: 'Playback',
@@ -1369,6 +1671,13 @@
             vocalSub: 'Strip the center vocal from the song',
             vocalStr: 'Vocal strength',
             vocalStrSub: 'Amount of center vocal reduction',
+            vocalMode: 'Vocal cut mode',
+            vocalModeSub: 'Balanced, Aggressive, or Total (L-R)',
+            vocalModeBalanced: 'Balanced',
+            vocalModeAggressive: 'Aggressive',
+            vocalModeTotal: 'Total',
+            lrcRetry: 'Reload lyrics',
+            lrcRetrySub: 'Re-fetch lyrics for current video',
             lrcSize: 'Lyrics size',
             lrcSizeSub: 'Karaoke lyrics text size',
             sizeSmall: 'Small',
@@ -1413,6 +1722,7 @@
     var menuBarEl = null;
     var menuThumbEl = null;
     var menuTitleEl = null;
+    var menuTitleModEl = null;
     var menuSubEl = null;
     var menuHintEl = null;
     var menuTab = 0;
@@ -1637,10 +1947,7 @@
         segments = [];
         requested = {};
         cache = {};
-        karaokeLines = [];
-        karaokeIndex = -1;
-        karaokeVid = null;
-        karaokePlain = false;
+        resetKaraokeState(true);
         removeKaraoke();
         stopMic();
         applyDim();
@@ -1703,7 +2010,9 @@
             rows.push({ label: t('karaoke'), sub: t('karaokeSub'), on: karaokeEnabled(), kind: 'toggle', change: function () { setKaraoke(!karaokeEnabled()); } });
             rows.push({ label: t('lrcSize'), sub: t('lrcSizeSub'), value: lyricsSizeLabel(), kind: 'value', change: cycleLyricsSize });
             rows.push({ label: t('sync'), sub: t('syncSub'), value: offsetLabel(), kind: 'value', change: function (dir) { adjustLrcOffset(dir); } });
+            rows.push({ label: t('lrcRetry'), sub: t('lrcRetrySub'), value: '', kind: 'action', change: function () { retryKaraoke(); closeMenu(); toast('Memuat ulang lirik...'); } });
             rows.push({ label: t('vocal'), sub: t('vocalSub'), on: vocalEnabled(), kind: 'toggle', change: function () { setVocal(!vocalEnabled()); } });
+            rows.push({ label: t('vocalMode'), sub: t('vocalModeSub'), value: vocalModeLabel(), kind: 'value', change: cycleVocalMode });
             rows.push({ label: t('vocalStr'), sub: t('vocalStrSub'), value: Math.round(vocalStrength() * 100) + '%', kind: 'value', change: cycleVocalStrength });
             rows.push({ label: t('mic'), sub: t('micSub'), on: micEnabled(), kind: 'toggle', change: function () { setMic(!micEnabled()); } });
             rows.push({ label: t('micVol'), sub: t('micVolSub'), value: Math.round(micGainValue() * 100) + '%', kind: 'value', change: cycleMicGain });
@@ -1765,13 +2074,42 @@
         side.className = 'm-side';
         menuTitleEl = document.createElement('div');
         menuTitleEl.className = 'm-title';
+        var ytScene = document.createElement('div');
+        ytScene.className = 'yt3d-scene';
+        var ytOrb1 = document.createElement('div');
+        ytOrb1.className = 'yt3d-orbit';
+        var ytOrb2 = document.createElement('div');
+        ytOrb2.className = 'yt3d-orbit two';
+        ytScene.appendChild(ytOrb1);
+        ytScene.appendChild(ytOrb2);
+        var pClasses = ['p1', 'p2', 'p3', 'p4'];
+        for (var pi = 0; pi < pClasses.length; pi++) {
+            var pt = document.createElement('div');
+            pt.className = 'yt3d-particle ' + pClasses[pi];
+            ytScene.appendChild(pt);
+        }
+        var ytHeading = document.createElement('div');
+        ytHeading.className = 'yt3d-title';
+        var ytWord = document.createElement('span');
+        ytWord.className = 'yt3d-youtube';
+        ytWord.textContent = 'YouTube';
+        menuTitleModEl = document.createElement('span');
+        menuTitleModEl.className = 'yt3d-mod';
+        menuTitleModEl.textContent = t('titleMod');
+        ytHeading.appendChild(ytWord);
+        ytHeading.appendChild(menuTitleModEl);
+        var ytLine = document.createElement('div');
+        ytLine.className = 'yt3d-underline';
+        ytScene.appendChild(ytHeading);
+        ytScene.appendChild(ytLine);
+        menuTitleEl.appendChild(ytScene);
         menuSubEl = document.createElement('div');
         menuSubEl.className = 'm-sub';
         menuTabsEl = document.createElement('div');
         menuTabsEl.className = 'm-tabs';
         var foot = document.createElement('div');
         foot.className = 'm-foot';
-        foot.textContent = 'by:ar_sep \u00b7 v2.4.4';
+        foot.textContent = 'by:ar_sep \u00b7 v2.4.5';
         side.appendChild(menuTitleEl);
         side.appendChild(menuSubEl);
         side.appendChild(menuTabsEl);
@@ -1806,7 +2144,7 @@
     function renderMenu() {
         ensureMenu();
         var tabs = menuTabs();
-        menuTitleEl.textContent = t('title');
+        if (menuTitleModEl) menuTitleModEl.textContent = t('titleMod');
         menuSubEl.textContent = activeCount() + ' ' + t('activeFeatures');
         menuTabsEl.textContent = '';
         for (var i = 0; i < tabs.length; i++) {
@@ -2218,13 +2556,13 @@
         closeMenu: closeMenu,
         speed: currentSpeed,
         karaoke: function () {
-            return { enabled: karaokeEnabled(), lines: karaokeLines.length, index: karaokeIndex };
+            return { enabled: karaokeEnabled(), state: karaokeState, lines: karaokeLines.length, index: karaokeIndex, attempts: karaokeAttempts };
         },
         mic: function () {
             return { enabled: micEnabled(), live: !!micStream, gain: micGainValue(), ctx: audioCtx ? audioCtx.state : '' };
         },
         vocal: function () {
-            return { enabled: vocalEnabled(), source: !!videoSource };
+            return { enabled: vocalEnabled(), source: !!videoSource, mode: vocalMode(), strength: vocalStrength(), error: vocalErrorMsg };
         },
         quality: currentQuality,
         subtitlesOn: subtitlesOn,
