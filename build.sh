@@ -6,11 +6,20 @@ cd "$(dirname "$0")"
 
 rm -rf dist
 mkdir -p dist
-cp config.xml icon.png index.html loader.js tv_user.js dist/
+cp config.xml icon.png index.html dist/
+
+if command -v terser >/dev/null 2>&1; then
+    echo "== minifikasi JS (ES5) =="
+    terser loader.js --ecma 5 --compress --mangle -o dist/loader.js
+    terser tv_user.js --ecma 5 --compress --mangle -o dist/tv_user.js
+else
+    echo "== terser tidak ditemukan, salin JS tanpa minifikasi =="
+    cp loader.js tv_user.js dist/
+fi
 
 echo "== paketkan .wgt (unsigned) =="
 python3 package.py dist youtube-mod-rust.wgt
 
 echo "Selesai. Catatan: .wgt ini BELUM ditandatangani; untuk dipasang di Samsung TV"
 echo "perlu ditandatangani dengan sertifikat Samsung lewat Tizen Studio/CLI atau Apps2Samsung."
-ls -lh youtube-mod-rust.wgt
+ls -lh dist/loader.js dist/tv_user.js youtube-mod-rust.wgt

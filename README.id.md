@@ -46,7 +46,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
     ulang lirik, mode hapus vokal (`Seimbang` / `Agresif` / `Total`), kekuatan
     hapus vokal, mikrofon, dan volume mikrofon.
   - **🎨 Tampilan** — jam digital, kualitas thumbnail (`360p` / `720p` /
-    `1080p`), transparansi menu (`Glass` / `Solid` / `Gelap Pekat`), efek fade
+    `1080p`), transparansi menu (`Solid` default / `Glass` / `Gelap Pekat`), efek fade
     halus, bahasa menu (`Indonesia` / `English`), reset pengaturan, dan tutup.
   - **⚡ Shorts** — tampilkan/sembunyikan Shorts (aplikasi memuat ulang otomatis
     saat diubah), blokir iklan Shorts, tombol **Buka Shorts (Uji)**, dan
@@ -71,10 +71,11 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 - 🧩 **TV user script sendiri** — tanpa CDN eksternal atau script pihak ketiga:
   semuanya ada di `tv_user.js` (salinan sumber di `src/tv_user.js`) dan
   di-inject dari paket widget lokal saat runtime.
-- 🔤 **Overlay watch bersih** — profil low-end `app-quality-root` milik YouTube
-  TV (yang memasang kotak hitam pekat di belakang judul, metadata channel, titik
-  pemisah metadata, timestamp, dan tombol kontrol) dicabut, lalu pill ikon di
-  kanan disamakan dengan gaya tombol transparan normal YouTube. Teks tetap
+- 🔤 **Overlay watch ringan** — profil low-end `app-quality-root` milik YouTube
+  TV dibiarkan aktif secara default agar TV spek rendah tetap ringan (opsional
+  lepas lewat `localStorage.setItem('ytmod_force_hq_ui', '1')`), latar hitam
+  pekat pada metadata/kontrol dirapikan lewat CSS, lalu pill ikon di kanan
+  disamakan dengan gaya tombol transparan normal YouTube. Teks tetap
   memakai bayangan halus standar YouTube supaya terbaca di atas video terang.
 - ⏻ **Tombol Exit berfungsi** — tombol **Exit** remote menutup aplikasi dengan
   benar lewat `tizen.application.getCurrentApplication().exit()`, bukan
@@ -174,7 +175,7 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 5.0+). TV Orsay
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.4.8` |
+| Version | `2.4.9` |
 | Profile | `tv-samsung` (required Tizen 5.0+) |
 
 ## 👤 Tentang proyek ini

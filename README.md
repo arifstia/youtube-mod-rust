@@ -48,7 +48,7 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
     reload lyrics, vocal cut mode (`Seimbang` / `Agresif` / `Total`), vocal
     removal strength, microphone monitoring, and microphone volume.
   - **🎨 Appearance** — digital clock toggle, thumbnail quality (`360p` /
-    `720p` / `1080p`), menu transparency (`Glass` / `Solid` / `Pitch Dark`),
+    `720p` / `1080p`), menu transparency (`Solid` default / `Glass` / `Pitch Dark`),
     smooth fade effects, menu language (`Indonesia` / `English`), reset
     settings, and close.
   - **⚡ Shorts** — show/hide Shorts (the app reloads automatically when
@@ -74,10 +74,11 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 - 🧩 **Own TV user script** — no external CDN or third-party script: everything
   lives in `tv_user.js` (mirrored at `src/tv_user.js`) and is injected from the
   local widget package at runtime.
-- 🔤 **Clean watch overlay** — YouTube TV's low-end `app-quality-root` profile
-  (which paints solid black boxes behind the title, channel metadata, metadata
-  dots, timestamps and controls) is stripped, and the right-hand icon pill is
-  matched to YouTube's normal translucent button style. Text keeps YouTube's
+- 🔤 **Lightweight watch overlay** — keeps YouTube TV's low-end
+  `app-quality-root` profile active by default so older TVs stay smooth (opt-in
+  removal via `localStorage.setItem('ytmod_force_hq_ui', '1')`), cleans up solid
+  black backgrounds behind metadata/controls via CSS, and matches the right-hand
+  icon pill to YouTube's normal translucent button style. Text keeps YouTube's
   standard soft shadow so it stays readable over bright frames.
 - ⏻ **Working Exit button** — the remote's **Exit** key closes the app properly
   via `tizen.application.getCurrentApplication().exit()` instead of leaving a
@@ -176,7 +177,7 @@ over SDB. The widget targets the `tv-samsung` profile (Tizen 5.0+). Orsay TVs
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.4.8` |
+| Version | `2.4.9` |
 | Profile | `tv-samsung` (required Tizen 5.0+) |
 
 ## 👤 About this project

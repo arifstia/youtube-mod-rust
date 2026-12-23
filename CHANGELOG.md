@@ -1,5 +1,23 @@
 # Changelog
 
+Semua perubahan penting pada proyek ini didokumentasikan di file ini.
+
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+dan proyek ini menggunakan [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.4.9] - 2026-12-23
+
+### Dioptimalkan (Performa Ringan untuk Smart TV)
+- **Observer thumbnail lebih ringan**: menghapus pemantauan atribut `style` global dan `querySelectorAll('*')`; kini hanya memproses node baru (`addedNodes`) dan perubahan `src` pada `<img>`, dengan interval pengaman 8 detik (sebelumnya 2,5 detik).
+- **Kurangi *forced reflow* & polling iklan/Shorts**: slot iklan eksplisit disembunyikan via CSS murni; `hideBrowseAdTiles` di-*throttle* 2 detik dengan cache panjang teks; `hasVisibleSponsoredBadge` dibatasi 250 node; `collapseShortsSidebarGap` memakai cache status; interval `shortsTick` diubah ke 800ms dan jam digital ke 15 detik.
+- **Tampilan menu default lebih ringan**: mode transparansi menu default diubah ke **`Solid`** (tanpa `backdrop-filter: blur(14px)`). Di mode non-`Glass` atau saat efek fade mati, animasi `.yt3d-*`, orbit, partikel, dan `drop-shadow` bertumpuk dinonaktifkan lewat CSS.
+- **Profil TV spek rendah (`app-quality-root`)**: dibiarkan aktif secara default agar TV lama/entry-level tetap ringan (tetap dapat di-override manual lewat `localStorage.setItem('ytmod_force_hq_ui', '1')`).
+- **Satu wrapper `JSON.parse`**: menggabungkan dua lapisan monkey-patch `JSON.parse` menjadi satu wrapper tunggal dengan *early return* untuk nilai non-objek.
+- **Minifikasi otomatis di `build.sh`**: menambahkan minifikasi ES5 via `terser` untuk `loader.js` dan `tv_user.js` (dengan fallback salin biasa jika `terser` tidak terpasang). Ukuran isi `.wgt` turun dari ~174 KB menjadi ~92 KB (~33 KB terkompresi).
+
+### Diperbaiki
+- **Toggle Jam Digital di menu mod**: menghubungkan `setClockEnabled()` langsung ke `renderClock()` melalui `syncClockFn` dan menyatukan logika tombol merah (`keyCode 403`) agar perubahan tampil seketika dari menu maupun remote.
+
 ## [2.4.8] - 2026-12-23
 
 ### Ditambahkan
@@ -30,10 +48,6 @@
 - **ID Aplikasi tetap sama**: `AyYTRust01.YouTubeModRust` (`package="AyYTRust01"`), sehingga langsung menimpa versi lama tanpa membuat dua aplikasi di TV.
 - **Ikon aplikasi baru** (`icon.png`).
 
-All notable changes to this project are documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [2.4.5] - 2026-12-22
 

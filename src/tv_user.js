@@ -21,6 +21,53 @@
  */
 (function () {
     'use strict';
+
+    /* ---------- Diagnostic Ring-Buffer Logger & Unified Scheduler ---------- */
+    var __ytmodLogs = [];
+    var __YTM_MAX_LOGS = 40;
+    function __ytmodLog(scope, err) {
+        try {
+            var msg = (err && err.message) ? err.message : String(err || '');
+            var d = new Date();
+            var ts = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' +
+                (d.getMinutes() < 10 ? '0' : '') + d.getMinutes() + ':' +
+                (d.getSeconds() < 10 ? '0' : '') + d.getSeconds();
+            __ytmodLogs.push('[' + ts + '] ' + scope + ': ' + msg);
+            if (__ytmodLogs.length > __YTM_MAX_LOGS) __ytmodLogs.shift();
+        } catch (e) {}
+    }
+    window.__ytmodLog = __ytmodLog;
+    window.__ytmodDumpLogs = function () { return __ytmodLogs.slice(0); };
+
+    var __ytmodTasks = [];
+    var __ytmodSchedTick = 0;
+    function __ytmodEvery(name, fn, ms) {
+        __ytmodTasks.push({
+            name: name,
+            fn: fn,
+            ms: ms || 1000,
+            lastRun: 0
+        });
+    }
+    setInterval(function () {
+        __ytmodSchedTick++;
+        // Otomatis melambat saat tab/aplikasi tersembunyi (document.hidden)
+        if (document.hidden && (__ytmodSchedTick % 4 !== 0)) return;
+        var now = Date.now();
+        var i, task;
+        for (i = 0; i < __ytmodTasks.length; i++) {
+            task = __ytmodTasks[i];
+            if (now - task.lastRun >= task.ms) {
+                task.lastRun = now;
+                try {
+                    task.fn();
+                } catch (err) {
+                    __ytmodLog('sched:' + task.name, err);
+                }
+            }
+        }
+    }, 250);
+
     if (window.__ytmodTV) return;
     window.__ytmodTV = true;
 
@@ -54,6 +101,7 @@
     var KEY_GREEN = 404;
     var KEY_YELLOW = 405;
     var KEY_BLUE = 406;
+    var KEY_ONE = 49;
     var KEY_LEFT = 37;
     var KEY_UP = 38;
     var KEY_RIGHT = 39;
@@ -146,6 +194,7 @@
         st.id = 'ytmod-tv-style';
         st.textContent =
             'yt-formatted-string{background-color:transparent !important;}' +
+            'ytlr-ad-slot-renderer,ytlr-ad-renderer,ytlr-in-feed-ad-layout-renderer,ytlr-promoted-sparkles-web-renderer,[data-type="ad"]{display:none !important;}' +
             '.clJQEe{background-color:rgba(255,255,255,.1) !important;}' +
             '.app-quality-root .V7jTHe,.app-quality-root .g6XRz,.app-quality-root ytlr-progress-bar span{background-color:transparent !important;}' +
             '.app-quality-root .h51Ydb .QFqCxd::before,.app-quality-root ytlr-video-metadata-line span::before{background-color:transparent !important;}' +
@@ -223,31 +272,38 @@
     // metadata bullets, timestamps, Deskripsi/next/settings controls). Strip it
     // so YouTube's regular styling is used, and keep stripping it if re-added.
     var aqObserver = null;
+    function forceHqUiEnabled() {
+        return storageGet('ytmod_force_hq_ui') === '1';
+    }
     function stripAppQuality() {
+        if (!forceHqUiEnabled()) return;
         var body = document.body;
         if (body && body.classList && body.classList.contains('app-quality-root')) {
             body.classList.remove('app-quality-root');
         }
     }
     function watchBody() {
-        if (aqObserver || !document.body) return;
+        if (!forceHqUiEnabled() || aqObserver || !document.body) return;
         aqObserver = new MutationObserver(stripAppQuality);
         aqObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
     function initAppQualityFix() {
+        if (!forceHqUiEnabled()) return;
         stripAppQuality();
         watchBody();
     }
-    if (document.body) {
-        initAppQualityFix();
-    } else {
-        document.addEventListener('DOMContentLoaded', initAppQualityFix);
-        var bootObserver = new MutationObserver(function () {
-            if (!document.body) return;
+    if (forceHqUiEnabled()) {
+        if (document.body) {
             initAppQualityFix();
-            bootObserver.disconnect();
-        });
-        bootObserver.observe(document.documentElement, { childList: true });
+        } else {
+            document.addEventListener('DOMContentLoaded', initAppQualityFix);
+            var bootObserver = new MutationObserver(function () {
+                if (!document.body) return;
+                initAppQualityFix();
+                bootObserver.disconnect();
+            });
+            bootObserver.observe(document.documentElement, { childList: true });
+        }
     }
 
     /* ---------- thumbnail kualitas tinggi ---------- */
@@ -393,45 +449,75 @@
             probeAndSetBg(el, id, el.__ytmodBgOrig || rawUrl, q);
         }
     }
-    function walkThumbTree(root, depth) {
-        var node = root || document;
-        if (!node.querySelectorAll || depth > 8) return;
+    function scanThumbSubtree(node) {
+        if (!node) return;
+        if (node.nodeType === 1) {
+            if (node.tagName === 'IMG') {
+                upgradeThumb(node);
+            } else if (node.style && node.style.backgroundImage && node.style.backgroundImage.indexOf('ytimg.com') >= 0) {
+                upgradeBgThumb(node);
+            }
+        }
+        if (!node.querySelectorAll) return;
         var imgs = node.querySelectorAll('img');
         for (var i = 0; i < imgs.length; i++) upgradeThumb(imgs[i]);
-        // Banyak thumbnail YouTube TV memakai CSS background-image inline pada <div>.
         var styled = node.querySelectorAll('[style*="ytimg.com"]');
         for (var k = 0; k < styled.length; k++) upgradeBgThumb(styled[k]);
-        // YouTube TV memakai Web Components; periksa juga shadow root bila ada.
-        var all = node.querySelectorAll('*');
-        for (var j = 0; j < all.length; j++) {
-            if (all[j].shadowRoot) walkThumbTree(all[j].shadowRoot, depth + 1);
-        }
     }
     function upgradeThumbs() {
-        walkThumbTree(document, 0);
+        scanThumbSubtree(document);
     }
     function reapplyThumbs() {
-        walkThumbTree(document, 0);
+        scanThumbSubtree(document);
     }
+    var thumbPending = [];
     var thumbTimer = null;
     var thumbObserver = null;
+    function flushThumbQueue() {
+        thumbTimer = null;
+        if (!thumbPending.length) return;
+        var batch = thumbPending;
+        thumbPending = [];
+        for (var i = 0; i < batch.length; i++) {
+            scanThumbSubtree(batch[i]);
+        }
+    }
+    function queueThumbNode(node) {
+        if (!node || (node.nodeType !== 1 && node !== document)) return;
+        if (thumbPending.length < 120) {
+            thumbPending.push(node);
+        }
+        if (!thumbTimer) {
+            thumbTimer = setTimeout(flushThumbQueue, 250);
+        }
+    }
     function scheduleThumbs() {
-        if (thumbTimer) return;
-        thumbTimer = setTimeout(function () {
-            thumbTimer = null;
-            upgradeThumbs();
-        }, 250);
+        queueThumbNode(document);
     }
     function attachThumbObserver() {
         if (thumbObserver || !window.MutationObserver) return;
         var target = document.body || document.documentElement;
         if (!target) return;
-        thumbObserver = new MutationObserver(scheduleThumbs);
+        thumbObserver = new MutationObserver(function (mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+                var m = mutations[i];
+                if (m.type === 'attributes') {
+                    if (m.target && m.target.tagName === 'IMG') {
+                        upgradeThumb(m.target);
+                    }
+                } else if (m.addedNodes && m.addedNodes.length) {
+                    for (var j = 0; j < m.addedNodes.length; j++) {
+                        var added = m.addedNodes[j];
+                        if (added && added.nodeType === 1) queueThumbNode(added);
+                    }
+                }
+            }
+        });
         thumbObserver.observe(target, {
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ['src', 'style']
+            attributeFilter: ['src']
         });
     }
     attachThumbObserver();
@@ -442,8 +528,8 @@
         });
     }
     scheduleThumbs();
-    // Pengaman berkala untuk thumbnail yang berubah tanpa mutasi DOM langsung.
-    setInterval(upgradeThumbs, 2500);
+    // Pengaman berkala ringan untuk thumbnail yang di-recycle tanpa mutasi langsung.
+    __ytmodEvery('thumbs', upgradeThumbs, 8000);
 
     /* ---------- ad request blocking ---------- */
 
@@ -650,7 +736,7 @@
         }
     }
 
-    setInterval(skipTick, 250);
+    __ytmodEvery('sbSkip', skipTick, 250);
 
     /* ---------- karaoke (lirik tersinkron dari LRCLIB) ---------- */
 
@@ -1278,7 +1364,7 @@
             renderKaraoke('');
         }
     }
-    setInterval(karaokeTick, 250);
+    __ytmodEvery('karaoke', karaokeTick, 250);
 
     /* ---------- mikrofon & hapus vokal ---------- */
 
@@ -1588,15 +1674,7 @@
         storageSet(VOCAL_KEY, on ? '1' : '0');
         applyVocal();
     }
-    setInterval(function () {
-        if (vocalEnabled()) {
-            var v = document.querySelector('video');
-            if (v && v !== videoSourceEl) applyVocal();
-            else if (audioCtx && audioCtx.state === 'suspended') {
-                try { audioCtx.resume(); } catch (_) {}
-            }
-        }
-    }, 1000);
+    __ytmodEvery('vocal', function () { if (vocalEnabled()) { var v = document.querySelector('video'); if (v && v !== videoSourceEl) applyVocal(); else if (audioCtx && audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (_) { __ytmodLog('vocal:resume', _); } } } }, 1000);
 
     /* ---------- settings menu ---------- */
 
@@ -1732,8 +1810,8 @@
             vocalModeBalanced: 'Seimbang',
             vocalModeAggressive: 'Agresif',
             vocalModeTotal: 'Total',
-            lrcRetry: 'Muat ulang lirik',
-            lrcRetrySub: 'Cari ulang lirik video saat ini',
+            lrcRetry: 'Muat ulang lirik (1)',
+            lrcRetrySub: 'Cari ulang lirik video saat ini · pintasan tombol 1',
             lrcSize: 'Ukuran lirik',
             lrcSizeSub: 'Ukuran teks lirik karaoke',
             sizeSmall: 'Kecil',
@@ -1860,8 +1938,8 @@
             vocalModeBalanced: 'Balanced',
             vocalModeAggressive: 'Aggressive',
             vocalModeTotal: 'Total',
-            lrcRetry: 'Reload lyrics',
-            lrcRetrySub: 'Re-fetch lyrics for current video',
+            lrcRetry: 'Reload lyrics (1)',
+            lrcRetrySub: 'Re-fetch lyrics for current video · shortcut key 1',
             lrcSize: 'Lyrics size',
             lrcSizeSub: 'Karaoke lyrics text size',
             sizeSmall: 'Small',
@@ -1951,11 +2029,15 @@
         return table[cat] || cat;
     }
 
+    var syncClockFn = null;
     function clockEnabled() {
         return storageGet(CLOCK_KEY) !== '0';
     }
     function setClockEnabled(v) {
         storageSet(CLOCK_KEY, v ? '1' : '0');
+        if (syncClockFn) {
+            try { syncClockFn(); } catch (_) {}
+        }
     }
     function categoryOverrides() {
         var raw = storageGet(CAT_KEY);
@@ -2085,8 +2167,8 @@
         storageSet(AUTONAV_KEY, autonavEnabled() ? '0' : '1');
         applyAutonav();
     }
-    setInterval(function () { applyQuality(false); }, 3000);
-    setInterval(applyAutonav, 5000);
+    __ytmodEvery('quality', function () { applyQuality(false); }, 3000);
+    __ytmodEvery('autonav', applyAutonav, 5000);
 
     function currentSpeed() {
         var v = parseFloat(storageGet(SPEED_KEY));
@@ -2175,12 +2257,12 @@
         toast(t('resetDone'));
     }
 
-    setInterval(applySpeed, 1000);
-    setInterval(sleepTick, 1000);
+    __ytmodEvery('speed', applySpeed, 1000);
+    __ytmodEvery('sleep', sleepTick, 1000);
 
-    /* ---------- v2.4.8 new mod helpers ---------- */
+    /* ---------- v2.4.9 mod helpers ---------- */
 
-    var APP_VERSION = '2.4.8';
+    var APP_VERSION = '2.4.9';
     var MENU_BG_KEY = 'ytmod_menu_bg';
     var FADE_KEY = 'ytmod_fade_fx';
     var HIDE_SHOP_KEY = 'ytmod_hide_shop';
@@ -2191,7 +2273,7 @@
 
     function menuBgMode() {
         var v = storageGet(MENU_BG_KEY);
-        return (v === 'solid' || v === 'opaque') ? v : 'glass';
+        return (v === 'glass' || v === 'opaque') ? v : 'solid';
     }
     function menuBgLabel() {
         var m = menuBgMode();
@@ -2234,6 +2316,12 @@
             } else {
                 css += '#' + MENU_ID + ' .m-shell{background:#050608!important;border:1px solid rgba(255,52,88,0.35)!important;-webkit-backdrop-filter:none;backdrop-filter:none;}';
                 css += '#' + MENU_ID + ' .m-side{background:#020204!important;}';
+            }
+            if (m !== 'glass' || !fadeFxEnabled()) {
+                css += '#' + MENU_ID + ' .yt3d-scene,#' + MENU_ID + ' .yt3d-orbit,#' + MENU_ID + ' .yt3d-underline,#' + MENU_ID + ' .yt3d-particle{-webkit-animation:none!important;animation:none!important;}';
+                css += '#' + MENU_ID + ' .yt3d-orbit,#' + MENU_ID + ' .yt3d-particle{display:none!important;}';
+                css += '#' + MENU_ID + ' .yt3d-youtube,#' + MENU_ID + ' .yt3d-mod{-webkit-filter:none!important;filter:none!important;text-shadow:0 2px 4px rgba(0,0,0,0.65)!important;}';
+                css += '#' + MENU_ID + ' .yt3d-underline{box-shadow:none!important;}';
             }
             if (fadeFxEnabled()) {
                 css += '#' + MENU_ID + '{opacity:0;-webkit-transition:opacity 0.24s ease;transition:opacity 0.24s ease;}';
@@ -2322,7 +2410,7 @@
             if (manual) toast(t('memCleanedToast'));
         } catch (_) {}
     }
-    setInterval(function () { runMemoryClean(false); }, 60000);
+    __ytmodEvery('memClean', function () { runMemoryClean(false); }, 60000);
     setTimeout(applyVisualMods, 150);
 
     /* ---------- menu data ---------- */
@@ -2371,7 +2459,7 @@
             rows.push({ label: t('karaoke'), sub: t('karaokeSub'), on: karaokeEnabled(), kind: 'toggle', change: function () { setKaraoke(!karaokeEnabled()); } });
             rows.push({ label: t('lrcSize'), sub: t('lrcSizeSub'), value: lyricsSizeLabel(), kind: 'value', change: cycleLyricsSize });
             rows.push({ label: t('sync'), sub: t('syncSub'), value: offsetLabel(), kind: 'value', change: function (dir) { adjustLrcOffset(dir); } });
-            rows.push({ label: t('lrcRetry'), sub: t('lrcRetrySub'), value: '', kind: 'action', change: function () { retryKaraoke(); closeMenu(); toast(t('toastLrcReload')); } });
+            rows.push({ label: t('lrcRetry'), sub: t('lrcRetrySub'), value: '1', kind: 'action', change: function () { retryKaraoke(); closeMenu(); toast(t('toastLrcReload')); } });
             rows.push({ label: t('vocal'), sub: t('vocalSub'), on: vocalEnabled(), kind: 'toggle', change: function () { setVocal(!vocalEnabled()); } });
             rows.push({ label: t('vocalMode'), sub: t('vocalModeSub'), value: vocalModeLabel(), kind: 'value', change: cycleVocalMode });
             rows.push({ label: t('vocalStr'), sub: t('vocalStrSub'), value: Math.round(vocalStrength() * 100) + '%', kind: 'value', change: cycleVocalStrength });
@@ -2397,6 +2485,8 @@
             rows.push({ label: t('checkUpdate'), sub: t('checkUpdateSub'), value: 'v' + APP_VERSION, kind: 'action', change: checkForUpdates });
             rows.push({ label: t('memClean'), sub: t('memCleanSub'), on: memCleanEnabled(), kind: 'toggle', change: function () { setMemCleanEnabled(!memCleanEnabled()); } });
             rows.push({ label: t('memCleanRun'), sub: 'v' + APP_VERSION + ' \u00b7 Tizen 5.0+', value: '\u25b8', kind: 'action', change: function () { runMemoryClean(true); } });
+            rows.push({ label: (lang() === 'en' ? 'Diagnostic Log' : 'Log Diagnostik'), sub: (lang() === 'en' ? 'Show latest scheduler/runtime errors' : 'Tampilkan error scheduler/runtime terbaru'), value: __ytmodLogs.length + ' log', kind: 'action', change: function () { var txt = __ytmodLogs.length ? __ytmodLogs.slice(-3).join(' | ') : (lang() === 'en' ? 'No errors recorded.' : 'Tidak ada error tercatat.'); toast(txt.slice(0, 180)); } });
+            rows.push({ label: (lang() === 'en' ? 'Clear Diagnostic Log' : 'Hapus Log Diagnostik'), sub: (lang() === 'en' ? 'Reset in-memory error buffer' : 'Kosongkan memori log error'), value: 'CLR', kind: 'action', change: function () { __ytmodLogs.length = 0; toast(lang() === 'en' ? 'Diagnostic log cleared.' : 'Log diagnostik dikosongkan.'); if (menuOpen()) renderMenu(); } });
         }
         return rows;
     }
@@ -2482,7 +2572,7 @@
         menuTabsEl.className = 'm-tabs';
         var foot = document.createElement('div');
         foot.className = 'm-foot';
-        foot.textContent = 'by:ar_sep \u00b7 v2.4.8 (Tizen 5.0+)';
+        foot.textContent = 'by:ar_sep \u00b7 v2.4.9 (Tizen 5.0+)';
         side.appendChild(menuTitleEl);
         side.appendChild(menuSubEl);
         side.appendChild(menuTabsEl);
@@ -2953,11 +3043,22 @@
         }
         var parseWrap = function () {
             var res = prevParse.apply(this, arguments);
+            if (!res || typeof res !== 'object') return res;
+            try {
+                if (adBlockEnabled()) {
+                    if (Array.isArray(res.adPlacements)) res.adPlacements = [];
+                    if (Array.isArray(res.adSlots)) res.adSlots = [];
+                    if (res.playerAds) res.playerAds = false;
+                    if (res.adBreakHeartbeatParams) res.adBreakHeartbeatParams = '';
+                    if (res.paidContentOverlay) res.paidContentOverlay = null;
+                }
+            } catch (_) {}
             try { patchSettings(res); } catch (_) {}
             try { stripShortsAndAds(res, 0); } catch (_) {}
             return res;
         };
         parseWrap.__ytmodSettings = true;
+        window.__ytmodAdBlock = true;
         JSON.parse = parseWrap;
     }
 
@@ -3035,7 +3136,7 @@
             })(ent.instance, cur);
         }
     }
-    setInterval(patchResolve, 2000);
+    __ytmodEvery('resolve', patchResolve, 2000);
     patchResolve();
 
     /* ---------- stop playback after leaving the watch page ---------- */
@@ -3124,7 +3225,7 @@
             try { if (!vids[i].paused) vids[i].pause(); } catch (_) {}
         }
     }
-    setInterval(pageTick, 500);
+    __ytmodEvery('page', pageTick, 500);
 
     /* ---------- Shorts ad auto-skip & Browse ad hide (tanpa auto-scroll) ---------- */
 
@@ -3156,16 +3257,21 @@
     }
 
     var DOM_AD_TEXT_RE = /(?:^|[\s\u00b7\u2022|])(?:bersponsor|sponsored)\s*[\u00b7\u2022]|tekan lama untuk opsi iklan|long press for ad options/i;
+    var lastBrowseAdCheckAt = 0;
+    var lastSidebarCollapseAt = 0;
+    var lastShortsPrefState = null;
+
     function hasVisibleSponsoredBadge() {
         try {
-            var nodes = document.querySelectorAll('yt-formatted-string, span, div');
+            var nodes = document.querySelectorAll('yt-formatted-string, span');
             var checked = 0;
-            for (var i = 0; i < nodes.length && checked < 1000; i++) {
+            for (var i = 0; i < nodes.length && checked < 250; i++) {
                 var el = nodes[i];
                 if (el.children && el.children.length > 2) continue;
                 var txt = (el.textContent || '').trim();
-                if (txt.length > 160) continue;
+                if (!txt || txt.length > 120) continue;
                 if (txt === 'Bersponsor' || txt === 'Sponsored' || DOM_AD_TEXT_RE.test(txt)) {
+                    if (el.offsetParent === null) continue;
                     var rect = el.getBoundingClientRect();
                     if (rect && rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight) {
                         return true;
@@ -3179,18 +3285,17 @@
 
     function hideBrowseAdTiles() {
         if (!adBlockEnabled()) return;
+        var now = Date.now();
+        if (now - lastBrowseAdCheckAt < 2000) return;
+        lastBrowseAdCheckAt = now;
         try {
-            var explicitAds = document.querySelectorAll('ytlr-ad-slot-renderer, ytlr-ad-renderer, ytlr-in-feed-ad-layout-renderer, ytlr-promoted-sparkles-web-renderer, [data-type="ad"]');
-            for (var a = 0; a < explicitAds.length; a++) {
-                if (explicitAds[a].style && explicitAds[a].style.display !== 'none') {
-                    explicitAds[a].style.setProperty('display', 'none', 'important');
-                }
-            }
             var cards = document.querySelectorAll('ytlr-tile-renderer, ytlr-compact-video-renderer, ytlr-feed-nudge-renderer, ytlr-video-card-renderer');
             for (var c = 0; c < cards.length; c++) {
                 var card = cards[c];
                 if (!card || (card.style && card.style.display === 'none')) continue;
                 var ct = card.textContent || '';
+                if (card.__ytmodAdLen === ct.length) continue;
+                card.__ytmodAdLen = ct.length;
                 if (ct && (DOM_AD_TEXT_RE.test(ct) || /(?:^|\n)\s*(?:Bersponsor|Sponsored)\s*(?:\n|$)/.test(ct))) {
                     card.style.setProperty('display', 'none', 'important');
                 }
@@ -3199,7 +3304,11 @@
     }
 
     function collapseShortsSidebarGap() {
-        if (shortsEnabled()) {
+        var curShorts = shortsEnabled();
+        var now = Date.now();
+        if (curShorts) {
+            if (lastShortsPrefState === curShorts) return;
+            lastShortsPrefState = curShorts;
             var old = document.querySelectorAll('.ytmod-shorts-collapsed');
             for (var r = 0; r < old.length; r++) {
                 old[r].classList.remove('ytmod-shorts-collapsed');
@@ -3212,6 +3321,9 @@
             }
             return;
         }
+        if (lastShortsPrefState === curShorts && now - lastSidebarCollapseAt < 2000) return;
+        lastShortsPrefState = curShorts;
+        lastSidebarCollapseAt = now;
         try {
             var els = document.querySelectorAll('ytlr-guide-entry-renderer[aria-label*="Shorts" i], ytlr-pivot-bar-item-renderer[aria-label*="Shorts" i], [aria-label="Shorts"], [aria-label="shorts"]');
             for (var i = 0; i < els.length; i++) {
@@ -3273,7 +3385,7 @@
             }
         }
     }
-    setInterval(shortsTick, 400);
+    __ytmodEvery('shorts', shortsTick, 800);
 
     /* ---------- remote shortcuts ---------- */
 
@@ -3313,6 +3425,12 @@
             setSbEnabled(on);
             refreshSb();
             toast(on ? t('toastSbOn') : t('toastSbOff'));
+        } else if (evt.keyCode === KEY_ONE && !menuOpen()) {
+            var tag = (evt.target && evt.target.tagName) ? String(evt.target.tagName).toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || (evt.target && evt.target.isContentEditable)) return;
+            if (!once(KEY_ONE)) return;
+            retryKaraoke();
+            toast(t('toastLrcReload'));
         } else if (evt.keyCode === KEY_BLUE) {
             if (!once(KEY_BLUE)) return;
             toast(t('toastReload'));
@@ -3374,41 +3492,18 @@
     /* ---------- Exit, Jam digital & patch iklan inti ---------- */
     (function () {
         var CLOCK_ID = 'ytmod-clock';
-        var KEY = 'ytmod_clock_enabled';
         var EXIT = 10182;
         var RED = 403;
 
-        if (!window.__ytmodAdBlock) {
-            window.__ytmodAdBlock = true;
-            var origParse = JSON.parse;
-            JSON.parse = function () {
-                var res = origParse.apply(this, arguments);
-                try {
-                    if (res && typeof res === 'object') {
-                        if (Array.isArray(res.adPlacements)) res.adPlacements = [];
-                        if (Array.isArray(res.adSlots)) res.adSlots = [];
-                        if (res.playerAds) res.playerAds = false;
-                        if (res.adBreakHeartbeatParams) res.adBreakHeartbeatParams = '';
-                        if (res.paidContentOverlay) res.paidContentOverlay = null;
-                    }
-                } catch (_) {}
-                return res;
-            };
-        }
+        // JSON.parse ad-stripping sudah digabung ke wrapper tunggal parseWrap di atas.
 
         try { tizen.tvinputdevice.registerKey('Exit'); } catch (_) {}
         try { tizen.tvinputdevice.registerKey('ColorF0Red'); } catch (_) {}
 
-        function cEnabled() {
-            try { return localStorage.getItem(KEY) !== '0'; } catch (_) { return true; }
-        }
-        function setCEnabled(v) {
-            try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (_) {}
-        }
         function pad2(n) { return n < 10 ? '0' + n : String(n); }
         function renderClock() {
             var el = document.getElementById(CLOCK_ID);
-            if (!cEnabled()) {
+            if (!clockEnabled()) {
                 if (el) el.style.display = 'none';
                 return;
             }
@@ -3423,8 +3518,9 @@
             var tStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
             if (el.textContent !== tStr) el.textContent = tStr;
         }
+        syncClockFn = renderClock;
         renderClock();
-        setInterval(renderClock, 1000);
+        __ytmodEvery('clock', renderClock, 15000);
 
         var lastK = 0;
         var lastT = 0;
@@ -3440,12 +3536,13 @@
                 var now2 = Date.now();
                 if (lastK === RED && now2 - lastT < 300) return;
                 lastK = RED; lastT = now2;
-                var on = !cEnabled();
-                setCEnabled(on);
-                renderClock();
+                var on = !clockEnabled();
+                setClockEnabled(on);
                 toast(on ? t('toastClockOn') : t('toastClockOff'));
             }
         }, true);
     })();
 
+
+    try { if (window.tizen && window.tizen.tvinputdevice) window.tizen.tvinputdevice.registerKey('1'); } catch (_) { __ytmodLog('key:reg1', _); }
 })();
