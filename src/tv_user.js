@@ -524,16 +524,29 @@
         try {
             var prev = document.getElementById(TOAST_ID);
             if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+            var fadeOn = (typeof fadeFxEnabled === 'function') ? fadeFxEnabled() : true;
             var t = document.createElement('div');
             t.id = TOAST_ID;
             t.textContent = msg;
-            t.style.cssText = 'position:fixed;bottom:48px;left:50%;transform:translateX(-50%);' +
-                'z-index:2147483647;padding:8px 14px;border-radius:6px;background:rgba(0,0,0,0.8);' +
-                'color:#fff;font-family:Arial,sans-serif;font-size:16px;pointer-events:none;';
+            t.style.cssText = 'position:fixed;bottom:48px;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);' +
+                'z-index:2147483647;padding:10px 16px;border-radius:8px;background:rgba(12,14,20,0.88);' +
+                'border:1px solid rgba(255,255,255,0.14);box-shadow:0 8px 24px rgba(0,0,0,0.45);' +
+                'color:#fff;font-family:Arial,sans-serif;font-size:16px;pointer-events:none;' +
+                (fadeOn ? 'opacity:0;-webkit-transition:opacity 0.25s ease;transition:opacity 0.25s ease;' : 'opacity:1;');
             (document.body || document.documentElement).appendChild(t);
-            setTimeout(function () {
-                if (t.parentNode) t.parentNode.removeChild(t);
-            }, 2000);
+            if (fadeOn) {
+                setTimeout(function () { t.style.opacity = '1'; }, 16);
+                setTimeout(function () {
+                    t.style.opacity = '0';
+                    setTimeout(function () {
+                        if (t.parentNode) t.parentNode.removeChild(t);
+                    }, 280);
+                }, 2200);
+            } else {
+                setTimeout(function () {
+                    if (t.parentNode) t.parentNode.removeChild(t);
+                }, 2200);
+            }
         } catch (_) {}
     }
 
@@ -1659,6 +1672,26 @@
             tabKaraoke: 'Karaoke',
             tabLook: 'Tampilan',
             tabShorts: 'Shorts',
+            tabSystem: 'Sistem',
+            menuBg: 'Transparansi menu',
+            menuBgSub: 'Ubah latar belakang panel mod (Glass / Solid / Gelap Pekat)',
+            menuBgGlass: 'Glass',
+            menuBgSolid: 'Solid',
+            menuBgOpaque: 'Gelap Pekat',
+            fadeFx: 'Efek fade halus',
+            fadeFxSub: 'Transisi lembut saat menu dan toast muncul/hilang',
+            hideShop: 'Sembunyikan belanja / produk',
+            hideShopSub: 'Bersihkan overlay kartu belanja & link produk di video',
+            memClean: 'Mode hemat memori',
+            memCleanSub: 'Bersihkan elemen tersembunyi & cache DOM berkala (Tizen 5.0+)',
+            memCleanRun: 'Bersihkan memori sekarang',
+            memCleanedToast: 'Cache memori dibersihkan',
+            checkUpdate: 'Cek versi terbaru',
+            checkUpdateSub: 'Periksa rilis terbaru di GitHub arifstia/youtube-mod-rust',
+            updateChecking: 'Memeriksa pembaruan...',
+            updateAvail: 'Update tersedia: v{ver} (terpasang v{cur})',
+            updateLatest: 'Sudah versi terbaru (v{cur})',
+            updateFail: 'Gagal memeriksa pembaruan',
             shortsShow: 'Tampilkan Shorts',
             shortsShowSub: 'Otomatis memuat ulang aplikasi saat diubah',
             shortsAdBlock: 'Blokir iklan Shorts',
@@ -1767,12 +1800,32 @@
             tabKaraoke: 'Karaoke',
             tabLook: 'Appearance',
             tabShorts: 'Shorts',
+            tabSystem: 'System',
+            menuBg: 'Menu transparency',
+            menuBgSub: 'Change mod panel background (Glass / Solid / Pitch Dark)',
+            menuBgGlass: 'Glass',
+            menuBgSolid: 'Solid',
+            menuBgOpaque: 'Pitch Dark',
+            fadeFx: 'Smooth fade effects',
+            fadeFxSub: 'Soft transitions when opening/closing menu and toasts',
+            hideShop: 'Hide shopping / product cards',
+            hideShopSub: 'Remove shopping overlays & product badges in video',
+            memClean: 'Memory saver mode',
+            memCleanSub: 'Periodically clean hidden DOM nodes & cache (Tizen 5.0+)',
+            memCleanRun: 'Clean memory now',
+            memCleanedToast: 'Memory cache cleaned',
+            checkUpdate: 'Check for updates',
+            checkUpdateSub: 'Check latest release on GitHub arifstia/youtube-mod-rust',
+            updateChecking: 'Checking for updates...',
+            updateAvail: 'Update available: v{ver} (installed v{cur})',
+            updateLatest: 'Already up to date (v{cur})',
+            updateFail: 'Failed to check updates',
             shortsShow: 'Show Shorts',
             shortsShowSub: 'Automatically reloads the app when toggled',
             shortsAdBlock: 'Block Shorts ads',
             shortsAdBlockSub: 'Auto-skip Sponsored ads inside Shorts',
-            shortsShownToast: 'Shorts enabled (press Blue to reload)',
-            shortsHiddenToast: 'Shorts hidden (press Blue to reload)',
+            shortsShownToast: 'Shorts enabled — reloading...',
+            shortsHiddenToast: 'Shorts hidden — reloading...',
             shortsAdSkipped: 'Shorts ad skipped',
             hint: 'Up/Down: select  \u00b7  Right/OK: open  \u00b7  Left/Right: change  \u00b7  Back: back',
             hintBack: 'OK: change  \u00b7  Back: main menu',
@@ -2105,6 +2158,7 @@
         removeKaraoke();
         stopMic();
         applyDim();
+        applyVisualMods();
         if (subTimer) {
             clearInterval(subTimer);
             subTimer = null;
@@ -2124,6 +2178,153 @@
     setInterval(applySpeed, 1000);
     setInterval(sleepTick, 1000);
 
+    /* ---------- v2.4.8 new mod helpers ---------- */
+
+    var APP_VERSION = '2.4.8';
+    var MENU_BG_KEY = 'ytmod_menu_bg';
+    var FADE_KEY = 'ytmod_fade_fx';
+    var HIDE_SHOP_KEY = 'ytmod_hide_shop';
+    var MEM_CLEAN_KEY = 'ytmod_mem_clean';
+    var MENU_BG_MODES = ['glass', 'solid', 'opaque'];
+    var V248_STYLE_ID = 'ytmod-v248-style';
+    var menuCloseTimer = null;
+
+    function menuBgMode() {
+        var v = storageGet(MENU_BG_KEY);
+        return (v === 'solid' || v === 'opaque') ? v : 'glass';
+    }
+    function menuBgLabel() {
+        var m = menuBgMode();
+        if (m === 'solid') return t('menuBgSolid');
+        if (m === 'opaque') return t('menuBgOpaque');
+        return t('menuBgGlass');
+    }
+    function cycleMenuBg(dir) {
+        var cur = menuBgMode();
+        var idx = MENU_BG_MODES.indexOf(cur);
+        if (idx < 0) idx = 0;
+        var step = (typeof dir === 'number' && dir < 0) ? -1 : 1;
+        idx = (idx + step + MENU_BG_MODES.length) % MENU_BG_MODES.length;
+        storageSet(MENU_BG_KEY, MENU_BG_MODES[idx]);
+        applyVisualMods();
+    }
+    function fadeFxEnabled() { return storageGet(FADE_KEY) !== '0'; }
+    function setFadeFxEnabled(v) { storageSet(FADE_KEY, v ? '1' : '0'); applyVisualMods(); }
+    function hideShopEnabled() { return storageGet(HIDE_SHOP_KEY) !== '0'; }
+    function setHideShopEnabled(v) { storageSet(HIDE_SHOP_KEY, v ? '1' : '0'); applyVisualMods(); }
+    function memCleanEnabled() { return storageGet(MEM_CLEAN_KEY) !== '0'; }
+    function setMemCleanEnabled(v) { storageSet(MEM_CLEAN_KEY, v ? '1' : '0'); }
+
+    function applyVisualMods() {
+        try {
+            var st = document.getElementById(V248_STYLE_ID);
+            if (!st) {
+                st = document.createElement('style');
+                st.id = V248_STYLE_ID;
+                (document.head || document.documentElement).appendChild(st);
+            }
+            var m = menuBgMode();
+            var css = '';
+            if (m === 'glass') {
+                css += '#' + MENU_ID + ' .m-shell{background:rgba(16,18,26,0.78)!important;border:1px solid rgba(255,255,255,0.16)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}';
+                css += '#' + MENU_ID + ' .m-side{background:rgba(8,10,16,0.52)!important;}';
+            } else if (m === 'solid') {
+                css += '#' + MENU_ID + ' .m-shell{background:#181b24!important;border:1px solid rgba(255,255,255,0.12)!important;-webkit-backdrop-filter:none;backdrop-filter:none;}';
+                css += '#' + MENU_ID + ' .m-side{background:#10121a!important;}';
+            } else {
+                css += '#' + MENU_ID + ' .m-shell{background:#050608!important;border:1px solid rgba(255,52,88,0.35)!important;-webkit-backdrop-filter:none;backdrop-filter:none;}';
+                css += '#' + MENU_ID + ' .m-side{background:#020204!important;}';
+            }
+            if (fadeFxEnabled()) {
+                css += '#' + MENU_ID + '{opacity:0;-webkit-transition:opacity 0.24s ease;transition:opacity 0.24s ease;}';
+                css += '#' + MENU_ID + '.ytmod-open{opacity:1;}';
+                css += '#' + MENU_ID + ' .m-shell{-webkit-transition:-webkit-transform 0.26s cubic-bezier(.16,1,.3,1),opacity 0.24s ease;transition:transform 0.26s cubic-bezier(.16,1,.3,1),opacity 0.24s ease;-webkit-transform:scale(0.96);transform:scale(0.96);opacity:0;}';
+                css += '#' + MENU_ID + '.ytmod-open .m-shell{-webkit-transform:scale(1);transform:scale(1);opacity:1;}';
+            } else {
+                css += '#' + MENU_ID + '{opacity:1!important;-webkit-transition:none!important;transition:none!important;}';
+                css += '#' + MENU_ID + ' .m-shell{-webkit-transform:none!important;transform:none!important;opacity:1!important;-webkit-transition:none!important;transition:none!important;}';
+            }
+            if (hideShopEnabled()) {
+                css += 'ytlr-shopping-overlay-renderer,ytlr-product-card-renderer,ytlr-merch-shelf-renderer,ytlr-featured-product-banner-renderer,ytlr-paid-content-overlay-renderer,[data-type="shopping"],[data-testid*="shopping"]{display:none!important;}';
+            }
+            st.textContent = css;
+        } catch (_) {}
+    }
+
+    function compareVersions(a, b) {
+        var pa = String(a || '').replace(/^v/i, '').split('.');
+        var pb = String(b || '').replace(/^v/i, '').split('.');
+        var len = Math.max(pa.length, pb.length);
+        for (var i = 0; i < len; i++) {
+            var na = parseInt(pa[i] || '0', 10) || 0;
+            var nb = parseInt(pb[i] || '0', 10) || 0;
+            if (na > nb) return 1;
+            if (na < nb) return -1;
+        }
+        return 0;
+    }
+
+    function checkForUpdates() {
+        toast(t('updateChecking'));
+        try {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', 'https://api.github.com/repos/arifstia/youtube-mod-rust/releases/latest', true);
+            xhr.timeout = 10000;
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) return;
+                if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
+                    try {
+                        var data = JSON.parse(xhr.responseText);
+                        var tag = (data && data.tag_name) ? String(data.tag_name).replace(/^v/i, '') : '';
+                        if (!tag) { toast(t('updateFail')); return; }
+                        if (compareVersions(tag, APP_VERSION) > 0) {
+                            toast(t('updateAvail').replace('{ver}', tag).replace('{cur}', APP_VERSION));
+                        } else {
+                            toast(t('updateLatest').replace('{cur}', APP_VERSION));
+                        }
+                    } catch (_) {
+                        toast(t('updateFail'));
+                    }
+                } else {
+                    toast(t('updateFail'));
+                }
+            };
+            xhr.onerror = function () { toast(t('updateFail')); };
+            xhr.ontimeout = function () { toast(t('updateFail')); };
+            xhr.send();
+        } catch (_) {
+            toast(t('updateFail'));
+        }
+    }
+
+    function runMemoryClean(manual) {
+        if (!manual && !memCleanEnabled()) return;
+        try {
+            var hidden = document.querySelectorAll('ytlr-ad-slot-renderer, ytlr-ad-renderer, ytlr-in-feed-ad-layout-renderer, ytlr-promoted-sparkles-web-renderer');
+            for (var i = 0; i < hidden.length; i++) {
+                var el = hidden[i];
+                if (el && el.style && el.style.display === 'none' && el.parentNode) {
+                    el.parentNode.removeChild(el);
+                }
+            }
+            if (cache && typeof cache === 'object') {
+                var ck = Object.keys(cache);
+                if (ck.length > 60) {
+                    for (var c = 0; c < ck.length - 30; c++) delete cache[ck[c]];
+                }
+            }
+            if (requested && typeof requested === 'object') {
+                var rk = Object.keys(requested);
+                if (rk.length > 80) {
+                    for (var r = 0; r < rk.length - 40; r++) delete requested[rk[r]];
+                }
+            }
+            if (manual) toast(t('memCleanedToast'));
+        } catch (_) {}
+    }
+    setInterval(function () { runMemoryClean(false); }, 60000);
+    setTimeout(applyVisualMods, 150);
+
     /* ---------- menu data ---------- */
 
     function menuTabs() {
@@ -2132,7 +2333,8 @@
             { id: 'play', label: '\u25b6 ' + t('tabPlay') },
             { id: 'karaoke', label: '\ud83c\udfa4 ' + t('tabKaraoke') },
             { id: 'look', label: '\ud83c\udfa8 ' + t('tabLook') },
-            { id: 'shorts', label: '\u26a1 ' + t('tabShorts') }
+            { id: 'shorts', label: '\u26a1 ' + t('tabShorts') },
+            { id: 'system', label: '\u2699 ' + t('tabSystem') }
         ];
     }
     function activeCount() {
@@ -2147,6 +2349,8 @@
         if (dimLevel() > 0) n++;
         if (autonavEnabled()) n++;
         if (shortsEnabled()) n++;
+        if (hideShopEnabled()) n++;
+        if (memCleanEnabled()) n++;
         return n;
     }
     function tabRows(id) {
@@ -2155,6 +2359,7 @@
             rows.push({ label: t('adBlock'), sub: t('adBlockSub'), on: adBlockEnabled(), kind: 'toggle', change: function () { setAdBlockEnabled(!adBlockEnabled()); } });
             rows.push({ label: t('sponsor'), sub: t('sbSub'), on: sbEnabled(), kind: 'toggle', change: function () { setSbEnabled(!sbEnabled()); refreshSb(); } });
             rows.push({ label: t('categories'), sub: wantedCategories().length + '/' + CATS.length + ' ' + t('catSub'), value: '\u25b8', kind: 'submenu', change: function () { menuPage = 'categories'; menuIndex = 0; menuScrollY = 0; renderMenu(); } });
+            rows.push({ label: t('hideShop'), sub: t('hideShopSub'), on: hideShopEnabled(), kind: 'toggle', change: function () { setHideShopEnabled(!hideShopEnabled()); } });
             rows.push({ label: t('segmentsNow'), sub: segments.length + ' ' + t('segments'), value: '', kind: 'info' });
         } else if (id === 'play') {
             rows.push({ label: t('quality'), sub: t('qualitySub'), value: qualityLabel(currentQuality()), kind: 'value', change: cycleQuality });
@@ -2177,6 +2382,8 @@
             rows.push({ label: t('clock'), sub: t('clockSub'), on: clockEnabled(), kind: 'toggle', change: function () { setClockEnabled(!clockEnabled()); } });
             rows.push({ label: t('dim'), sub: t('dimSub'), value: dimLevel() > 0 ? dimLevel() + '%' : t('off'), kind: 'value', change: cycleDim });
             rows.push({ label: t('language'), sub: t('langSub'), value: lang() === 'id' ? 'Indonesia' : 'English', kind: 'value', change: function () { storageSet(LANG_KEY, lang() === 'id' ? 'en' : 'id'); } });
+            rows.push({ label: t('menuBg'), sub: t('menuBgSub'), value: menuBgLabel(), kind: 'value', change: cycleMenuBg });
+            rows.push({ label: t('fadeFx'), sub: t('fadeFxSub'), on: fadeFxEnabled(), kind: 'toggle', change: function () { setFadeFxEnabled(!fadeFxEnabled()); } });
             rows.push({ label: t('thumbQuality'), sub: t('thumbQualitySub'), value: thumbQualityLabel(thumbQuality()), kind: 'value', change: function (dir) { cycleThumbQuality(dir); reapplyThumbs(); } });
             rows.push({ label: t('reset'), sub: t('resetSub'), value: '', kind: 'action', danger: true, change: resetSettings });
             rows.push({ label: t('close'), sub: t('closeSub'), value: '', kind: 'action', change: function () { closeMenu(); } });
@@ -2186,6 +2393,10 @@
             rows.push({ label: t('shortsAdBlock'), sub: t('shortsAdBlockSub'), on: adBlockEnabled(), kind: 'toggle', change: function () { setAdBlockEnabled(!adBlockEnabled()); } });
             rows.push({ label: t('openShorts'), sub: t('openShortsSub'), value: '', kind: 'action', change: openShortsTest });
             rows.push({ label: t('shortsDiag'), sub: sd.clientName + ' ' + sd.clientVersion + ' \u00b7 ' + (sd.userAgent ? sd.userAgent.slice(0, 56) : '-'), value: sd.isShorts ? 'SHORTS' : (sd.isWatch ? 'WATCH' : 'BROWSE'), kind: 'info' });
+        } else if (id === 'system') {
+            rows.push({ label: t('checkUpdate'), sub: t('checkUpdateSub'), value: 'v' + APP_VERSION, kind: 'action', change: checkForUpdates });
+            rows.push({ label: t('memClean'), sub: t('memCleanSub'), on: memCleanEnabled(), kind: 'toggle', change: function () { setMemCleanEnabled(!memCleanEnabled()); } });
+            rows.push({ label: t('memCleanRun'), sub: 'v' + APP_VERSION + ' \u00b7 Tizen 5.0+', value: '\u25b8', kind: 'action', change: function () { runMemoryClean(true); } });
         }
         return rows;
     }
@@ -2271,7 +2482,7 @@
         menuTabsEl.className = 'm-tabs';
         var foot = document.createElement('div');
         foot.className = 'm-foot';
-        foot.textContent = 'by:ar_sep \u00b7 v2.4.7 (Tizen 5.0+)';
+        foot.textContent = 'by:ar_sep \u00b7 v2.4.8 (Tizen 5.0+)';
         side.appendChild(menuTitleEl);
         side.appendChild(menuSubEl);
         side.appendChild(menuTabsEl);
@@ -2431,6 +2642,8 @@
     }
     function openMenu() {
         ensureMenu();
+        applyVisualMods();
+        if (menuCloseTimer) { clearTimeout(menuCloseTimer); menuCloseTimer = null; }
         menuPage = 'main';
         menuTab = 0;
         menuIndex = 0;
@@ -2438,9 +2651,27 @@
         menuFocus = 'side';
         menuEl.style.display = 'flex';
         renderMenu();
+        if (fadeFxEnabled()) {
+            setTimeout(function () {
+                if (menuEl) menuEl.classList.add('ytmod-open');
+            }, 16);
+        } else {
+            menuEl.classList.add('ytmod-open');
+        }
     }
     function closeMenu() {
-        if (menuEl) menuEl.style.display = 'none';
+        if (!menuEl) return;
+        if (menuCloseTimer) { clearTimeout(menuCloseTimer); menuCloseTimer = null; }
+        if (fadeFxEnabled()) {
+            menuEl.classList.remove('ytmod-open');
+            menuCloseTimer = setTimeout(function () {
+                if (menuEl) menuEl.style.display = 'none';
+                menuCloseTimer = null;
+            }, 250);
+        } else {
+            menuEl.classList.remove('ytmod-open');
+            menuEl.style.display = 'none';
+        }
     }
     function menuMove(delta) {
         if (menuFocus === 'side' && menuPage === 'main') {
@@ -2694,6 +2925,7 @@
                     node[arrKeys[ak]] = arr.filter(function (it) {
                         if (blockAds && isAdObject(it)) return false;
                         if (hideShorts && isShortsObject(it)) return false;
+                        if (hideShopEnabled() && it && (it.shoppingOverlayRenderer || it.featuredProductBannerRenderer || it.productListRenderer || it.merchandiseShelfRenderer)) return false;
                         return true;
                     });
                     if (depth < 7) {

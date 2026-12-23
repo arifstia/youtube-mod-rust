@@ -33,12 +33,12 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   `sponsor`, `selfpromo`, `interaction`, `intro`, `outro`, `preview`,
   `music_offtopic` (`filler` mati). Toggle dengan tombol **Hijau**; override
   disimpan di `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
-- ⚙️ **Menu pengaturan di TV (5 tab)** — tekan **Kuning** (atau tahan **Hijau**
+- ⚙️ **Menu pengaturan di TV (6 tab)** — tekan **Kuning** (atau tahan **Hijau**
   1 detik, atau buka **YouTube Mod** di menu Setelan YouTube) untuk membuka
   overlay sidebar transparan yang bisa dinavigasi remote (`Atas/Bawah` pilih,
   `Kanan/OK` buka/ubah, `Kiri/Kanan` sesuaikan nilai, `Kembali` balik):
   - **🛡 Pemblokiran** — status blokir iklan, toggle SponsorBlock, submenu per
-    kategori, dan jumlah segmen aktif.
+    kategori, sembunyikan kartu belanja/produk, dan jumlah segmen aktif.
   - **▶ Pemutaran** — kunci kualitas video (`Auto` / `1080p` / `720p`), toggle
     subtitle, autoplay berikutnya, kecepatan putar (`0,75×`–`2×`), dan sleep
     timer (`15` / `30` / `60` / `90` menit).
@@ -46,11 +46,14 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
     ulang lirik, mode hapus vokal (`Seimbang` / `Agresif` / `Total`), kekuatan
     hapus vokal, mikrofon, dan volume mikrofon.
   - **🎨 Tampilan** — jam digital, kualitas thumbnail (`360p` / `720p` /
-    `1080p`), bahasa menu (`Indonesia` / `English`), reset pengaturan, dan
-    tutup.
+    `1080p`), transparansi menu (`Glass` / `Solid` / `Gelap Pekat`), efek fade
+    halus, bahasa menu (`Indonesia` / `English`), reset pengaturan, dan tutup.
   - **⚡ Shorts** — tampilkan/sembunyikan Shorts (aplikasi memuat ulang otomatis
     saat diubah), blokir iklan Shorts, tombol **Buka Shorts (Uji)**, dan
     diagnostik Shorts (nama/versi client, mode halaman, User-Agent).
+  - **⚙️ Sistem** — cek rilis terbaru GitHub (menampilkan versi terpasang),
+    mode hemat memori (pembersihan berkala node iklan tersembunyi & cache DOM),
+    dan aksi **Bersihkan memori sekarang**.
 - 🎤 **Mode karaoke** — lirik tersinkron dari [LRCLIB](https://lrclib.net) di
   atas video (baris aktif besar, baris berikutnya redup), dicocokkan dari judul
   dan durasi video, dengan offset sinkron per video (`-5,0 dtk` s.d. `+5,0 dtk`,
@@ -93,7 +96,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Exit** | Tutup aplikasi (`tizen.application`) |
 | **Merah** | Toggle jam digital ON/OFF |
 | **Hijau** | Toggle SponsorBlock ON/OFF |
-| **Kuning** | Buka/tutup menu pengaturan (Pemblokiran, Pemutaran, Karaoke, Tampilan, Shorts) |
+| **Kuning** | Buka/tutup menu pengaturan (Pemblokiran, Pemutaran, Karaoke, Tampilan, Shorts, Sistem) |
 | **Hijau** (tahan 1 dtk) | Buka menu pengaturan (cadangan kalau Kuning tidak terkirim) |
 | **Biru** | Muat ulang YouTube TV dengan injeksi segar |
 
@@ -171,7 +174,7 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 5.0+). TV Orsay
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.4.7` |
+| Version | `2.4.8` |
 | Profile | `tv-samsung` (required Tizen 5.0+) |
 
 ## 👤 Tentang proyek ini

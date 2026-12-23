@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.4.8] - 2026-12-23
+
+### Ditambahkan
+- **Tab Tampilan — Transparansi Menu Mod**: pilihan `Glass`, `Solid`, atau `Gelap Pekat`.
+- **Tab Tampilan — Efek Fade-In / Fade-Out Halus** untuk menu mod dan toast.
+- **Tab Blokir — Sembunyikan Belanja / Produk di Video**: menyaring overlay dan kartu belanja di JSON maupun DOM.
+- **Tab Sistem — Cek Update dari GitHub Release**: memeriksa versi terbaru di `arifstia/youtube-mod-rust`.
+- **Tab Sistem — Mode Hemat Memori (Auto-Clean Cache DOM)**: membersihkan node iklan tersembunyi & membatasi ukuran cache internal secara berkala.
+
 ## [2.4.7] - 2026-12-23
 
 ### Diperbaiki

@@ -33,14 +33,14 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
   `sponsor`, `selfpromo`, `interaction`, `intro`, `outro`, `preview`,
   `music_offtopic` (`filler` off). Toggle with the **Green** button; overrides
   are stored in `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
-- ⚙️ **Settings menu on the TV (5 tabs)** — press **Yellow** (or hold **Green**
+- ⚙️ **Settings menu on the TV (6 tabs)** — press **Yellow** (or hold **Green**
   for 1 second, or open **YouTube Mod** inside YouTube's Settings menu) to open
   a translucent sidebar overlay navigable with the remote (`Up/Down` to select,
   `Right/OK` to open/toggle, `Left/Right` to adjust values, `Back` to go back).
   Uses `transform: translateY()` scrolling with a custom scrollbar so long lists
   scroll reliably on Samsung Tizen TV browsers:
   - **🛡 Blocking** — ad blocker status, SponsorBlock toggle, per-category
-    submenu, and active segment count.
+    submenu, hide shopping/product cards, and active segment count.
   - **▶ Playback** — video quality lock (`Auto` / `1080p` / `720p`, switching
     back to `Auto` unlocks player quality), subtitle toggle, autoplay next,
     playback speed (`0.75×`–`2×`), and sleep timer (`15` / `30` / `60` / `90` min).
@@ -48,11 +48,15 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
     reload lyrics, vocal cut mode (`Seimbang` / `Agresif` / `Total`), vocal
     removal strength, microphone monitoring, and microphone volume.
   - **🎨 Appearance** — digital clock toggle, thumbnail quality (`360p` /
-    `720p` / `1080p`), menu language (`Indonesia` / `English`), reset settings,
-    and close.
+    `720p` / `1080p`), menu transparency (`Glass` / `Solid` / `Pitch Dark`),
+    smooth fade effects, menu language (`Indonesia` / `English`), reset
+    settings, and close.
   - **⚡ Shorts** — show/hide Shorts (the app reloads automatically when
     toggled), Shorts ad blocking, an **Open Shorts (test)** shortcut, and
     Shorts diagnostics (client name/version, page mode, User-Agent).
+  - **⚙️ System** — check for the latest GitHub release (shows the installed
+    version), memory saver mode (periodic cleanup of hidden ad nodes and DOM
+    cache), and a **Clean memory now** action.
 - 🎤 **Karaoke mode** — synced lyrics from [LRCLIB](https://lrclib.net) shown
   over the video (current line large, next line dimmed), matched by video title
   and duration, with per-video sync offset (`-5.0s` to `+5.0s` in `0.5s` steps).
@@ -95,7 +99,7 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Exit** | Close the app (`tizen.application`) |
 | **Red** | Toggle the digital clock ON/OFF |
 | **Green** | Toggle SponsorBlock ON/OFF |
-| **Yellow** | Open/close the settings menu (Blocking, Playback, Karaoke, Appearance, Shorts) |
+| **Yellow** | Open/close the settings menu (Blocking, Playback, Karaoke, Appearance, Shorts, System) |
 | **Green** (hold 1s) | Open the settings menu (fallback if Yellow is not delivered) |
 | **Blue** | Reload YouTube TV with a fresh injection |
 
@@ -172,7 +176,7 @@ over SDB. The widget targets the `tv-samsung` profile (Tizen 5.0+). Orsay TVs
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.4.7` |
+| Version | `2.4.8` |
 | Profile | `tv-samsung` (required Tizen 5.0+) |
 
 ## 👤 About this project
