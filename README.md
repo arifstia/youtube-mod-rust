@@ -72,8 +72,8 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
   CSS background tiles, recycled elements and thumbnails inside shadow DOM,
   with automatic fallback when a size is unavailable.
 - 🧩 **Own TV user script** — no external CDN or third-party script: everything
-  lives in `tv_user.js` (mirrored at `src/tv_user.js`) and is injected from the
-  local widget package at runtime.
+  lives in the single source file `tv_user.js` and is injected from the local
+  widget package at runtime.
 - 🔤 **Lightweight watch overlay** — keeps YouTube TV's low-end
   `app-quality-root` profile active by default so older TVs stay smooth (opt-in
   removal via `localStorage.setItem('ytmod_force_hq_ui', '1')`), cleans up solid
@@ -183,7 +183,7 @@ over SDB. The widget targets the `tv-samsung` profile (Tizen 5.0+). Orsay TVs
 ## 👤 About this project
 
 **YouTube Mod Rust is my own original project.** The pure-ES5 loader
-(`loader.js`), the TV user script (`tv_user.js`, mirrored at `src/tv_user.js` —
+(`loader.js`) and the TV user script (`tv_user.js` —
 SponsorBlock, ad-request blocking, the settings menu, karaoke,
 microphone/vocal removal, Shorts controls, remote shortcuts), the Tizen
 manifest, and the build/package scripts were all written for this repository by
@@ -193,9 +193,8 @@ manifest, and the build/package scripts were all written for this repository by
   script.
 - **No third-party script is loaded at runtime** — the whole mod (loader +
   TV user script) ships inside the `.wgt`.
-- The Rust files (`src/lib.rs`, `src/loader.rs`, `src/scripts.rs`, `Cargo.toml`,
-  `Cargo.lock`) are kept from the earlier Rust/WASM implementation but are not
-  used by the current pure-ES5 build.
+- The legacy Rust files are archived in `archive/rust-legacy/` for reference and
+  are not used by the current pure-ES5 build.
 - The only external services it talks to are YouTube (`youtube.com/tv`), the
   public SponsorBlock API (`sponsor.ajay.app`) for crowd-sourced skip segments,
   and LRCLIB (`lrclib.net`) for synced karaoke lyrics.
@@ -232,7 +231,6 @@ manifest, and the build/package scripts were all written for this repository by
 |---|---|
 | `loader.js` | Pure-ES5 loader: Cobalt UA, fetch/parse/inject script, popup window, watchdog |
 | `tv_user.js` | Active TV user script bundled into the `.wgt`: ad-block, clock, SponsorBlock, settings menu, karaoke, mic/vocal removal, Shorts controls, shortcuts |
-| `src/tv_user.js` | Source mirror of `tv_user.js` |
 | `index.html` | Loader page (`<script src="loader.js">`) + status screen |
 | `config.xml` | Tizen widget manifest |
 | `icon.png` | App icon (512×512) |
@@ -240,7 +238,7 @@ manifest, and the build/package scripts were all written for this repository by
 | `settings-menu.png` | Screenshot of the on-TV settings menu |
 | `build.sh` | Copy static files to `dist/`, then package the `.wgt` |
 | `package.py` | Zip the `dist/` folder into a `.wgt` |
-| `src/lib.rs`, `src/loader.rs`, `src/scripts.rs`, `Cargo.toml`, `Cargo.lock` | Legacy Rust/WASM loader (kept for reference, not used by the current build) |
+| `archive/rust-legacy/` | Legacy Rust/WASM loader archive (not used by the current build) |
 
 ## 🔨 Build from source
 
@@ -252,12 +250,22 @@ bash build.sh        # produces youtube-mod-rust.wgt (unsigned)
 ```
 
 `build.sh` copies `config.xml`, `icon.png`, `index.html`, `loader.js` and
-`tv_user.js` into `dist/`, then runs `package.py` to create the widget.
+`tv_user.js` into `dist/`. If `terser` is available it minifies both ES5 files;
+otherwise it uses the original files unchanged. It then runs `package.py` to
+create the widget.
+
+The former Rust/WASM implementation is preserved only in
+`archive/rust-legacy/`; it is not required for building or installing the
+current widget.
 
 Build output:
 
 - `youtube-mod-rust.wgt` — the unsigned widget package
 - `dist/` — `config.xml`, `icon.png`, `index.html`, `loader.js`, `tv_user.js`
+
+For installation, sign `youtube-mod-rust.wgt` with a Samsung certificate using
+Apps2Samsung (recommended) or Tizen Studio/CLI. Do not commit certificates or
+password files; `*.p12` and `*.pwd` are ignored.
 
 ## 📝 Notes
 

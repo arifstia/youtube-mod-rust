@@ -1,4 +1,16 @@
-/target/
+# Build output and packages
 /dist/
 *.wgt
+*.zip
+
+# Rust legacy/build output
+/target/
+
+# Python and OS metadata
+__pycache__/
+*.py[cod]
 .DS_Store
+
+# Tizen/Samsung signing credentials
+*.p12
+*.pwd

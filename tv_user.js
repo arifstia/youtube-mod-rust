@@ -1,7 +1,7 @@
 /*
  * YouTube Mod Rust — TV user script (self-contained, no external dependency).
  *
- * Injected into the YouTube TV document by the Rust loader. Provides:
+ * Injected into the YouTube TV document by the pure-ES5 loader. Provides:
  *  - SponsorBlock: fetch segments from sponsor.ajay.app and auto-skip them.
  *  - Ad request blocking: drop requests to known ad hosts (fetch + XHR).
  *  - UI cleanup: no black boxes behind watch-overlay titles/metadata, dots,

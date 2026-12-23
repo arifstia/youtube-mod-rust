@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 
 rm -rf dist
 mkdir -p dist
-cp config.xml icon.png index.html dist/
+cp config.xml icon.png index.html loader.js tv_user.js dist/
 
 if command -v terser >/dev/null 2>&1; then
     echo "== minifikasi JS (ES5) =="
@@ -14,7 +14,7 @@ if command -v terser >/dev/null 2>&1; then
     terser tv_user.js --ecma 5 --compress --mangle -o dist/tv_user.js
 else
     echo "== terser tidak ditemukan, salin JS tanpa minifikasi =="
-    cp loader.js tv_user.js dist/
+    : # file JS sudah disalin ke dist/ di atas
 fi
 
 echo "== paketkan .wgt (unsigned) =="

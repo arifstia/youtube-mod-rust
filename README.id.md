@@ -69,8 +69,8 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   `srcset`, tile CSS background, elemen yang didaur ulang, dan thumbnail di
   dalam shadow DOM, dengan fallback otomatis kalau ukurannya tidak tersedia.
 - 🧩 **TV user script sendiri** — tanpa CDN eksternal atau script pihak ketiga:
-  semuanya ada di `tv_user.js` (salinan sumber di `src/tv_user.js`) dan
-  di-inject dari paket widget lokal saat runtime.
+  semuanya ada di satu sumber `tv_user.js` dan di-inject dari paket widget lokal
+  saat runtime.
 - 🔤 **Overlay watch ringan** — profil low-end `app-quality-root` milik YouTube
   TV dibiarkan aktif secara default agar TV spek rendah tetap ringan (opsional
   lepas lewat `localStorage.setItem('ytmod_force_hq_ui', '1')`), latar hitam
@@ -181,7 +181,7 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 5.0+). TV Orsay
 ## 👤 Tentang proyek ini
 
 **YouTube Mod Rust adalah proyek orisinal buatan saya sendiri.** Loader pure-ES5
-(`loader.js`), TV user script (`tv_user.js`, salinan sumber di `src/tv_user.js` —
+(`loader.js`) dan TV user script (`tv_user.js` —
 SponsorBlock, blokir request iklan, menu pengaturan, karaoke, mikrofon/hapus
 vokal, kontrol Shorts, shortcut remote), manifest Tizen, serta skrip build/paket
 semuanya ditulis untuk repo ini oleh [arifstia](https://github.com/arifstia).
@@ -189,8 +189,7 @@ semuanya ditulis untuk repo ini oleh [arifstia](https://github.com/arifstia).
 - **Bukan fork** dari proyek lain, dan bukan pembungkus script milik orang lain.
 - **Tidak ada script pihak ketiga yang dimuat saat runtime** — seluruh mod
   (loader + TV user script) ikut di dalam `.wgt`.
-- File Rust (`src/lib.rs`, `src/loader.rs`, `src/scripts.rs`, `Cargo.toml`,
-  `Cargo.lock`) disimpan dari implementasi Rust/WASM sebelumnya, tetapi tidak
+- File Rust lama diarsipkan di `archive/rust-legacy/` untuk referensi dan tidak
   dipakai oleh build pure-ES5 saat ini.
 - Layanan eksternal yang dihubungi hanya YouTube (`youtube.com/tv`), API publik
   SponsorBlock (`sponsor.ajay.app`) untuk segmen skip crowd-sourced, dan LRCLIB
@@ -229,7 +228,6 @@ semuanya ditulis untuk repo ini oleh [arifstia](https://github.com/arifstia).
 |---|---|
 | `loader.js` | Loader pure-ES5: Cobalt UA, fetch/parse/injeksi script, popup window, watchdog |
 | `tv_user.js` | TV user script aktif yang dibundel ke `.wgt`: blokir iklan, jam, SponsorBlock, menu pengaturan, karaoke, mikrofon/hapus vokal, kontrol Shorts, shortcut tombol |
-| `src/tv_user.js` | Salinan sumber dari `tv_user.js` |
 | `index.html` | Halaman loader (`<script src="loader.js">`) + layar status |
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
@@ -237,7 +235,7 @@ semuanya ditulis untuk repo ini oleh [arifstia](https://github.com/arifstia).
 | `settings-menu.png` | Screenshot menu pengaturan di TV |
 | `build.sh` | Salin file statis ke `dist/`, lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
-| `src/lib.rs`, `src/loader.rs`, `src/scripts.rs`, `Cargo.toml`, `Cargo.lock` | Loader Rust/WASM lama (disimpan sebagai referensi, tidak dipakai build saat ini) |
+| `archive/rust-legacy/` | Arsip loader Rust/WASM lama (tidak dipakai build saat ini) |
 
 ## 🔨 Build dari source
 
@@ -248,12 +246,21 @@ bash build.sh        # menghasilkan youtube-mod-rust.wgt (unsigned)
 ```
 
 `build.sh` menyalin `config.xml`, `icon.png`, `index.html`, `loader.js`, dan
-`tv_user.js` ke `dist/`, lalu menjalankan `package.py` untuk membuat widget.
+`tv_user.js` ke `dist/`. Jika `terser` tersedia, kedua file ES5 diminifikasi;
+jika tidak, file asli dipakai tanpa perubahan. Setelah itu `package.py`
+dijalankan untuk membuat widget.
+
+Implementasi Rust/WASM lama hanya disimpan di `archive/rust-legacy/`; folder
+tersebut tidak diperlukan untuk build atau instalasi widget saat ini.
 
 Hasil build:
 
 - `youtube-mod-rust.wgt` — paket widget unsigned
 - `dist/` — `config.xml`, `icon.png`, `index.html`, `loader.js`, `tv_user.js`
+
+Untuk instalasi, tanda tangani `youtube-mod-rust.wgt` dengan sertifikat Samsung
+melalui Apps2Samsung (disarankan) atau Tizen Studio/CLI. Jangan commit file
+sertifikat atau password; pola `*.p12` dan `*.pwd` sudah diabaikan Git.
 
 ## 📝 Catatan
 
