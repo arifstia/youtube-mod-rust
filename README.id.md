@@ -175,7 +175,7 @@ lewat SDB. Widget menargetkan profil `tv-samsung` (Tizen 5.0+). TV Orsay
 | Widget id | `https://github.com/arifstia/youtube-mod-rust` |
 | Application id | `AyYTRust01.YouTubeModRust` |
 | Package | `AyYTRust01` |
-| Version | `2.4.9` |
+| Version | `2.5.0` |
 | Profile | `tv-samsung` (required Tizen 5.0+) |
 
 ## 👤 Tentang proyek ini

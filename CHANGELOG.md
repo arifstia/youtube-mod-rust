@@ -5,6 +5,35 @@ Semua perubahan penting pada proyek ini didokumentasikan di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 dan proyek ini menggunakan [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-25
+
+### Diubah (Desain Menu Mod Minimalis Modern)
+- **Tampilan menu mod didesain ulang menjadi panel kanan minimalis semi-transparan**: diposisikan sebagai *drawer* ringkas di sisi kanan layar (`~33%` lebar layar) dengan latar belakang sedikit transparan agar video tetap terlihat jelas; tab tersusun horizontal 3×2 rapi, pemisah *hairline* halus, animasi geser dari kanan, dan aksen merah YouTube (`#ff2e2e`) pada tab aktif serta *toggle switch*.
+- **Header lebih bersih & lebih ringan**: menghapus efek 3D orbit, partikel, *underline* neon, dan `drop-shadow` bertumpuk (`yt3d-*`) dan menggantinya dengan badge merek horizontal sederhana agar navigasi jauh lebih ringan di Samsung Tizen 5.0+.
+- **Daftar pengaturan rata (*flat rows*)**: baris tanpa kotak tebal dengan pemisah tipis, *pill* nilai minimalis, dan *scrollbar* ramping; tetap mendukung mode latar `Glass`, `Solid`, dan `Gelap Pekat` serta efek *fade*.
+
+### Ditambahkan
+- **Penyempurnaan navigasi menu mod (6 peningkatan UX)**:
+  - Konfirmasi dua langkah untuk tombol **Reset** (`Tekan OK lagi dalam 5 detik`); tombol `Kanan` tidak lagi mengeksekusi reset secara tidak sengaja.
+  - Menekan `Atas` dari baris pertama daftar otomatis mengembalikan fokus ke bar tab di atas.
+  - Submenu **Kategori SponsorBlock** kini menampilkan *breadcrumb* judul (`‹ Kategori SponsorBlock`) serta baris `‹ Kembali` di bagian teratas.
+  - Menu mengingat tab dan posisi baris terakhir selama sesi aktif.
+  - Dukungan klik/pointer (`click`) pada tab, *breadcrumb*, dan setiap baris opsi.
+  - Indikator posisi item (`1/9`) di header serta tombol lompat cepat `Ch+ / Ch-` (`Page Up / Page Down`) per 4 baris.
+  - Klik di luar panel (area transparan) menutup menu otomatis, serta efek `:hover` halus untuk *air mouse* / touchpad.
+  - Shortcut global (`Hijau`, `Biru`, `Rewind`) diisolasi dengan `!menuOpen()` agar tidak terpicu saat menu mod terbuka.
+  - Blur mode `Glass` diringankan (`12px` → `8px`) agar lebih mulus di TV Tizen 5.0/5.5.
+- **Tab Tampilan — Ukuran teks menu (`Kecil` / `Sedang` / `Besar`)**: pilihan ukuran huruf panel menu mod tersimpan di `localStorage` (`ytmod_menu_text_size`, default `Sedang`) dan menyesuaikan lebar panel secara otomatis agar tetap proporsional di TV.
+- **Teks petunjuk & tipografi diperbesar dan dipercantik**: baris petunjuk (`Panah: pilih tab/opsi • OK: buka/ubah • Kembali: kembali`) kini lebih besar, terpusat, dan dibingkai pill halus agar mudah dibaca dari jarak jauh.
+
+### Diperbaiki
+- **SponsorBlock loop pada video musik (awal & akhir lagu)**:
+  - Menambahkan pelacakan segmen yang sudah dilewati per video (`skippedSegments`), jeda pendinginan 1,2 detik (`skipCooldownUntil`), dan pengecekan `v.seeking` / `v.ended` / `v.readyState` agar *skip* tidak terpicu berulang kali saat TV masih *buffering* atau jatuh ke *keyframe* sebelumnya.
+  - Menggabungkan segmen yang tumpang tindih atau berdekatan menjadi satu lompatan agar tidak memicu *skip* berantai.
+  - Menjaga segmen di akhir video (`outro` / `music_offtopic`) agar tidak melompat melewati `v.duration` (di-*clamp* ke `duration - 0.25`) sehingga video selesai secara normal dan tidak kembali looping ke awal.
+  - Memvalidasi segmen dari API (mengabaikan segmen invalid, berdurasi <= 0,25 detik, atau yang dimulai di ujung akhir video) serta mereset status saat ganti video, muat ulang segmen, atau reset pengaturan.
+  - Memperbaiki *bug* variable shadowing di `skipTick()` (`var t = v.currentTime` menimpa fungsi translasi `t()`) yang menyebabkan `TypeError: t is not a function` saat menampilkan toast notifikasi *skip*.
+
 ## [2.4.9] - 2026-12-23
 
 ### Dioptimalkan (Performa Ringan untuk Smart TV)
