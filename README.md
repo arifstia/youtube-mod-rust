@@ -15,7 +15,7 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![The YouTube Mod settings menu over YouTube TV, with the digital clock in the top-right corner](settings-menu.png)
+![YouTube Mod v2.5.0 settings menu: a minimalist semi-transparent panel on the right side over YouTube TV, with a 3×2 tab grid and the digital clock in the top-right corner](settings-menu.png)
 
 </div>
 
@@ -35,7 +35,8 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
   are stored in `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
 - ⚙️ **Settings menu on the TV (6 tabs)** — press **Yellow** (or hold **Green**
   for 1 second, or open **YouTube Mod** inside YouTube's Settings menu) to open
-  a translucent sidebar overlay navigable with the remote (`Up/Down` to select,
+  a minimalist semi-transparent panel on the right side of the screen with a
+  3×2 tab grid, navigable with the remote (`Up/Down` to select,
   `Right/OK` to open/toggle, `Left/Right` to adjust values, `Back` to go back).
   Uses `transform: translateY()` scrolling with a custom scrollbar so long lists
   scroll reliably on Samsung Tizen TV browsers:
@@ -49,8 +50,8 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
     removal strength, microphone monitoring, and microphone volume.
   - **🎨 Appearance** — digital clock toggle, thumbnail quality (`360p` /
     `720p` / `1080p`), menu transparency (`Solid` default / `Glass` / `Pitch Dark`),
-    smooth fade effects, menu language (`Indonesia` / `English`), reset
-    settings, and close.
+    menu text size (`Small` / `Medium` / `Large`), smooth fade effects, menu
+    language (`Indonesia` / `English`), reset settings, and close.
   - **⚡ Shorts** — show/hide Shorts (the app reloads automatically when
     toggled), Shorts ad blocking, an **Open Shorts (test)** shortcut, and
     Shorts diagnostics (client name/version, page mode, User-Agent).
@@ -235,7 +236,7 @@ manifest, and the build/package scripts were all written for this repository by
 | `config.xml` | Tizen widget manifest |
 | `icon.png` | App icon (512×512) |
 | `screenshot.png` | Screenshot of the loader running YouTube TV + clock |
-| `settings-menu.png` | Screenshot of the on-TV settings menu |
+| `settings-menu.png` | Screenshot of the v2.5.0 on-TV settings menu — minimalist semi-transparent right-side panel with a 3×2 tab grid |
 | `build.sh` | Copy static files to `dist/`, then package the `.wgt` |
 | `package.py` | Zip the `dist/` folder into a `.wgt` |
 | `archive/rust-legacy/` | Legacy Rust/WASM loader archive (not used by the current build) |

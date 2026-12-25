@@ -15,7 +15,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![Menu pengaturan YouTube Mod di atas YouTube TV, dengan jam digital di pojok kanan atas](settings-menu.png)
+![Menu pengaturan YouTube Mod v2.5.0: panel kanan minimalis semi-transparan di atas YouTube TV, dengan grid tab 3×2 dan jam digital di pojok kanan atas](settings-menu.png)
 
 </div>
 
@@ -35,8 +35,9 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
   disimpan di `localStorage` (`ytmod_sb_enabled`, `ytmod_sb_categories`).
 - ⚙️ **Menu pengaturan di TV (6 tab)** — tekan **Kuning** (atau tahan **Hijau**
   1 detik, atau buka **YouTube Mod** di menu Setelan YouTube) untuk membuka
-  overlay sidebar transparan yang bisa dinavigasi remote (`Atas/Bawah` pilih,
-  `Kanan/OK` buka/ubah, `Kiri/Kanan` sesuaikan nilai, `Kembali` balik):
+  panel kanan minimalis semi-transparan dengan grid tab 3×2 yang bisa
+  dinavigasi remote (`Atas/Bawah` pilih, `Kanan/OK` buka/ubah, `Kiri/Kanan`
+  sesuaikan nilai, `Kembali` balik):
   - **🛡 Pemblokiran** — status blokir iklan, toggle SponsorBlock, submenu per
     kategori, sembunyikan kartu belanja/produk, dan jumlah segmen aktif.
   - **▶ Pemutaran** — kunci kualitas video (`Auto` / `1080p` / `720p`), toggle
@@ -46,8 +47,9 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
     ulang lirik, mode hapus vokal (`Seimbang` / `Agresif` / `Total`), kekuatan
     hapus vokal, mikrofon, dan volume mikrofon.
   - **🎨 Tampilan** — jam digital, kualitas thumbnail (`360p` / `720p` /
-    `1080p`), transparansi menu (`Solid` default / `Glass` / `Gelap Pekat`), efek fade
-    halus, bahasa menu (`Indonesia` / `English`), reset pengaturan, dan tutup.
+    `1080p`), transparansi menu (`Solid` default / `Glass` / `Gelap Pekat`),
+    ukuran teks menu (`Kecil` / `Sedang` / `Besar`), efek fade halus, bahasa
+    menu (`Indonesia` / `English`), reset pengaturan, dan tutup.
   - **⚡ Shorts** — tampilkan/sembunyikan Shorts (aplikasi memuat ulang otomatis
     saat diubah), blokir iklan Shorts, tombol **Buka Shorts (Uji)**, dan
     diagnostik Shorts (nama/versi client, mode halaman, User-Agent).
@@ -232,7 +234,7 @@ semuanya ditulis untuk repo ini oleh [arifstia](https://github.com/arifstia).
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
 | `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
-| `settings-menu.png` | Screenshot menu pengaturan di TV |
+| `settings-menu.png` | Screenshot menu pengaturan di TV v2.5.0 — panel kanan minimalis semi-transparan dengan grid tab 3×2 |
 | `build.sh` | Salin file statis ke `dist/`, lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
 | `archive/rust-legacy/` | Arsip loader Rust/WASM lama (tidak dipakai build saat ini) |
