@@ -15,7 +15,7 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![The YouTube Mod settings menu over YouTube TV, with the digital clock in the top-right corner](settings-menu.png)
+![The v2.5.1 YouTube Mod settings menu — a translucent dark floating panel over YouTube TV with six bottom icon tabs, red accent switches, and the by:ar_sep · v2.5.1 credit](settings-menu.png)
 
 </div>
 
@@ -235,7 +235,7 @@ manifest, and the build/package scripts were all written for this repository by
 | `config.xml` | Tizen widget manifest |
 | `icon.png` | App icon (512×512) |
 | `screenshot.png` | Screenshot of the loader running YouTube TV + clock |
-| `settings-menu.png` | Screenshot of the on-TV settings menu |
+| `settings-menu.png` | Screenshot of the v2.5.1 on-TV settings menu (translucent dark floating panel) |
 | `build.sh` | Copy static files to `dist/`, then package the `.wgt` |
 | `package.py` | Zip the `dist/` folder into a `.wgt` |
 | `archive/rust-legacy/` | Legacy Rust/WASM loader archive (not used by the current build) |

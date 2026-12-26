@@ -15,7 +15,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![Menu pengaturan YouTube Mod di atas YouTube TV, dengan jam digital di pojok kanan atas](settings-menu.png)
+![Menu pengaturan YouTube Mod v2.5.1 — panel apung gelap semi-transparan di atas YouTube TV dengan enam tab ikon di bawah, sakelar aksen merah, dan kredit by:ar_sep · v2.5.1](settings-menu.png)
 
 </div>
 
@@ -232,7 +232,7 @@ semuanya ditulis untuk repo ini oleh [arifstia](https://github.com/arifstia).
 | `config.xml` | Manifest Tizen widget |
 | `icon.png` | Ikon aplikasi (512×512) |
 | `screenshot.png` | Screenshot loader menampilkan YouTube TV + jam |
-| `settings-menu.png` | Screenshot menu pengaturan di TV |
+| `settings-menu.png` | Screenshot menu pengaturan di TV (panel apung gelap semi-transparan v2.5.1) |
 | `build.sh` | Salin file statis ke `dist/`, lalu paketkan `.wgt` |
 | `package.py` | Zip folder `dist/` menjadi `.wgt` |
 | `archive/rust-legacy/` | Arsip loader Rust/WASM lama (tidak dipakai build saat ini) |
