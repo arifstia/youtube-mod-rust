@@ -30,6 +30,7 @@ dan proyek ini menggunakan [Semantic Versioning](https://semver.org/spec/v2.0.0.
 - **Batas Cache Otomatis SponsorBlock** (`SB_CACHE_MAX = 40`): mencegah pembengkakan memori pada TV Samsung Tizen 5.0 ber-RAM kecil.
 - **Kecepatan Auto-Scroll Lirik Polos** (tab **Karaoke**): pilihan **Lambat (0.75×)**, **Normal (1×)**, dan **Cepat (1.35×)** untuk lirik LRCLIB tanpa *timestamp*.
 - **Sembunyikan Watermark Channel** (tab **Blokir**): menghilangkan logo kecil / tombol subscribe di sudut video.
+- **Menu `Traktir Kopi` / `Buy Me a Coffee` (tab Sistem)**: menampilkan *popup* kode QR secara *lazy* dari GitHub Raw (tanpa menambah beban RAM atau ukuran `.wgt`), tertutup dengan `OK`, `Kembali`, `Esc`, atau klik.
 - **Mode Performa** (tab **Sistem**): pilihan **Hemat Daya** (interval pengecekan latar 1,5× lebih jarang) vs **Responsif** (interval standar).
 - **Sembunyikan Tombol Super Thanks / Gift / Super Chat** (tab **Blokir**): merapikan layar putar dari tombol donasi (default aktif).
 

@@ -1969,6 +1969,10 @@
             diagLogClear: 'Hapus Log Diagnostik',
             diagLogClearSub: 'Kosongkan memori log error',
             diagLogCleared: 'Log diagnostik dikosongkan.',
+            coffee: 'Traktir Kopi',
+            coffeeSub: 'Tampilkan QR dukungan Buy Me a Coffee',
+            coffeeHint: 'Scan QR dengan ponsel \u2022 Tekan OK / Kembali untuk menutup',
+            coffeeErr: 'Gagal memuat QR. Periksa koneksi internet TV.',
             memCleanedToast: 'Cache memori dibersihkan',
             checkUpdate: 'Cek versi terbaru',
             checkUpdateSub: 'Periksa rilis terbaru di GitHub arifstia/youtube-mod-rust',
@@ -2138,6 +2142,10 @@
             diagLogClear: 'Clear Diagnostic Log',
             diagLogClearSub: 'Reset in-memory error buffer',
             diagLogCleared: 'Diagnostic log cleared.',
+            coffee: 'Buy Me a Coffee',
+            coffeeSub: 'Show support QR code on screen',
+            coffeeHint: 'Scan QR with phone \u2022 Press OK / Back to close',
+            coffeeErr: 'Failed to load QR. Check TV internet connection.',
             memCleanedToast: 'Memory cache cleaned',
             checkUpdate: 'Check for updates',
             checkUpdateSub: 'Check latest release on GitHub arifstia/youtube-mod-rust',
@@ -2309,6 +2317,9 @@
             perfMode: '\u0648\u0636\u0639 \u0627\u0644\u0623\u062f\u0627\u0621', perfEco: '\u062a\u0648\u0641\u064a\u0631 \u0627\u0644\u0637\u0627\u0642\u0629', perfFast: '\u0633\u0631\u064a\u0639 \u0627\u0644\u0627\u0633\u062a\u062c\u0627\u0628\u0629',
             clock: '\u0627\u0644\u0633\u0627\u0639\u0629 \u0627\u0644\u0631\u0642\u0645\u064a\u0629', dim: '\u062a\u0639\u062a\u064a\u0645 \u0627\u0644\u0634\u0627\u0634\u0629', language: '\u0627\u0644\u0644\u063a\u0629', reset: '\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637', close: '\u0625\u063a\u0644\u0627\u0642',
             memCleanRunSub: '\u0645\u0633\u062d \u0630\u0627\u0643\u0631\u0629 \u0627\u0644\u0635\u0648\u0631 \u0627\u0644\u0645\u0624\u0642\u062a\u0629', diagLog: '\u0633\u062c\u0644 \u0627\u0644\u062a\u0634\u062e\u064a\u0635', diagLogClear: '\u0645\u0633\u062d \u0633\u062c\u0644 \u0627\u0644\u062a\u0634\u062e\u064a\u0635',
+            coffee: '\u0627\u062f\u0639\u0645 \u0627\u0644\u0645\u0634\u0631\u0648\u0639', coffeeSub: '\u0639\u0631\u0636 \u0631\u0645\u0632 QR \u0644\u0644\u062f\u0639\u0645',
+            coffeeHint: '\u0627\u0645\u0633\u062d \u0627\u0644\u0631\u0645\u0632 \u0628\u0627\u0644\u0647\u0627\u062a\u0641 \u2022 \u0627\u0636\u063a\u0637 OK / \u0631\u062c\u0648\u0639 \u0644\u0644\u0625\u063a\u0644\u0627\u0642',
+            coffeeErr: '\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0631\u0645\u0632 QR. \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a.',
             hint: '\u0627\u0644\u0623\u0633\u0647\u0645: \u062a\u0646\u0642\u0644  \u2022  OK: \u0641\u062a\u062d/\u062a\u063a\u064a\u064a\u0631  \u2022  \u0631\u062c\u0648\u0639: \u0627\u0644\u0639\u0648\u062f\u0629',
             back: '\u0631\u062c\u0648\u0639', off: '\u0625\u064a\u0642\u0627\u0641'
         }
@@ -3111,6 +3122,7 @@
             rows.push({ label: t('memCleanRun'), sub: t('memCleanRunSub'), value: '\u25b8', kind: 'action', change: function () { runMemoryClean(true); } });
             rows.push({ label: t('diagLog'), sub: t('diagLogSub'), value: __ytmodLogs.length + ' log', kind: 'action', change: function () { var txt = __ytmodLogs.length ? __ytmodLogs.slice(-3).join(' | ') : t('diagLogEmpty'); toast(txt.slice(0, 180)); } });
             rows.push({ label: t('diagLogClear'), sub: t('diagLogClearSub'), value: 'CLR', kind: 'action', change: function () { __ytmodLogs.length = 0; toast(t('diagLogCleared')); if (menuOpen()) renderMenu(); } });
+            rows.push({ label: t('coffee'), sub: t('coffeeSub'), value: 'QR', kind: 'action', change: function () { showBmcQr(); } });
             var resetArmed = Date.now() < resetConfirmUntil;
             rows.push({ label: t('reset'), sub: resetArmed ? t('resetConfirm') : t('resetSub'), value: resetArmed ? 'OK?' : '', kind: 'action', danger: true, change: function () {
                 if (Date.now() < resetConfirmUntil) {
@@ -3162,6 +3174,56 @@
 
     var menuHeadEl = null;
     var menuBottomEl = null;
+
+    var BMC_OVERLAY_ID = 'ytmod-bmc-overlay';
+    var BMC_QR_URL = 'https://raw.githubusercontent.com/arifstia/youtube-mod-rust/main/assets/buy-me-a-coffee.jpg';
+    function bmcOpen() {
+        return !!document.getElementById(BMC_OVERLAY_ID);
+    }
+    function closeBmcQr() {
+        var el = document.getElementById(BMC_OVERLAY_ID);
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+    function showBmcQr() {
+        closeBmcQr();
+        var ov = document.createElement('div');
+        ov.id = BMC_OVERLAY_ID;
+        ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;' +
+            'display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.72);' +
+            'font-family:SamsungOne,Roboto,Arial,Helvetica,sans-serif;';
+        var card = document.createElement('div');
+        card.setAttribute('dir', lang() === 'ar' ? 'rtl' : 'ltr');
+        card.style.cssText = 'display:flex;flex-direction:column;align-items:center;text-align:center;' +
+            'background:rgba(18,22,32,0.94);border:1px solid rgba(255,255,255,0.18);border-radius:24px;' +
+            'padding:24px 28px 20px;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,0.55);';
+        var title = document.createElement('div');
+        title.textContent = t('coffee');
+        title.style.cssText = 'font-size:21px;font-weight:700;color:#ffffff;margin-bottom:14px;';
+        var imgWrap = document.createElement('div');
+        imgWrap.style.cssText = 'width:260px;height:260px;border-radius:16px;background:#ffffff;' +
+            'padding:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;';
+        var img = document.createElement('img');
+        img.alt = 'Buy Me a Coffee';
+        img.src = BMC_QR_URL;
+        img.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;display:block;';
+        img.onerror = function () {
+            imgWrap.style.background = 'rgba(255,255,255,0.08)';
+            imgWrap.textContent = t('coffeeErr');
+            imgWrap.style.color = '#fecaca';
+            imgWrap.style.fontSize = '14px';
+            imgWrap.style.padding = '18px';
+        };
+        imgWrap.appendChild(img);
+        var hint = document.createElement('div');
+        hint.textContent = t('coffeeHint');
+        hint.style.cssText = 'margin-top:14px;font-size:13px;color:rgba(255,255,255,0.78);line-height:1.35;';
+        card.appendChild(title);
+        card.appendChild(imgWrap);
+        card.appendChild(hint);
+        ov.appendChild(card);
+        ov.addEventListener('click', function () { closeBmcQr(); });
+        (document.body || document.documentElement).appendChild(ov);
+    }
 
     function ensureMenu() {
         if (menuEl) return;
@@ -3582,6 +3644,13 @@
     window.addEventListener('keydown', function (evt) {
         if (evt.__ytmodSynthetic) return;
         var code = evt.keyCode;
+        if (bmcOpen()) {
+            if (code === KEY_ENTER || code === KEY_BACK || code === KEY_ESC || code === KEY_YELLOW) {
+                closeBmcQr();
+            }
+            consume(evt);
+            return;
+        }
         if (code === KEY_YELLOW) {
             if (!once(KEY_YELLOW)) {
                 consume(evt);
