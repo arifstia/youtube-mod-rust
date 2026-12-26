@@ -287,6 +287,14 @@ Only third-party services this project builds on:
 No third-party JavaScript libraries are bundled; the loader and TV user script
 use plain ES5 and standard browser/Tizen Web APIs.
 
+## Buy Me a Coffee
+
+If this mod is helpful, you can support its development here. Thank you!
+
+<p align="left">
+  <img src="assets/buy-me-a-coffee.jpg" alt="Buy Me a Coffee" width="240" />
+</p>
+
 ## 📄 License
 
 [MIT](LICENSE)

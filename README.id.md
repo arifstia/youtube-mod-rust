@@ -282,6 +282,14 @@ Hanya layanan pihak ketiga yang dipakai proyek ini:
 Tidak ada pustaka JavaScript pihak ketiga yang dibundel; loader dan TV user
 script memakai ES5 murni serta API Web/Tizen standar.
 
+## Traktir Kopi
+
+Jika mod ini bermanfaat, Anda bisa mendukung pengembangannya di sini. Terima kasih!
+
+<p align="left">
+  <img src="assets/buy-me-a-coffee.jpg" alt="Buy Me a Coffee" width="240" />
+</p>
+
 ## 📄 Lisensi
 
 [MIT](LICENSE)
