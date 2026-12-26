@@ -5,6 +5,34 @@ Semua perubahan penting pada proyek ini didokumentasikan di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 dan proyek ini menggunakan [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.1] - 2026-12-25
+
+### Diubah (UI Menu Mod Panel Gelap Transparan Ringan)
+- **Panel apung kanan gelap semi-transparan minimalis**: header ringkas (`YouTube MOD ●` + badge `v2.5.1` + tombol tutup `×`), kartu pengaturan membulat dengan sakelar *pill* dan chip nilai, 6 tab ikon horizontal di bawah (`Block`, `Play`, `Karaoke`, `Look`, `Shorts`, `System`), kredit `by:ar_sep · v2.5.1`, serta *gesture bar* tipis.
+- **Ringan di TV Tizen 5.0**: menghapus widget dekoratif berat (status bar jam, *gauge* SVG, *quick toggle pill*, dan *dock*), menghapus `innerHTML` di `renderMenu()`, serta menjaga mode bawaan `Solid` tanpa *backdrop blur*.
+- **Seluruh mode latar tetap transparan**: `Glass` (`rgba(18,22,32,0.62)` + `blur(6px)`), `Solid` default (`rgba(18,22,32,0.78)`), dan `Gelap Pekat` (`rgba(16,20,28,0.90)`).
+
+### Diperbaiki
+- **Karaoke auto-next gagal menemukan lirik**: menambahkan jeda tunggu ringan bila `author`/`duration` video baru belum siap serta 1× *auto-retry* sebelum mengunci status `'empty'` (tanpa mengubah logika pencarian maupun tempo lirik).
+- **Navigasi remote bar tab bawah**: menyesuaikan tombol `Atas`/`Bawah` untuk tata letak 1 baris horizontal 6 tab di bawah (`Atas` masuk ke daftar pengaturan di atas, `Kiri`/`Kanan` pindah tab, `Bawah` dari baris terakhir daftar turun ke bar tab).
+- **Subtitle tidak bisa dihidupkan**: `subtitlesOn()` kini memeriksa `isSubtitlesOn()` sekaligus `getOption('captions', 'track')`; `toggleSubtitles()` memanggil `loadModule('captions')`, memilih *track* terbaik (`pickBestCaptionTrack()`, prioritas bahasa aktif → Inggris → *track* pertama), menyetelnya via `setOption('captions', 'track', pick)` + `reload`, memperbarui status sakelar otomatis (`renderMenu()`), dan menampilkan toast jika video tidak memiliki subtitle.
+
+### Dihapus
+- **Menu `Buka Shorts (Uji)`** dihapus dari tab **Shorts** agar daftar lebih ringkas.
+- **Perapian isi 6 tab menu**: menghapus baris duplikat `Tutup` (Tampilan) dan `shortsAdBlock` (Shorts), menggabung jumlah segmen SponsorBlock ke subtitle `SponsorBlock` (Blokir), meringkas `shortsDiag`, memindahkan `Reset` ke tab **Sistem**, merapikan urutan tab **Karaoke**, dan memindahkan teks `Diagnostic Log` / `memCleanRunSub` ke kamus `STR`.
+
+### Ditambahkan
+- **Mode Audio Only / Layar Hitam Penuh** (tab **Putar** & tombol `0`): menampilkan overlay hitam pekat sementara audio tetap berjalan; tekan `0`, `OK`, `Kembali`, atau klik layar untuk menyalakan kembali.
+- **Mini Progress Bar + Penanda Segmen SponsorBlock** (tab **Tampilan**): garis tipis `2px` di tepi bawah layar lengkap dengan titik warna tiap segmen SponsorBlock.
+- **Mode Bioskop (*Clean Watch*)** (tab **Tampilan**): menyembunyikan overlay judul, kartu info, *end screen*, dan chat live saat menonton.
+- **Tema Warna Aksen Menu Mod** (tab **Tampilan**): pilihan **Merah**, **Putih**, **Biru**, **Hijau**, dan **Amber** untuk indikator tab aktif, tombol toggle, dan mini progress bar.
+- **Bahasa Tambahan di I18N**: kini mendukung **Indonesia**, **English**, **Melayu (`ms`)**, **Español (`es`)**, **日本語 (`ja`)**, dan **العربية (`ar`, otomatis RTL)** dengan *fallback* aman ke EN/ID.
+- **Batas Cache Otomatis SponsorBlock** (`SB_CACHE_MAX = 40`): mencegah pembengkakan memori pada TV Samsung Tizen 5.0 ber-RAM kecil.
+- **Kecepatan Auto-Scroll Lirik Polos** (tab **Karaoke**): pilihan **Lambat (0.75×)**, **Normal (1×)**, dan **Cepat (1.35×)** untuk lirik LRCLIB tanpa *timestamp*.
+- **Sembunyikan Watermark Channel** (tab **Blokir**): menghilangkan logo kecil / tombol subscribe di sudut video.
+- **Mode Performa** (tab **Sistem**): pilihan **Hemat Daya** (interval pengecekan latar 1,5× lebih jarang) vs **Responsif** (interval standar).
+- **Sembunyikan Tombol Super Thanks / Gift / Super Chat** (tab **Blokir**): merapikan layar putar dari tombol donasi (default aktif).
+
 ## [2.5.0] - 2026-12-25
 
 ### Diubah (Desain Menu Mod Minimalis Modern)

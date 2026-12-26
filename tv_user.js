@@ -41,6 +41,8 @@
 
     var __ytmodTasks = [];
     var __ytmodSchedTick = 0;
+    window.__ytmodPerfEco = true;
+    try { window.__ytmodPerfEco = localStorage.getItem('ytmod_perf_mode') !== 'fast'; } catch (_) {}
     function __ytmodEvery(name, fn, ms) {
         __ytmodTasks.push({
             name: name,
@@ -54,10 +56,11 @@
         // Otomatis melambat saat tab/aplikasi tersembunyi (document.hidden)
         if (document.hidden && (__ytmodSchedTick % 4 !== 0)) return;
         var now = Date.now();
-        var i, task;
+        var i, task, effMs;
         for (i = 0; i < __ytmodTasks.length; i++) {
             task = __ytmodTasks[i];
-            if (now - task.lastRun >= task.ms) {
+            effMs = (window.__ytmodPerfEco && task.name !== 'sbSkip') ? Math.round(task.ms * 1.5) : task.ms;
+            if (now - task.lastRun >= effMs) {
                 task.lastRun = now;
                 try {
                     task.fn();
@@ -101,6 +104,7 @@
     var KEY_GREEN = 404;
     var KEY_YELLOW = 405;
     var KEY_BLUE = 406;
+    var KEY_ZERO = 48;
     var KEY_ONE = 49;
     var KEY_LEFT = 37;
     var KEY_UP = 38;
@@ -206,72 +210,87 @@
             '.app-quality-root .k0HoAc yt-formatted-string{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.7) !important;}' +
             '#ytmod-tv-menu,#ytmod-tv-menu *{box-sizing:border-box;}' +
             '#ytmod-tv-menu{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483646;' +
-            'display:none;align-items:stretch;justify-content:flex-end;padding:22px;background:rgba(0,0,0,.22);' +
+            'display:none;align-items:stretch;justify-content:flex-end;padding:20px;background:rgba(0,0,0,.18);' +
             'font-family:SamsungOne,Roboto,Arial,Helvetica,sans-serif;}' +
-            '.m-shell{display:flex;flex-direction:column;width:35%;max-width:456px;min-width:360px;height:100%;max-height:100%;' +
-            'background:rgba(20,22,28,.76);border:1px solid rgba(255,255,255,.14);border-radius:16px;' +
-            'overflow:hidden;box-shadow:-12px 0 40px rgba(0,0,0,.42);}' +
-            '.m-side{width:100%;max-width:none;min-width:0;padding:16px 16px 12px;display:flex;flex-direction:column;flex:none;' +
-            'background:rgba(12,14,18,.44);border-right:none;border-bottom:1px solid rgba(255,255,255,.09);}' +
-            '.m-title{padding:0 2px;display:flex;align-items:center;justify-content:space-between;}' +
+            '.m-shell{display:flex;flex-direction:column;width:34%;max-width:440px;min-width:340px;height:100%;max-height:100%;' +
+            'background:rgba(18,22,32,.78);' +
+            'border:1px solid rgba(255,255,255,.14);border-radius:26px;' +
+            'overflow:hidden;box-shadow:-16px 0 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10);}' +
+            '.m-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;' +
+            'border-bottom:1px solid rgba(255,255,255,.08);}' +
+            '.m-head-left{display:flex;flex-direction:column;min-width:0;}' +
             '.m-brand{display:flex;align-items:center;}' +
-            '.m-brand-dot{width:9px;height:9px;border-radius:50%;background:#ff2e2e;margin-right:8px;flex:none;}' +
-            '.m-brand-yt{font-size:22px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;line-height:1.1;}' +
-            '.m-brand-mod{margin-left:8px;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.14);' +
-            'font-size:10px;font-weight:700;color:#e5e7eb;letter-spacing:0.6px;text-transform:uppercase;white-space:nowrap;}' +
-            '.m-sub{margin-top:0;padding:0;font-size:13px;color:#c2c6d0;}' +
-            '.m-tabs{margin-top:10px;display:flex;flex-wrap:wrap;}' +
-            '.mtab{position:relative;flex:0 0 32%;margin:0 2% 6px 0;padding:9px 6px;border-radius:9px;background:rgba(255,255,255,.07);' +
-            'color:#d4d7df;font-size:14px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' +
-            'border:1px solid transparent;-webkit-transition:background .14s ease,color .14s ease,border-color .14s ease;' +
-            'transition:background .14s ease,color .14s ease,border-color .14s ease;}' +
-            '.mtab:nth-child(3n){margin-right:0;}' +
-            '.mtab.sel{background:rgba(255,255,255,.16);color:#fff;font-weight:600;box-shadow:inset 0 -2px 0 #ff2e2e;}' +
-            '.mtab.focus{background:#f4f4f6;color:#111214;font-weight:700;border-color:#fff;box-shadow:none;}' +
-            '.m-foot{font-size:12px;color:#aeb2bc;margin-top:6px;padding:0 2px;opacity:.9;}' +
-            '.m-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding:10px 14px 12px 14px;overflow:hidden;}' +
+            '.m-brand-yt{font-size:21px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;line-height:1.1;}' +
+            '.m-brand-mod{margin-left:6px;font-size:21px;font-weight:700;color:#ffffff;letter-spacing:-0.3px;line-height:1.1;}' +
+            '.m-brand-dot{width:9px;height:9px;border-radius:50%;background:#ff2e2e;margin-left:8px;flex:none;}' +
+            '.m-sub-row{display:flex;align-items:center;margin-top:7px;}' +
+            '.m-ver-pill{padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);font-size:11.5px;font-weight:600;color:rgba(255,255,255,.82);white-space:nowrap;}' +
+            '.m-sub{margin-left:8px;font-size:11.5px;color:rgba(255,255,255,.58);white-space:nowrap;}' +
+            '.m-pos{margin-left:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);padding:2px 8px;border-radius:99px;white-space:nowrap;display:none;}' +
+            '.m-close-btn{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;' +
+            'background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.88);font-size:16px;font-weight:600;cursor:pointer;' +
+            '-webkit-transition:background .14s ease,border-color .14s ease;transition:background .14s ease,border-color .14s ease;}' +
+            '.m-close-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.28);color:#fff;}' +
+            '.m-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding:12px 16px 8px;overflow:hidden;}' +
             '.m-list-wrap{position:relative;flex:1 1 0%;min-height:0;height:0;display:flex;overflow:hidden;}' +
-            '.m-list{position:relative;flex:1 1 0%;min-height:0;min-width:0;overflow:hidden;padding-right:8px;}' +
-            '.m-track{position:relative;padding-bottom:10px;-webkit-transition:-webkit-transform .16s ease-out;transition:transform .16s ease-out;}' +
+            '.m-list{position:relative;flex:1 1 0%;min-height:0;min-width:0;overflow:hidden;padding-right:4px;}' +
+            '.m-track{position:relative;padding-bottom:8px;-webkit-transition:-webkit-transform .16s ease-out;transition:transform .16s ease-out;}' +
             '.m-scrollbar{position:relative;flex:none;width:3px;border-radius:2px;background:rgba(255,255,255,.10);margin:4px 0 8px 3px;display:none;}' +
             '.m-thumb{position:absolute;left:0;right:0;top:0;height:28px;border-radius:2px;background:rgba(255,255,255,.45);}' +
-            '.mcard{display:flex;align-items:center;justify-content:space-between;background:transparent;' +
-            'border-radius:11px;padding:12px 12px;margin-bottom:3px;border:1px solid transparent;' +
-            'border-bottom-color:rgba(255,255,255,.07);' +
+            '.mcard{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.06);' +
+            'border-radius:16px;padding:11px 14px;margin-bottom:7px;border:1px solid rgba(255,255,255,.08);' +
             '-webkit-transition:background .12s ease,border-color .12s ease;transition:background .12s ease,border-color .12s ease;}' +
-            '.mcard.sel{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.32);box-shadow:inset 3px 0 0 #ffffff;}' +
-            '.mcard.danger .mtitle{color:#fca5a5;}' +
-            '.mcard.danger.sel{background:rgba(239,68,68,.24);border-color:rgba(252,165,165,.6);box-shadow:inset 3px 0 0 #ef4444;}' +
-            '.mcard.info{opacity:.82;}' +
+            '.mcard.sel{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);box-shadow:inset 3px 0 0 #ff2e2e;}' +
+            '.mcard.danger .mtitle{color:#fecaca;}' +
+            '.mcard.danger.sel{background:rgba(239,68,68,.24);border-color:rgba(252,165,165,.60);box-shadow:inset 3px 0 0 #ef4444;}' +
+            '.mcard.info{opacity:.78;}' +
             '.mtext{min-width:0;flex:1;overflow-wrap:break-word;}' +
-            '.mtitle{font-size:17px;font-weight:600;color:#ffffff;letter-spacing:-0.1px;line-height:1.25;}' +
-            '.msub{margin-top:3px;font-size:13px;color:#c2c6d0;line-height:1.35;}' +
-            '.mval{margin-left:10px;font-size:14px;font-weight:600;color:#f3f4f6;white-space:nowrap;}' +
-            '.mval.mchev{font-size:19px;color:#b4b7c0;padding-right:2px;}' +
+            '.mtitle{font-size:15.5px;font-weight:600;color:#ffffff;letter-spacing:-0.1px;line-height:1.25;}' +
+            '.msub{margin-top:2px;font-size:12px;color:rgba(255,255,255,.64);line-height:1.3;}' +
+            '.mval{margin-left:10px;font-size:13px;font-weight:600;color:#e5e7eb;white-space:nowrap;}' +
+            '.mval.mchev{font-size:18px;color:rgba(255,255,255,.72);padding-right:2px;}' +
             '.mcard.sel .mval.mchev{color:#fff;}' +
-            '.mval-pill{display:inline-flex;align-items:center;margin-left:10px;padding:3px 7px;border-radius:7px;' +
-            'background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.16);color:#ffffff;font-size:14px;font-weight:600;white-space:nowrap;}' +
-            '.mcard.sel .mval-pill{background:rgba(255,255,255,.20);border-color:rgba(255,255,255,.28);color:#fff;}' +
-            '.marr{color:#b4b7c0;font-size:11px;padding:0 4px;}' +
+            '.mval-pill{display:inline-flex;align-items:center;margin-left:10px;padding:4px 12px;border-radius:99px;' +
+            'background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#f3f4f6;font-size:12.5px;font-weight:600;white-space:nowrap;}' +
+            '.mcard.sel .mval-pill{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.36);color:#fff;}' +
+            '.marr{color:rgba(255,255,255,.62);font-size:10px;padding:0 4px;}' +
             '.mcard.sel .marr{color:#fff;}' +
-            '.msw{position:relative;width:42px;height:22px;border-radius:11px;background:rgba(255,255,255,.22);flex:none;margin-left:12px;' +
+            '.msw{position:relative;width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,.22);flex:none;margin-left:12px;' +
             '-webkit-transition:background .15s ease;transition:background .15s ease;}' +
             '.msw.on{background:#ff2e2e;}' +
-            '.mknob{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#e5e7eb;' +
-            '-webkit-transition:left .15s ease,background .15s ease;transition:left .15s ease,background .15s ease;}' +
+            '.mknob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#ffffff;' +
+            'box-shadow:0 1px 3px rgba(0,0,0,.35);-webkit-transition:left .15s ease;transition:left .15s ease;}' +
             '.msw.on .mknob{left:23px;background:#ffffff;}' +
-            '.m-sub-row{display:flex;align-items:center;justify-content:space-between;margin-top:5px;padding:0 2px;}' +
-            '.m-pos{font-size:12px;font-weight:600;color:#e5e7eb;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12);padding:2px 7px;border-radius:6px;white-space:nowrap;display:none;}' +
-            '.m-crumb{display:none;align-items:center;margin-bottom:8px;padding:7px 11px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);font-size:13.5px;font-weight:600;color:#f5f5f7;flex:none;cursor:pointer;}' +
+            '.m-crumb{display:none;align-items:center;margin-bottom:8px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:600;color:#fff;flex:none;cursor:pointer;}' +
             '.m-crumb-arr{color:#ff2e2e;font-size:16px;margin-right:7px;line-height:1;}' +
-            '.mcard.back-row{border-bottom-color:rgba(255,255,255,.10);margin-bottom:6px;background:rgba(255,255,255,.04);}' +
-            '.mtab,.mcard{cursor:pointer;}' +
-            '.mtab:hover:not(.focus){background:rgba(255,255,255,.12);color:#fff;}' +
-            '.mcard:not(.info):hover:not(.sel){background:rgba(255,255,255,.07);}' +
-            '.m-crumb:hover{background:rgba(255,255,255,.14);}' +
+            '.mcard.back-row{margin-bottom:8px;background:rgba(255,255,255,.09);}' +
+            '.mtab,.mcard,.m-close-btn,.m-crumb{cursor:pointer;}' +
+            '.mcard:not(.info):hover:not(.sel){background:rgba(255,255,255,.10);}' +
+            '.m-crumb:hover{background:rgba(255,255,255,.16);}' +
             '.mcard.info{cursor:default;}' +
+            '.m-bottom{flex:none;border-top:1px solid rgba(255,255,255,.08);background:rgba(12,15,24,.34);padding:8px 8px 6px;}' +
+            '.m-tabs{display:flex;align-items:stretch;justify-content:space-between;}' +
             '.m-tabs.is-sub{opacity:.42;}' +
-            '.m-hint{flex:none;margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);font-size:13.5px;font-weight:500;color:#eef0f4;text-align:center;line-height:1.4;letter-spacing:0.2px;}' +
+            '.mtab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;border-radius:12px;' +
+            'color:rgba(255,255,255,.62);font-size:10.5px;font-weight:600;text-align:center;border:1px solid transparent;' +
+            '-webkit-transition:background .14s ease,color .14s ease,border-color .14s ease;transition:background .14s ease,color .14s ease,border-color .14s ease;}' +
+            '.mtab-ico{font-size:17px;line-height:1.1;margin-bottom:3px;}' +
+            '.mtab-txt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}' +
+            '.mtab:hover:not(.focus){background:rgba(255,255,255,.08);color:#fff;}' +
+            '.mtab.sel{color:#ff2e2e;}' +
+            '.mtab.focus{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#ffffff;}' +
+            '.m-hint{flex:none;margin-top:4px;padding:2px 6px;font-size:10.5px;font-weight:500;color:rgba(255,255,255,.52);text-align:center;line-height:1.25;}' +
+            '.m-credit{flex:none;margin-top:3px;font-size:10px;font-weight:600;letter-spacing:0.3px;color:rgba(255,255,255,.46);text-align:center;}' +
+            '.m-gesture{flex:none;width:104px;height:4px;border-radius:2px;background:rgba(255,255,255,.32);margin:5px auto 2px;}' +
+            '.m-shell[dir="rtl"] .m-brand-mod{margin-left:0;margin-right:6px;}' +
+            '.m-shell[dir="rtl"] .m-brand-dot{margin-left:0;margin-right:8px;}' +
+            '.m-shell[dir="rtl"] .m-sub,.m-shell[dir="rtl"] .m-pos{margin-left:0;margin-right:8px;}' +
+            '.m-shell[dir="rtl"] .mval,.m-shell[dir="rtl"] .mval-pill{margin-left:0;margin-right:10px;}' +
+            '.m-shell[dir="rtl"] .msw{margin-left:0;margin-right:12px;}' +
+            '.m-shell[dir="rtl"] .m-crumb-arr{margin-right:0;margin-left:7px;}' +
+            '.m-shell[dir="rtl"] .m-list{padding-right:0;padding-left:4px;}' +
+            '.m-shell[dir="rtl"] .mcard.sel{box-shadow:inset -3px 0 0 #ff2e2e;}' +
+            '.m-shell[dir="rtl"] .mcard.danger.sel{box-shadow:inset -3px 0 0 #ef4444;}' +
             '#ytmod-karaoke{position:fixed;left:0;right:0;bottom:140px;z-index:2147483600;' +
             'text-align:center;pointer-events:none;padding:0 60px;font-family:Arial,sans-serif;}' +
             '#ytmod-karaoke .yk-cur{font-size:42px;font-weight:bold;color:#fff;' +
@@ -663,7 +682,20 @@
     var currentVideoId = null;
     var segments = [];
     var cache = {};
+    var cacheOrder = [];
+    var SB_CACHE_MAX = 40;
     var requested = {};
+    function putSbCache(vid, arr) {
+        if (!cache[vid]) cacheOrder.push(vid);
+        cache[vid] = arr;
+        while (cacheOrder.length > SB_CACHE_MAX) {
+            var oldVid = cacheOrder.shift();
+            if (oldVid && oldVid !== currentVideoId) {
+                delete cache[oldVid];
+                delete requested[oldVid];
+            }
+        }
+    }
     var skippedSegments = {};
     var lastSkipToast = 0;
     var lastSkip = null;
@@ -728,7 +760,7 @@
                 }
             }
             arr.sort(function (a, b) { return a.start - b.start; });
-            cache[vid] = arr;
+            putSbCache(vid, arr);
             if (currentVideoId === vid) segments = arr;
             if (arr.length) toast(t('toastSbSegs').replace('{n}', arr.length));
         }).catch(function () {
@@ -1060,17 +1092,26 @@
             karaokeTimer = null;
             if (reqId !== karaokeReqId || karaokeVideoId() !== vid || !karaokeEnabled()) return;
             var info = currentVideoInfo();
+            var vMeta = document.querySelector('video');
+            var hasDur = !!(vMeta && isFinite(vMeta.duration) && vMeta.duration > 0);
+            var sinceChange = Date.now() - karaokeVidChangedAt;
             var titleStale = (
                 karaokeLastVid &&
                 karaokeLastVid !== vid &&
                 info.title &&
                 info.title === karaokeLastTitle &&
                 (!info.videoId || info.videoId !== vid) &&
-                (Date.now() - karaokeVidChangedAt) < 4500
+                sinceChange < 4500
             );
-            if (!info.title || titleStale) {
+            var metaPending = (
+                !forceNow &&
+                sinceChange < 4500 &&
+                (!info.author || !hasDur) &&
+                karaokeAttempts < 2
+            );
+            if (!info.title || titleStale || metaPending) {
                 karaokeState = 'idle';
-                scheduleKaraokeRetry(vid, t('toastLrcNoTitle'));
+                scheduleKaraokeRetry(vid, metaPending ? t('toastLrcSearching') : t('toastLrcNoTitle'));
                 return;
             }
             karaokeLastVid = vid;
@@ -1276,6 +1317,13 @@
             if (fallbackPlain && applyPlainLyrics(fallbackPlain)) return;
             if (hadRetryableErr) {
                 scheduleKaraokeRetry(vid, t('toastLrcFail'));
+            } else if (karaokeAttempts === 0 && karaokeVidChangedAt > 0 && (Date.now() - karaokeVidChangedAt) < 12000) {
+                karaokePlain = false;
+                karaokeAttempts = 1;
+                karaokeState = 'error';
+                karaokeRetryAt = Date.now() + 2600;
+                karaokeMsg = t('toastLrcSearching');
+                renderKaraoke(karaokeMsg);
             } else {
                 karaokePlain = false;
                 karaokeState = 'empty';
@@ -1424,7 +1472,8 @@
         var idx = -1;
         if (karaokePlain) {
             if (isFinite(v.duration) && v.duration > 0) {
-                var ratio = Math.max(0, Math.min(0.9999, v.currentTime / v.duration));
+                var plainSpd = plainLrcSpeedMult();
+                var ratio = Math.max(0, Math.min(0.9999, (v.currentTime / v.duration) * plainSpd));
                 idx = Math.floor(ratio * karaokeLines.length);
             } else {
                 idx = 0;
@@ -1816,6 +1865,46 @@
             preview: 'Preview',
             music_offtopic: 'Music non-topic',
             filler: 'Filler'
+        },
+        ms: {
+            sponsor: 'Penaja',
+            selfpromo: 'Promosi sendiri',
+            interaction: 'Peringatan interaksi',
+            intro: 'Intro',
+            outro: 'Outro',
+            preview: 'Pratonton / ringkasan',
+            music_offtopic: 'Muzik bukan topik',
+            filler: 'Pengisi'
+        },
+        es: {
+            sponsor: 'Patrocinador',
+            selfpromo: 'Autopromoci\u00f3n',
+            interaction: 'Interacci\u00f3n',
+            intro: 'Intro',
+            outro: 'Outro',
+            preview: 'Avance / resumen',
+            music_offtopic: 'M\u00fasica fuera de tema',
+            filler: 'Relleno'
+        },
+        ja: {
+            sponsor: '\u30b9\u30dd\u30f3\u30b5\u30fc',
+            selfpromo: '\u81ea\u5df1\u5ba3\u4f1d',
+            interaction: '\u304a\u9858\u3044',
+            intro: '\u30a4\u30f3\u30c8\u30ed',
+            outro: '\u30a2\u30a6\u30c8\u30ed',
+            preview: '\u30d7\u30ec\u30d3\u30e5\u30fc',
+            music_offtopic: '\u975e\u97f3\u697d\u30d1\u30fc\u30c8',
+            filler: '\u96d1\u8ac7'
+        },
+        ar: {
+            sponsor: '\u0625\u0639\u0644\u0627\u0646 \u0631\u0627\u0639\u064d',
+            selfpromo: '\u062a\u0631\u0648\u064a\u062c \u0630\u0627\u062a\u064a',
+            interaction: '\u062a\u0630\u0643\u064a\u0631 \u0628\u0627\u0644\u062a\u0641\u0627\u0639\u0644',
+            intro: '\u0645\u0642\u062f\u0645\u0629',
+            outro: '\u062e\u0627\u062a\u0645\u0629',
+            preview: '\u0645\u0639\u0627\u064a\u0646\u0629',
+            music_offtopic: '\u062c\u0632\u0621 \u063a\u064a\u0631 \u0645\u0648\u0633\u064a\u0642\u064a',
+            filler: '\u062d\u0634\u0648 / \u0643\u0644\u0627\u0645 \u062c\u0627\u0646\u0628\u064a'
         }
     };
     var STR = {
@@ -1843,9 +1932,43 @@
             fadeFxSub: 'Transisi lembut saat menu dan toast muncul/hilang',
             hideShop: 'Sembunyikan belanja / produk',
             hideShopSub: 'Bersihkan overlay kartu belanja & link produk di video',
+            hideWatermark: 'Sembunyikan watermark channel',
+            hideWatermarkSub: 'Hilangkan logo kecil / subscribe di pojok video',
+            hideSuper: 'Sembunyikan Super Thanks / Gift',
+            hideSuperSub: 'Bersihkan tombol donasi & Super Chat di layar putar',
+            audioOnly: 'Mode Audio Only (Layar Hitam)',
+            audioOnlySub: 'Matikan tampilan video saat dengar musik (Tombol 0)',
+            audioOnlyHint: 'Audio Only \u2022 Tekan 0 / OK / Kembali untuk nyalakan layar',
+            miniProg: 'Mini progress bar + SponsorBlock',
+            miniProgSub: 'Garis tipis 2px di bawah layar dengan penanda segmen',
+            cleanWatch: 'Mode Bioskop (Clean Watch)',
+            cleanWatchSub: 'Sembunyikan overlay judul, kartu info & chat live',
+            menuAccent: 'Warna aksen menu',
+            menuAccentSub: 'Warna indikator tab aktif & tombol toggle',
+            accentRed: 'Merah',
+            accentWhite: 'Putih',
+            accentBlue: 'Biru',
+            accentGreen: 'Hijau',
+            accentAmber: 'Amber',
+            plainLrcSpeed: 'Kecepatan gulir lirik polos',
+            plainLrcSpeedSub: 'Untuk lirik LRCLIB tanpa timestamp',
+            spdSlow: 'Lambat',
+            spdNormal: 'Normal',
+            spdFast: 'Cepat',
+            perfMode: 'Mode performa',
+            perfModeSub: 'Interval pengecekan untuk TV lama vs baru',
+            perfEco: 'Hemat Daya',
+            perfFast: 'Responsif',
             memClean: 'Mode hemat memori',
             memCleanSub: 'Bersihkan elemen tersembunyi & cache DOM berkala (Tizen 5.0+)',
             memCleanRun: 'Bersihkan memori sekarang',
+            memCleanRunSub: 'Kosongkan cache gambar & memori sementara',
+            diagLog: 'Log Diagnostik',
+            diagLogSub: 'Tampilkan error scheduler/runtime terbaru',
+            diagLogEmpty: 'Tidak ada error tercatat.',
+            diagLogClear: 'Hapus Log Diagnostik',
+            diagLogClearSub: 'Kosongkan memori log error',
+            diagLogCleared: 'Log diagnostik dikosongkan.',
             memCleanedToast: 'Cache memori dibersihkan',
             checkUpdate: 'Cek versi terbaru',
             checkUpdateSub: 'Periksa rilis terbaru di GitHub arifstia/youtube-mod-rust',
@@ -1907,6 +2030,7 @@
             qualitySub: 'Kunci resolusi stream',
             subtitles: 'Subtitle',
             subsSub: 'Teks subtitle video',
+            subsUnavailable: 'Subtitle tidak tersedia di video ini',
             autoplay: 'Autoplay berikutnya',
             autoplaySub: 'Putar video berikutnya otomatis',
             speed: 'Kecepatan putar',
@@ -1977,9 +2101,43 @@
             fadeFxSub: 'Soft transitions when opening/closing menu and toasts',
             hideShop: 'Hide shopping / product cards',
             hideShopSub: 'Remove shopping overlays & product badges in video',
+            hideWatermark: 'Hide channel watermark',
+            hideWatermarkSub: 'Remove small logo / subscribe badge in corner',
+            hideSuper: 'Hide Super Thanks / Gift',
+            hideSuperSub: 'Clean up donation & Super Chat buttons',
+            audioOnly: 'Audio Only Mode (Black Screen)',
+            audioOnlySub: 'Blank the screen while audio keeps playing (Key 0)',
+            audioOnlyHint: 'Audio Only \u2022 Press 0 / OK / Back to wake screen',
+            miniProg: 'Mini progress bar + SponsorBlock',
+            miniProgSub: 'Thin 2px bottom bar with segment markers',
+            cleanWatch: 'Cinema Mode (Clean Watch)',
+            cleanWatchSub: 'Hide title overlay, info cards & live chat',
+            menuAccent: 'Menu accent color',
+            menuAccentSub: 'Color for active tab indicator & toggles',
+            accentRed: 'Red',
+            accentWhite: 'White',
+            accentBlue: 'Blue',
+            accentGreen: 'Green',
+            accentAmber: 'Amber',
+            plainLrcSpeed: 'Plain lyrics scroll speed',
+            plainLrcSpeedSub: 'For LRCLIB lyrics without timestamps',
+            spdSlow: 'Slow',
+            spdNormal: 'Normal',
+            spdFast: 'Fast',
+            perfMode: 'Performance mode',
+            perfModeSub: 'Polling interval for older vs newer TVs',
+            perfEco: 'Eco Power',
+            perfFast: 'Responsive',
             memClean: 'Memory saver mode',
             memCleanSub: 'Periodically clean hidden DOM nodes & cache (Tizen 5.0+)',
             memCleanRun: 'Clean memory now',
+            memCleanRunSub: 'Flush image cache & temp memory',
+            diagLog: 'Diagnostic Log',
+            diagLogSub: 'Show latest scheduler/runtime errors',
+            diagLogEmpty: 'No errors recorded.',
+            diagLogClear: 'Clear Diagnostic Log',
+            diagLogClearSub: 'Reset in-memory error buffer',
+            diagLogCleared: 'Diagnostic log cleared.',
             memCleanedToast: 'Memory cache cleaned',
             checkUpdate: 'Check for updates',
             checkUpdateSub: 'Check latest release on GitHub arifstia/youtube-mod-rust',
@@ -2041,6 +2199,7 @@
             qualitySub: 'Lock the stream resolution',
             subtitles: 'Subtitles',
             subsSub: 'Video subtitle text',
+            subsUnavailable: 'No subtitles available for this video',
             autoplay: 'Autoplay next',
             autoplaySub: 'Play the next video automatically',
             speed: 'Playback speed',
@@ -2086,6 +2245,72 @@
             toastMicFail: 'Microphone failed: ',
             toastVocalNoCtx: 'Vocal cut failed: AudioContext unavailable',
             toastVocalCors: 'Vocal cut failed on this video (CORS/stream)'
+        },
+        ms: {
+            tabBlock: 'Sekat', tabPlay: 'Main', tabKaraoke: 'Karaoke', tabLook: 'Paparan', tabShorts: 'Shorts', tabSystem: 'Sistem',
+            activeFeatures: 'ciri aktif',
+            adBlock: 'Sekat iklan', adBlockSub: 'Langkau iklan video dan sepanduk',
+            sponsor: 'Langkau segmen penaja', categories: 'Kategori SponsorBlock',
+            hideShop: 'Sembunyikan Beli-belah', hideWatermark: 'Sembunyikan watermark saluran', hideSuper: 'Sembunyikan Super Thanks / Gift',
+            audioOnly: 'Mod Audio Sahaja', miniProg: 'Bar kemajuan mini', cleanWatch: 'Mod Pawagam',
+            menuAccent: 'Warna aksen menu', menuTextSize: 'Saiz teks menu', menuBg: 'Ketelusan menu',
+            menuTextSm: 'Kecil', menuTextMd: 'Sederhana', menuTextLg: 'Besar',
+            accentRed: 'Merah', accentWhite: 'Putih', accentBlue: 'Biru', accentGreen: 'Hijau', accentAmber: 'Amber',
+            plainLrcSpeed: 'Kelajuan skrol lirik biasa', spdSlow: 'Perlahan', spdNormal: 'Normal', spdFast: 'Laju',
+            perfMode: 'Mod prestasi', perfEco: 'Jimat Kuasa', perfFast: 'Responsif',
+            clock: 'Jam digital', dim: 'Malapkan skrin', language: 'Bahasa', reset: 'Set semula', close: 'Tutup',
+            hint: 'Anak panah: pilih tab/pilihan  \u2022  OK: buka/ubah  \u2022  Kembali: kembali',
+            back: 'Kembali', off: 'MATI'
+        },
+        es: {
+            tabBlock: 'Bloquear', tabPlay: 'Reproducir', tabKaraoke: 'Karaoke', tabLook: 'Aspecto', tabShorts: 'Shorts', tabSystem: 'Sistema',
+            activeFeatures: 'funciones activas',
+            adBlock: 'Bloquear anuncios', adBlockSub: 'Omitir anuncios y banners',
+            sponsor: 'Omitir patrocinadores', categories: 'Categor\u00edas SponsorBlock',
+            hideShop: 'Ocultar Tienda', hideWatermark: 'Ocultar marca de agua', hideSuper: 'Ocultar Super Thanks / Gift',
+            audioOnly: 'Solo Audio (Pantalla Negra)', miniProg: 'Barra mini de progreso', cleanWatch: 'Modo Cine',
+            menuAccent: 'Color de acento', menuTextSize: 'Tama\u00f1o de texto', menuBg: 'Transparencia del men\u00fa',
+            menuTextSm: 'Peque\u00f1o', menuTextMd: 'Medio', menuTextLg: 'Grande',
+            accentRed: 'Rojo', accentWhite: 'Blanco', accentBlue: 'Azul', accentGreen: 'Verde', accentAmber: '\u00c1mbar',
+            plainLrcSpeed: 'Velocidad letras simples', spdSlow: 'Lento', spdNormal: 'Normal', spdFast: 'R\u00e1pido',
+            perfMode: 'Modo rendimiento', perfEco: 'Ahorro', perfFast: 'Responsivo',
+            clock: 'Reloj digital', dim: 'Atenuar pantalla', language: 'Idioma', reset: 'Restablecer', close: 'Cerrar',
+            hint: 'Flechas: elegir  \u2022  OK: abrir/cambiar  \u2022  Atr\u00e1s: volver',
+            back: 'Atr\u00e1s', off: 'OFF'
+        },
+        ja: {
+            tabBlock: '\u30d6\u30ed\u30c3\u30af', tabPlay: '\u518d\u751f', tabKaraoke: '\u30ab\u30e9\u30aa\u30b1', tabLook: '\u8868\u793a', tabShorts: 'Shorts', tabSystem: '\u30b7\u30b9\u30c6\u30e0',
+            activeFeatures: '\u6a5f\u80fd\u6709\u52b9',
+            adBlock: '\u5e83\u544a\u30d6\u30ed\u30c3\u30af', adBlockSub: '\u52d5\u753b\u5e83\u544a\u3092\u30b9\u30ad\u30c3\u30d7',
+            sponsor: '\u30b9\u30dd\u30f3\u30b5\u30fc\u30b9\u30ad\u30c3\u30d7', categories: 'SponsorBlock\u30ab\u30c6\u30b4\u30ea',
+            hideShop: '\u30b7\u30e7\u30c3\u30d4\u30f3\u30b0\u975e\u8868\u793a', hideWatermark: '\u900f\u304b\u3057\u975e\u8868\u793a', hideSuper: 'Super Thanks/Gift\u975e\u8868\u793a',
+            audioOnly: '\u97f3\u58f0\u306e\u307f\uff08\u9ed2\u753b\u9762\uff09', miniProg: '\u30df\u30cb\u9032\u884c\u30d0\u30fc', cleanWatch: '\u30b7\u30cd\u30de\u30e2\u30fc\u30c9',
+            menuAccent: '\u30a2\u30af\u30bb\u30f3\u30c8\u30ab\u30e9\u30fc', menuTextSize: '\u30e1\u30cb\u30e5\u30fc\u6587\u5b57\u30b5\u30a4\u30ba', menuBg: '\u30e1\u30cb\u30e5\u30fc\u900f\u904e\u5ea6',
+            menuTextSm: '\u5c0f', menuTextMd: '\u4e2d', menuTextLg: '\u5927',
+            accentRed: '\u8d64', accentWhite: '\u767d', accentBlue: '\u9752', accentGreen: '\u7dd1', accentAmber: '\u7425\u73c0',
+            plainLrcSpeed: '\u6b4c\u8a5e\u30b9\u30af\u30ed\u30fc\u30eb\u901f\u5ea6', spdSlow: '\u9045\u3044', spdNormal: '\u6a19\u6e96', spdFast: '\u901f\u3044',
+            perfMode: '\u30d1\u30d5\u30a9\u30fc\u30de\u30f3\u30b9', perfEco: '\u7701\u96fb\u529b', perfFast: '\u9ad8\u901f',
+            clock: '\u30c7\u30b8\u30bf\u30eb\u6642\u8a08', dim: '\u753b\u9762\u6e1b\u5149', language: '\u8a00\u8a9e', reset: '\u30ea\u30bb\u30c3\u30c8', close: '\u9589\u3058\u308b',
+            hint: '\u77e2\u5370: \u9078\u629e  \u2022  OK: \u958b\u304f/\u5909\u66f4  \u2022  \u623b\u308b: \u623b\u308b',
+            back: '\u623b\u308b', off: 'OFF'
+        },
+        ar: {
+            title: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a YouTube Mod', titleMod: 'MOD', activeFeatures: '\u0645\u064a\u0632\u0629 \u0645\u0641\u0639\u0644\u0629',
+            tabBlock: '\u0627\u0644\u062d\u0638\u0631', tabPlay: '\u0627\u0644\u062a\u0634\u063a\u064a\u0644', tabKaraoke: '\u0643\u0627\u0631\u064a\u0648\u0643\u064a', tabLook: '\u0627\u0644\u0645\u0638\u0647\u0631', tabShorts: 'Shorts', tabSystem: '\u0627\u0644\u0646\u0638\u0627\u0645',
+            adBlock: '\u062d\u0638\u0631 \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062a', adBlockSub: '\u062a\u062e\u0637\u064a \u0625\u0639\u0644\u0627\u0646\u0627\u062a \u0627\u0644\u0641\u064a\u062f\u064a\u0648',
+            sponsor: '\u062a\u062e\u0637\u064a \u0627\u0644\u0631\u0639\u0627\u0629', categories: '\u0641\u0626\u0627\u062a SponsorBlock',
+            hideShop: '\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u062a\u0633\u0648\u0642', hideWatermark: '\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0645\u0627\u0626\u064a\u0629', hideSuper: '\u0625\u062e\u0641\u0627\u0621 Super Thanks/Gift',
+            subtitles: '\u0627\u0644\u062a\u0631\u062c\u0645\u0629', subsUnavailable: '\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u0631\u062c\u0645\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0641\u064a\u062f\u064a\u0648',
+            audioOnly: '\u0635\u0648\u062a \u0641\u0642\u0637 (\u0634\u0627\u0634\u0629 \u0633\u0648\u062f\u0627\u0621)', miniProg: '\u0634\u0631\u064a\u0637 \u0627\u0644\u062a\u0642\u062f\u0645 \u0627\u0644\u0645\u0635\u063a\u0631', cleanWatch: '\u0648\u0636\u0639 \u0627\u0644\u0633\u064a\u0646\u0645\u0627',
+            menuAccent: '\u0644\u0648\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629', menuTextSize: '\u062d\u062c\u0645 \u062e\u0637 \u0627\u0644\u0642\u0627\u0626\u0645\u0629', menuBg: '\u0634\u0641\u0627\u0641\u064a\u0629 \u0627\u0644\u0642\u0627\u0626\u0645\u0629',
+            menuTextSm: '\u0635\u063a\u064a\u0631', menuTextMd: '\u0645\u062a\u0648\u0633\u0637', menuTextLg: '\u0643\u0628\u064a\u0631',
+            accentRed: '\u0623\u062d\u0645\u0631', accentWhite: '\u0623\u0628\u064a\u0636', accentBlue: '\u0623\u0632\u0631\u0642', accentGreen: '\u0623\u062e\u0636\u0631', accentAmber: '\u0643\u0647\u0631\u0645\u0627\u0646\u064a',
+            plainLrcSpeed: '\u0633\u0631\u0639\u0629 \u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0643\u0644\u0645\u0627\u062a', spdSlow: '\u0628\u0637\u064a\u0621', spdNormal: '\u0639\u0627\u062f\u064a', spdFast: '\u0633\u0631\u064a\u0639',
+            perfMode: '\u0648\u0636\u0639 \u0627\u0644\u0623\u062f\u0627\u0621', perfEco: '\u062a\u0648\u0641\u064a\u0631 \u0627\u0644\u0637\u0627\u0642\u0629', perfFast: '\u0633\u0631\u064a\u0639 \u0627\u0644\u0627\u0633\u062a\u062c\u0627\u0628\u0629',
+            clock: '\u0627\u0644\u0633\u0627\u0639\u0629 \u0627\u0644\u0631\u0642\u0645\u064a\u0629', dim: '\u062a\u0639\u062a\u064a\u0645 \u0627\u0644\u0634\u0627\u0634\u0629', language: '\u0627\u0644\u0644\u063a\u0629', reset: '\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637', close: '\u0625\u063a\u0644\u0627\u0642',
+            memCleanRunSub: '\u0645\u0633\u062d \u0630\u0627\u0643\u0631\u0629 \u0627\u0644\u0635\u0648\u0631 \u0627\u0644\u0645\u0624\u0642\u062a\u0629', diagLog: '\u0633\u062c\u0644 \u0627\u0644\u062a\u0634\u062e\u064a\u0635', diagLogClear: '\u0645\u0633\u062d \u0633\u062c\u0644 \u0627\u0644\u062a\u0634\u062e\u064a\u0635',
+            hint: '\u0627\u0644\u0623\u0633\u0647\u0645: \u062a\u0646\u0642\u0644  \u2022  OK: \u0641\u062a\u062d/\u062a\u063a\u064a\u064a\u0631  \u2022  \u0631\u062c\u0648\u0639: \u0627\u0644\u0639\u0648\u062f\u0629',
+            back: '\u0631\u062c\u0648\u0639', off: '\u0625\u064a\u0642\u0627\u0641'
         }
     };
     var menuEl = null;
@@ -2111,12 +2336,26 @@
     var menuCrumbTxtEl = null;
     var resetConfirmUntil = 0;
 
+    var LANG_LIST = ['id', 'en', 'ms', 'es', 'ja', 'ar'];
+    var LANG_LABELS = { id: 'Indonesia', en: 'English', ms: 'Melayu', es: 'Espa\u00f1ol', ja: '\u65e5\u672c\u8a9e', ar: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629' };
     function lang() {
-        return storageGet(LANG_KEY) === 'en' ? 'en' : 'id';
+        var v = storageGet(LANG_KEY);
+        return (v && STR[v]) ? v : 'id';
+    }
+    function cycleLang(dir) {
+        var cur = lang();
+        var idx = LANG_LIST.indexOf(cur);
+        if (idx < 0) idx = 0;
+        var step = (typeof dir === 'number' && dir < 0) ? -1 : 1;
+        idx = (idx + step + LANG_LIST.length) % LANG_LIST.length;
+        storageSet(LANG_KEY, LANG_LIST[idx]);
     }
     function t(key) {
-        var table = STR[lang()] || STR.id;
-        return table[key] || STR.id[key] || key;
+        var code = lang();
+        var table = STR[code] || STR.id;
+        if (table && table[key]) return table[key];
+        if (code !== 'id' && STR.en && STR.en[key]) return STR.en[key];
+        return (STR.id && STR.id[key]) || key;
     }
     function catLabel(cat) {
         var table = CAT_LABEL[lang()] || CAT_LABEL.id;
@@ -2214,42 +2453,103 @@
         storageSet(QUALITY_KEY, QUALITIES[(idx + step + QUALITIES.length) % QUALITIES.length]);
         applyQuality(true);
     }
+    function pickBestCaptionTrack(list) {
+        if (!list || !list.length) return null;
+        var want = lang();
+        var i;
+        for (i = 0; i < list.length; i++) {
+            var lc = String((list[i] && list[i].languageCode) || '').toLowerCase();
+            if (lc && (lc === want || lc.indexOf(want + '-') === 0)) return list[i];
+        }
+        for (i = 0; i < list.length; i++) {
+            var en = String((list[i] && list[i].languageCode) || '').toLowerCase();
+            if (en && (en === 'en' || en.indexOf('en-') === 0)) return list[i];
+        }
+        return list[0];
+    }
     function subtitlesOn() {
         var p = playerEl();
-        try { return !!(p && p.isSubtitlesOn && p.isSubtitlesOn()); } catch (_) { return false; }
+        if (!p) return false;
+        try {
+            if (typeof p.isSubtitlesOn === 'function' && p.isSubtitlesOn()) return true;
+        } catch (_) {}
+        try {
+            if (typeof p.getOption === 'function') {
+                var tr = p.getOption('captions', 'track');
+                if (tr && typeof tr === 'object' && tr.languageCode) return true;
+            }
+        } catch (_) {}
+        return false;
     }
     var subTimer = null;
+    function refreshMenuAfterSub() {
+        if (menuOpen()) renderMenu();
+    }
     function toggleSubtitles() {
         if (subTimer) {
             clearInterval(subTimer);
             subTimer = null;
         }
         if (subtitlesOn()) {
-            var pNow = playerEl();
-            if (pNow && typeof pNow.toggleSubtitles === 'function') {
-                playerCall('toggleSubtitles');
-            } else if (pNow && typeof pNow.setOption === 'function') {
-                playerCall('setOption', ['captions', 'track', {}]);
-            } else {
-                playerCall('toggleSubtitlesOn');
-            }
+            playerCall('setOption', ['captions', 'track', {}]);
+            if (subtitlesOn()) playerCall('toggleSubtitles');
+            if (subtitlesOn()) playerCall('toggleSubtitlesOn');
+            refreshMenuAfterSub();
+            setTimeout(refreshMenuAfterSub, 250);
             return;
         }
+        playerCall('loadModule', ['captions']);
         playerCall('createSubtitlesModuleIfNeeded');
         var tries = 0;
-        subTimer = setInterval(function () {
+        var checkAndEnable = function () {
             var p = playerEl();
             var list = [];
-            var on = false;
             try { list = p && p.getOption ? p.getOption('captions', 'tracklist') : []; } catch (_) {}
-            try { on = !!(p && p.isSubtitlesOn && p.isSubtitlesOn()); } catch (_) {}
-            tries++;
-            if (on || (list && list.length) || tries > 6) {
-                clearInterval(subTimer);
-                subTimer = null;
-                playerCall('toggleSubtitlesOn');
+            if (subtitlesOn()) {
+                if (subTimer) { clearInterval(subTimer); subTimer = null; }
+                refreshMenuAfterSub();
+                return true;
             }
-        }, 500);
+            if (list && list.length > 0) {
+                if (subTimer) { clearInterval(subTimer); subTimer = null; }
+                var pick = pickBestCaptionTrack(list);
+                if (pick) {
+                    playerCall('setOption', ['captions', 'track', pick]);
+                    playerCall('setOption', ['captions', 'reload', true]);
+                }
+                setTimeout(function () {
+                    if (!subtitlesOn()) {
+                        if (p && typeof p.toggleSubtitles === 'function') {
+                            playerCall('toggleSubtitles');
+                        } else {
+                            playerCall('toggleSubtitlesOn');
+                        }
+                    }
+                    refreshMenuAfterSub();
+                }, 250);
+                return true;
+            }
+            tries++;
+            if (tries >= 8) {
+                if (subTimer) { clearInterval(subTimer); subTimer = null; }
+                if (p && typeof p.toggleSubtitles === 'function') {
+                    playerCall('toggleSubtitles');
+                } else {
+                    playerCall('toggleSubtitlesOn');
+                }
+                setTimeout(function () {
+                    if (!subtitlesOn()) {
+                        toast(t('subsUnavailable'));
+                    }
+                    refreshMenuAfterSub();
+                }, 300);
+                return true;
+            }
+            return false;
+        };
+        if (!checkAndEnable()) {
+            subTimer = setInterval(checkAndEnable, 400);
+        }
     }
     function autonavEnabled() {
         return storageGet(AUTONAV_KEY) !== '0';
@@ -2331,10 +2631,14 @@
         segments = [];
         requested = {};
         cache = {};
+        cacheOrder = [];
         resetKaraokeState(true);
         removeKaraoke();
         stopMic();
         applyDim();
+        renderAudioOnly();
+        miniProgTick();
+        window.__ytmodPerfEco = true;
         applyVisualMods();
         if (subTimer) {
             clearInterval(subTimer);
@@ -2354,9 +2658,28 @@
     __ytmodEvery('speed', applySpeed, 1000);
     __ytmodEvery('sleep', sleepTick, 1000);
 
-    /* ---------- v2.5.0 mod helpers ---------- */
+    /* ---------- v2.5.1 mod helpers ---------- */
 
-    var APP_VERSION = '2.5.0';
+    var APP_VERSION = '2.5.1';
+    var AUDIO_ONLY_KEY = 'ytmod_audio_only';
+    var MINI_PROG_KEY = 'ytmod_mini_progress';
+    var CLEAN_WATCH_KEY = 'ytmod_clean_watch';
+    var ACCENT_KEY = 'ytmod_menu_accent';
+    var ACCENT_MODES = ['red', 'white', 'blue', 'green', 'amber'];
+    var ACCENT_HEX = { red: '#ff2e2e', white: '#f4f4f6', blue: '#3b82f6', green: '#10b981', amber: '#f59e0b' };
+    var PLAIN_LRC_SPD_KEY = 'ytmod_plain_lrc_speed';
+    var PLAIN_LRC_SPDS = ['slow', 'normal', 'fast'];
+    var HIDE_WM_KEY = 'ytmod_hide_watermark';
+    var HIDE_SUPER_KEY = 'ytmod_hide_super';
+    var PERF_KEY = 'ytmod_perf_mode';
+    var AUDIO_ONLY_ID = 'ytmod-audio-only';
+    try { localStorage.removeItem(AUDIO_ONLY_KEY); } catch (_) {}
+    var MINI_PROG_ID = 'ytmod-mini-prog';
+    var SB_CAT_COLORS = {
+        sponsor: '#00d400', selfpromo: '#ffff00', interaction: '#cc00ff',
+        intro: '#00ffff', outro: '#3b82f6', preview: '#008fd6',
+        music_offtopic: '#ff9900', filler: '#7300ff'
+    };
     var MENU_BG_KEY = 'ytmod_menu_bg';
     var FADE_KEY = 'ytmod_fade_fx';
     var HIDE_SHOP_KEY = 'ytmod_hide_shop';
@@ -2413,6 +2736,151 @@
     function memCleanEnabled() { return storageGet(MEM_CLEAN_KEY) !== '0'; }
     function setMemCleanEnabled(v) { storageSet(MEM_CLEAN_KEY, v ? '1' : '0'); }
 
+    function audioOnlyEnabled() { return storageGet(AUDIO_ONLY_KEY) === '1'; }
+    function setAudioOnlyEnabled(v) {
+        storageSet(AUDIO_ONLY_KEY, v ? '1' : '0');
+        renderAudioOnly();
+    }
+    function renderAudioOnly() {
+        var el = document.getElementById(AUDIO_ONLY_ID);
+        if (!audioOnlyEnabled()) {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+            return;
+        }
+        if (!el) {
+            el = document.createElement('div');
+            el.id = AUDIO_ONLY_ID;
+            el.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483550;background:#000;display:flex;align-items:flex-end;justify-content:center;padding:28px;cursor:pointer;';
+            var tip = document.createElement('div');
+            tip.id = AUDIO_ONLY_ID + '-tip';
+            tip.style.cssText = 'font-family:SamsungOne,Roboto,Arial,sans-serif;font-size:14px;color:rgba(255,255,255,.32);letter-spacing:0.2px;';
+            el.appendChild(tip);
+            el.addEventListener('click', function () { setAudioOnlyEnabled(false); });
+            (document.body || document.documentElement).appendChild(el);
+        }
+        var tipEl = document.getElementById(AUDIO_ONLY_ID + '-tip');
+        if (tipEl) tipEl.textContent = t('audioOnlyHint');
+    }
+
+    function miniProgEnabled() { return storageGet(MINI_PROG_KEY) === '1'; }
+    function setMiniProgEnabled(v) {
+        storageSet(MINI_PROG_KEY, v ? '1' : '0');
+        miniProgTick();
+    }
+    function miniProgTick() {
+        var bar = document.getElementById(MINI_PROG_ID);
+        if (!miniProgEnabled()) {
+            if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+            return;
+        }
+        var v = document.querySelector('video');
+        if (!v || !isFinite(v.duration) || v.duration <= 0 || !isFinite(v.currentTime)) {
+            if (bar) bar.style.display = 'none';
+            return;
+        }
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = MINI_PROG_ID;
+            bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:2px;z-index:2147483510;background:rgba(255,255,255,.16);pointer-events:none;';
+            var fill = document.createElement('div');
+            fill.id = MINI_PROG_ID + '-fill';
+            fill.style.cssText = 'position:absolute;left:0;top:0;bottom:0;width:0%;';
+            var segs = document.createElement('div');
+            segs.id = MINI_PROG_ID + '-segs';
+            segs.style.cssText = 'position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;';
+            bar.appendChild(fill);
+            bar.appendChild(segs);
+            (document.body || document.documentElement).appendChild(bar);
+        }
+        bar.style.display = 'block';
+        var pct = Math.max(0, Math.min(100, (v.currentTime / v.duration) * 100));
+        var fillEl = document.getElementById(MINI_PROG_ID + '-fill');
+        if (fillEl) {
+            fillEl.style.width = pct.toFixed(2) + '%';
+            fillEl.style.background = ACCENT_HEX[menuAccent()] || '#ff2e2e';
+        }
+        var segsEl = document.getElementById(MINI_PROG_ID + '-segs');
+        if (segsEl) {
+            var sig = currentVideoId + ':' + segments.length + ':' + Math.round(v.duration);
+            if (segsEl.getAttribute('data-sig') !== sig) {
+                segsEl.setAttribute('data-sig', sig);
+                segsEl.textContent = '';
+                for (var i = 0; i < segments.length; i++) {
+                    var s = segments[i];
+                    var sL = Math.max(0, Math.min(100, (s.start / v.duration) * 100));
+                    var sW = Math.max(0.4, Math.min(100 - sL, ((s.end - s.start) / v.duration) * 100));
+                    var mk = document.createElement('div');
+                    mk.style.cssText = 'position:absolute;top:0;bottom:0;left:' + sL.toFixed(2) + '%;width:' + sW.toFixed(2) + '%;background:' + (SB_CAT_COLORS[s.category] || '#ffaa00') + ';opacity:.85;';
+                    segsEl.appendChild(mk);
+                }
+            }
+        }
+    }
+    __ytmodEvery('miniProg', miniProgTick, 500);
+
+    function cleanWatchEnabled() { return storageGet(CLEAN_WATCH_KEY) === '1'; }
+    function setCleanWatchEnabled(v) { storageSet(CLEAN_WATCH_KEY, v ? '1' : '0'); applyVisualMods(); }
+
+    function menuAccent() {
+        var v = storageGet(ACCENT_KEY);
+        return ACCENT_HEX[v] ? v : 'red';
+    }
+    function menuAccentLabel() {
+        var a = menuAccent();
+        if (a === 'white') return t('accentWhite');
+        if (a === 'blue') return t('accentBlue');
+        if (a === 'green') return t('accentGreen');
+        if (a === 'amber') return t('accentAmber');
+        return t('accentRed');
+    }
+    function cycleMenuAccent(dir) {
+        var idx = ACCENT_MODES.indexOf(menuAccent());
+        if (idx < 0) idx = 0;
+        var step = (typeof dir === 'number' && dir < 0) ? -1 : 1;
+        idx = (idx + step + ACCENT_MODES.length) % ACCENT_MODES.length;
+        storageSet(ACCENT_KEY, ACCENT_MODES[idx]);
+        applyVisualMods();
+        miniProgTick();
+    }
+
+    function plainLrcSpeed() {
+        var v = storageGet(PLAIN_LRC_SPD_KEY);
+        return (v === 'slow' || v === 'fast') ? v : 'normal';
+    }
+    function plainLrcSpeedMult() {
+        var s = plainLrcSpeed();
+        if (s === 'slow') return 0.75;
+        if (s === 'fast') return 1.35;
+        return 1.0;
+    }
+    function plainLrcSpeedLabel() {
+        var s = plainLrcSpeed();
+        if (s === 'slow') return t('spdSlow');
+        if (s === 'fast') return t('spdFast');
+        return t('spdNormal');
+    }
+    function cyclePlainLrcSpeed(dir) {
+        var idx = PLAIN_LRC_SPDS.indexOf(plainLrcSpeed());
+        if (idx < 0) idx = 1;
+        var step = (typeof dir === 'number' && dir < 0) ? -1 : 1;
+        idx = (idx + step + PLAIN_LRC_SPDS.length) % PLAIN_LRC_SPDS.length;
+        storageSet(PLAIN_LRC_SPD_KEY, PLAIN_LRC_SPDS[idx]);
+    }
+
+    function hideWatermarkEnabled() { return storageGet(HIDE_WM_KEY) === '1'; }
+    function setHideWatermarkEnabled(v) { storageSet(HIDE_WM_KEY, v ? '1' : '0'); applyVisualMods(); }
+
+    function hideSuperEnabled() { return storageGet(HIDE_SUPER_KEY) !== '0'; }
+    function setHideSuperEnabled(v) { storageSet(HIDE_SUPER_KEY, v ? '1' : '0'); applyVisualMods(); }
+
+    function perfMode() { return storageGet(PERF_KEY) === 'fast' ? 'fast' : 'eco'; }
+    function perfModeLabel() { return perfMode() === 'fast' ? t('perfFast') : t('perfEco'); }
+    function cyclePerfMode() {
+        var next = perfMode() === 'fast' ? 'eco' : 'fast';
+        storageSet(PERF_KEY, next);
+        window.__ytmodPerfEco = (next !== 'fast');
+    }
+
     function applyVisualMods() {
         try {
             var st = document.getElementById(V248_STYLE_ID);
@@ -2424,14 +2892,11 @@
             var m = menuBgMode();
             var css = '';
             if (m === 'glass') {
-                css += '#' + MENU_ID + ' .m-shell{background:rgba(20,22,28,0.66)!important;border:1px solid rgba(255,255,255,0.16)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}';
-                css += '#' + MENU_ID + ' .m-side{background:rgba(12,14,18,0.38)!important;}';
+                css += '#' + MENU_ID + ' .m-shell{background:rgba(18,22,32,0.62)!important;border:1px solid rgba(255,255,255,0.16)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}';
             } else if (m === 'solid') {
-                css += '#' + MENU_ID + ' .m-shell{background:rgba(20,22,28,0.78)!important;border:1px solid rgba(255,255,255,0.14)!important;-webkit-backdrop-filter:none;backdrop-filter:none;}';
-                css += '#' + MENU_ID + ' .m-side{background:rgba(12,14,18,0.48)!important;}';
+                css += '#' + MENU_ID + ' .m-shell{background:rgba(18,22,32,0.78)!important;border:1px solid rgba(255,255,255,0.14)!important;-webkit-backdrop-filter:none;backdrop-filter:none;}';
             } else {
-                css += '#' + MENU_ID + ' .m-shell{background:rgba(10,11,14,0.92)!important;border:1px solid rgba(255,255,255,0.14)!important;-webkit-backdrop-filter:none;backdrop-filter:none;}';
-                css += '#' + MENU_ID + ' .m-side{background:rgba(6,7,9,0.88)!important;}';
+                css += '#' + MENU_ID + ' .m-shell{background:rgba(16,20,28,0.90)!important;border:1px solid rgba(255,255,255,0.14)!important;-webkit-backdrop-filter:none;backdrop-filter:none;}';
             }
             if (fadeFxEnabled()) {
                 css += '#' + MENU_ID + '{opacity:0;-webkit-transition:opacity 0.22s ease;transition:opacity 0.22s ease;}';
@@ -2444,28 +2909,46 @@
             }
             var ts = menuTextSize();
             if (ts === 'sm') {
-                css += '#' + MENU_ID + ' .m-shell{width:32%;max-width:410px;}';
-                css += '#' + MENU_ID + ' .m-brand-yt{font-size:19px;}';
-                css += '#' + MENU_ID + ' .m-sub{font-size:12px;}';
-                css += '#' + MENU_ID + ' .mtab{font-size:12.5px;padding:7px 5px;}';
-                css += '#' + MENU_ID + ' .mtitle{font-size:15px;}';
-                css += '#' + MENU_ID + ' .msub{font-size:12px;}';
-                css += '#' + MENU_ID + ' .mval,#' + MENU_ID + ' .mval-pill{font-size:12.5px;}';
-                css += '#' + MENU_ID + ' .m-hint{font-size:12px;padding:7px 10px;}';
-                css += '#' + MENU_ID + ' .m-foot{font-size:11px;}';
+                css += '#' + MENU_ID + ' .m-shell{width:31%;max-width:400px;}';
+                css += '#' + MENU_ID + ' .m-brand-yt,#' + MENU_ID + ' .m-brand-mod{font-size:19px;}';
+                css += '#' + MENU_ID + ' .m-ver-pill,#' + MENU_ID + ' .m-sub{font-size:11px;}';
+                css += '#' + MENU_ID + ' .mtab{font-size:10px;padding:5px 2px;}';
+                css += '#' + MENU_ID + ' .mtab-ico{font-size:15px;}';
+                css += '#' + MENU_ID + ' .mtitle{font-size:14.5px;}';
+                css += '#' + MENU_ID + ' .msub{font-size:11.5px;}';
+                css += '#' + MENU_ID + ' .mval,#' + MENU_ID + ' .mval-pill{font-size:12px;}';
+                css += '#' + MENU_ID + ' .m-hint{font-size:10px;}';
             } else if (ts === 'lg') {
-                css += '#' + MENU_ID + ' .m-shell{width:38%;max-width:500px;}';
-                css += '#' + MENU_ID + ' .m-brand-yt{font-size:24px;}';
-                css += '#' + MENU_ID + ' .m-sub{font-size:14.5px;}';
-                css += '#' + MENU_ID + ' .mtab{font-size:15.5px;padding:10px 6px;}';
-                css += '#' + MENU_ID + ' .mtitle{font-size:20px;}';
-                css += '#' + MENU_ID + ' .msub{font-size:15px;}';
-                css += '#' + MENU_ID + ' .mval,#' + MENU_ID + ' .mval-pill{font-size:16px;}';
-                css += '#' + MENU_ID + ' .m-hint{font-size:15px;padding:10px 14px;}';
-                css += '#' + MENU_ID + ' .m-foot{font-size:13px;}';
+                css += '#' + MENU_ID + ' .m-shell{width:37%;max-width:486px;}';
+                css += '#' + MENU_ID + ' .m-brand-yt,#' + MENU_ID + ' .m-brand-mod{font-size:23px;}';
+                css += '#' + MENU_ID + ' .m-ver-pill,#' + MENU_ID + ' .m-sub{font-size:13px;}';
+                css += '#' + MENU_ID + ' .mtab{font-size:12px;padding:7px 2px;}';
+                css += '#' + MENU_ID + ' .mtab-ico{font-size:19px;}';
+                css += '#' + MENU_ID + ' .mtitle{font-size:18px;}';
+                css += '#' + MENU_ID + ' .msub{font-size:13.5px;}';
+                css += '#' + MENU_ID + ' .mval,#' + MENU_ID + ' .mval-pill{font-size:14.5px;}';
+                css += '#' + MENU_ID + ' .m-hint{font-size:12px;}';
             }
             if (hideShopEnabled()) {
                 css += 'ytlr-shopping-overlay-renderer,ytlr-product-card-renderer,ytlr-merch-shelf-renderer,ytlr-featured-product-banner-renderer,ytlr-paid-content-overlay-renderer,[data-type="shopping"],[data-testid*="shopping"]{display:none!important;}';
+            }
+            var acc = ACCENT_HEX[menuAccent()] || '#ff2e2e';
+            var knobClr = (acc === '#f4f4f6') ? '#111214' : '#ffffff';
+            css += '#' + MENU_ID + ' .m-brand-dot{background:' + acc + '!important;}';
+            css += '#' + MENU_ID + ' .m-crumb-arr{color:' + acc + '!important;}';
+            css += '#' + MENU_ID + ' .mcard.sel{box-shadow:inset 3px 0 0 ' + acc + '!important;}';
+            css += '#' + MENU_ID + ' .m-shell[dir="rtl"] .mcard.sel{box-shadow:inset -3px 0 0 ' + acc + '!important;}';
+            css += '#' + MENU_ID + ' .mtab.sel{color:' + acc + '!important;}';
+            css += '#' + MENU_ID + ' .msw.on{background:' + acc + '!important;}';
+            css += '#' + MENU_ID + ' .msw.on .mknob{background:' + knobClr + '!important;}';
+            if (cleanWatchEnabled()) {
+                css += 'ytlr-watch-metadata,ytlr-video-metadata-line,ytlr-info-cards-renderer,ytlr-endscreen-renderer,ytlr-live-chat-renderer,ytlr-chat-panel-renderer,.ytp-ce-element,.ytp-cards-button,.iv-card{display:none!important;}';
+            }
+            if (hideWatermarkEnabled()) {
+                css += 'ytlr-branding-watermark-renderer,.branding-img,.ytp-watermark,.iv-branding{display:none!important;}';
+            }
+            if (hideSuperEnabled()) {
+                css += 'ytlr-live-chat-renderer ytlr-paid-message-renderer,ytlr-button-renderer[data-action-type*="THANKS"],[aria-label*="Super Thanks"],[aria-label*="Super Chat"],[aria-label*="Gift"],ytlr-super-chat-ticker-renderer{display:none!important;}';
             }
             st.textContent = css;
         } catch (_) {}
@@ -2549,12 +3032,12 @@
 
     function menuTabs() {
         return [
-            { id: 'block', label: '\ud83d\udee1 ' + t('tabBlock') },
-            { id: 'play', label: '\u25b6 ' + t('tabPlay') },
-            { id: 'karaoke', label: '\ud83c\udfa4 ' + t('tabKaraoke') },
-            { id: 'look', label: '\ud83c\udfa8 ' + t('tabLook') },
-            { id: 'shorts', label: '\u26a1 ' + t('tabShorts') },
-            { id: 'system', label: '\u2699 ' + t('tabSystem') }
+            { id: 'block', icon: '\ud83d\udee1', label: t('tabBlock') },
+            { id: 'play', icon: '\u25b6', label: t('tabPlay') },
+            { id: 'karaoke', icon: '\ud83c\udfa4', label: t('tabKaraoke') },
+            { id: 'look', icon: '\ud83c\udfa8', label: t('tabLook') },
+            { id: 'shorts', icon: '\u26a1', label: t('tabShorts') },
+            { id: 'system', icon: '\u2699', label: t('tabSystem') }
         ];
     }
     function activeCount() {
@@ -2571,27 +3054,35 @@
         if (shortsEnabled()) n++;
         if (hideShopEnabled()) n++;
         if (memCleanEnabled()) n++;
+        if (hideWatermarkEnabled()) n++;
+        if (hideSuperEnabled()) n++;
+        if (audioOnlyEnabled()) n++;
+        if (miniProgEnabled()) n++;
+        if (cleanWatchEnabled()) n++;
         return n;
     }
     function tabRows(id) {
         var rows = [];
         if (id === 'block') {
             rows.push({ label: t('adBlock'), sub: t('adBlockSub'), on: adBlockEnabled(), kind: 'toggle', change: function () { setAdBlockEnabled(!adBlockEnabled()); } });
-            rows.push({ label: t('sponsor'), sub: t('sbSub'), on: sbEnabled(), kind: 'toggle', change: function () { setSbEnabled(!sbEnabled()); refreshSb(); } });
+            rows.push({ label: t('sponsor'), sub: t('sbSub') + ' \u00b7 ' + segments.length + ' ' + t('segments'), on: sbEnabled(), kind: 'toggle', change: function () { setSbEnabled(!sbEnabled()); refreshSb(); } });
             rows.push({ label: t('categories'), sub: wantedCategories().length + '/' + CATS.length + ' ' + t('catSub'), value: '\u25b8', kind: 'submenu', change: function () { menuPage = 'categories'; menuIndex = 0; menuScrollY = 0; renderMenu(); } });
             rows.push({ label: t('hideShop'), sub: t('hideShopSub'), on: hideShopEnabled(), kind: 'toggle', change: function () { setHideShopEnabled(!hideShopEnabled()); } });
-            rows.push({ label: t('segmentsNow'), sub: segments.length + ' ' + t('segments'), value: '', kind: 'info' });
+            rows.push({ label: t('hideWatermark'), sub: t('hideWatermarkSub'), on: hideWatermarkEnabled(), kind: 'toggle', change: function () { setHideWatermarkEnabled(!hideWatermarkEnabled()); } });
+            rows.push({ label: t('hideSuper'), sub: t('hideSuperSub'), on: hideSuperEnabled(), kind: 'toggle', change: function () { setHideSuperEnabled(!hideSuperEnabled()); } });
         } else if (id === 'play') {
             rows.push({ label: t('quality'), sub: t('qualitySub'), value: qualityLabel(currentQuality()), kind: 'value', change: cycleQuality });
-            rows.push({ label: t('subtitles'), sub: t('subsSub'), on: subtitlesOn(), kind: 'toggle', change: function () { toggleSubtitles(); setTimeout(function () { if (menuOpen()) renderMenu(); }, 2000); } });
+            rows.push({ label: t('subtitles'), sub: t('subsSub'), on: subtitlesOn(), kind: 'toggle', change: function () { toggleSubtitles(); } });
             rows.push({ label: t('autoplay'), sub: t('autoplaySub'), on: autonavEnabled(), kind: 'toggle', change: cycleAutonav });
             rows.push({ label: t('speed'), sub: t('speedSub'), value: currentSpeed() + '\u00d7', kind: 'value', change: cycleSpeed });
             rows.push({ label: t('sleep'), sub: t('sleepSub'), value: sleepLabel(), kind: 'value', change: cycleSleep });
+            rows.push({ label: t('audioOnly'), sub: t('audioOnlySub'), on: audioOnlyEnabled(), kind: 'toggle', change: function () { setAudioOnlyEnabled(!audioOnlyEnabled()); } });
         } else if (id === 'karaoke') {
             rows.push({ label: t('karaoke'), sub: t('karaokeSub'), on: karaokeEnabled(), kind: 'toggle', change: function () { setKaraoke(!karaokeEnabled()); } });
-            rows.push({ label: t('lrcSize'), sub: t('lrcSizeSub'), value: lyricsSizeLabel(), kind: 'value', change: cycleLyricsSize });
-            rows.push({ label: t('sync'), sub: t('syncSub'), value: offsetLabel(), kind: 'value', change: function (dir) { adjustLrcOffset(dir); } });
             rows.push({ label: t('lrcRetry'), sub: t('lrcRetrySub'), value: '1', kind: 'action', change: function () { retryKaraoke(); closeMenu(); toast(t('toastLrcReload')); } });
+            rows.push({ label: t('sync'), sub: t('syncSub'), value: offsetLabel(), kind: 'value', change: function (dir) { adjustLrcOffset(dir); } });
+            rows.push({ label: t('lrcSize'), sub: t('lrcSizeSub'), value: lyricsSizeLabel(), kind: 'value', change: cycleLyricsSize });
+            rows.push({ label: t('plainLrcSpeed'), sub: t('plainLrcSpeedSub'), value: plainLrcSpeedLabel(), kind: 'value', change: cyclePlainLrcSpeed });
             rows.push({ label: t('vocal'), sub: t('vocalSub'), on: vocalEnabled(), kind: 'toggle', change: function () { setVocal(!vocalEnabled()); } });
             rows.push({ label: t('vocalMode'), sub: t('vocalModeSub'), value: vocalModeLabel(), kind: 'value', change: cycleVocalMode });
             rows.push({ label: t('vocalStr'), sub: t('vocalStrSub'), value: Math.round(vocalStrength() * 100) + '%', kind: 'value', change: cycleVocalStrength });
@@ -2601,11 +3092,25 @@
         } else if (id === 'look') {
             rows.push({ label: t('clock'), sub: t('clockSub'), on: clockEnabled(), kind: 'toggle', change: function () { setClockEnabled(!clockEnabled()); } });
             rows.push({ label: t('dim'), sub: t('dimSub'), value: dimLevel() > 0 ? dimLevel() + '%' : t('off'), kind: 'value', change: cycleDim });
-            rows.push({ label: t('language'), sub: t('langSub'), value: lang() === 'id' ? 'Indonesia' : 'English', kind: 'value', change: function () { storageSet(LANG_KEY, lang() === 'id' ? 'en' : 'id'); } });
+            rows.push({ label: t('language'), sub: t('langSub'), value: LANG_LABELS[lang()] || 'Indonesia', kind: 'value', change: cycleLang });
             rows.push({ label: t('menuBg'), sub: t('menuBgSub'), value: menuBgLabel(), kind: 'value', change: cycleMenuBg });
             rows.push({ label: t('menuTextSize'), sub: t('menuTextSizeSub'), value: menuTextSizeLabel(), kind: 'value', change: cycleMenuTextSize });
+            rows.push({ label: t('menuAccent'), sub: t('menuAccentSub'), value: menuAccentLabel(), kind: 'value', change: cycleMenuAccent });
+            rows.push({ label: t('miniProg'), sub: t('miniProgSub'), on: miniProgEnabled(), kind: 'toggle', change: function () { setMiniProgEnabled(!miniProgEnabled()); } });
+            rows.push({ label: t('cleanWatch'), sub: t('cleanWatchSub'), on: cleanWatchEnabled(), kind: 'toggle', change: function () { setCleanWatchEnabled(!cleanWatchEnabled()); } });
             rows.push({ label: t('fadeFx'), sub: t('fadeFxSub'), on: fadeFxEnabled(), kind: 'toggle', change: function () { setFadeFxEnabled(!fadeFxEnabled()); } });
             rows.push({ label: t('thumbQuality'), sub: t('thumbQualitySub'), value: thumbQualityLabel(thumbQuality()), kind: 'value', change: function (dir) { cycleThumbQuality(dir); reapplyThumbs(); } });
+        } else if (id === 'shorts') {
+            var sd = shortsDiagInfo();
+            rows.push({ label: t('shortsShow'), sub: t('shortsShowSub'), on: shortsEnabled(), kind: 'toggle', change: function () { setShortsEnabled(!shortsEnabled()); } });
+            rows.push({ label: t('shortsDiag'), sub: (sd.clientName || '-') + ' ' + (sd.clientVersion || ''), value: sd.isShorts ? 'SHORTS' : (sd.isWatch ? 'WATCH' : 'BROWSE'), kind: 'info' });
+        } else if (id === 'system') {
+            rows.push({ label: t('checkUpdate'), sub: t('checkUpdateSub'), value: 'v' + APP_VERSION, kind: 'action', change: checkForUpdates });
+            rows.push({ label: t('perfMode'), sub: t('perfModeSub'), value: perfModeLabel(), kind: 'value', change: cyclePerfMode });
+            rows.push({ label: t('memClean'), sub: t('memCleanSub'), on: memCleanEnabled(), kind: 'toggle', change: function () { setMemCleanEnabled(!memCleanEnabled()); } });
+            rows.push({ label: t('memCleanRun'), sub: t('memCleanRunSub'), value: '\u25b8', kind: 'action', change: function () { runMemoryClean(true); } });
+            rows.push({ label: t('diagLog'), sub: t('diagLogSub'), value: __ytmodLogs.length + ' log', kind: 'action', change: function () { var txt = __ytmodLogs.length ? __ytmodLogs.slice(-3).join(' | ') : t('diagLogEmpty'); toast(txt.slice(0, 180)); } });
+            rows.push({ label: t('diagLogClear'), sub: t('diagLogClearSub'), value: 'CLR', kind: 'action', change: function () { __ytmodLogs.length = 0; toast(t('diagLogCleared')); if (menuOpen()) renderMenu(); } });
             var resetArmed = Date.now() < resetConfirmUntil;
             rows.push({ label: t('reset'), sub: resetArmed ? t('resetConfirm') : t('resetSub'), value: resetArmed ? 'OK?' : '', kind: 'action', danger: true, change: function () {
                 if (Date.now() < resetConfirmUntil) {
@@ -2616,19 +3121,6 @@
                     toast(t('resetConfirm'));
                 }
             } });
-            rows.push({ label: t('close'), sub: t('closeSub'), value: '', kind: 'action', change: function () { closeMenu(); } });
-        } else if (id === 'shorts') {
-            var sd = shortsDiagInfo();
-            rows.push({ label: t('shortsShow'), sub: t('shortsShowSub'), on: shortsEnabled(), kind: 'toggle', change: function () { setShortsEnabled(!shortsEnabled()); } });
-            rows.push({ label: t('shortsAdBlock'), sub: t('shortsAdBlockSub'), on: adBlockEnabled(), kind: 'toggle', change: function () { setAdBlockEnabled(!adBlockEnabled()); } });
-            rows.push({ label: t('openShorts'), sub: t('openShortsSub'), value: '', kind: 'action', change: openShortsTest });
-            rows.push({ label: t('shortsDiag'), sub: sd.clientName + ' ' + sd.clientVersion + ' \u00b7 ' + (sd.userAgent ? sd.userAgent.slice(0, 56) : '-'), value: sd.isShorts ? 'SHORTS' : (sd.isWatch ? 'WATCH' : 'BROWSE'), kind: 'info' });
-        } else if (id === 'system') {
-            rows.push({ label: t('checkUpdate'), sub: t('checkUpdateSub'), value: 'v' + APP_VERSION, kind: 'action', change: checkForUpdates });
-            rows.push({ label: t('memClean'), sub: t('memCleanSub'), on: memCleanEnabled(), kind: 'toggle', change: function () { setMemCleanEnabled(!memCleanEnabled()); } });
-            rows.push({ label: t('memCleanRun'), sub: 'v' + APP_VERSION + ' \u00b7 Tizen 5.0+', value: '\u25b8', kind: 'action', change: function () { runMemoryClean(true); } });
-            rows.push({ label: (lang() === 'en' ? 'Diagnostic Log' : 'Log Diagnostik'), sub: (lang() === 'en' ? 'Show latest scheduler/runtime errors' : 'Tampilkan error scheduler/runtime terbaru'), value: __ytmodLogs.length + ' log', kind: 'action', change: function () { var txt = __ytmodLogs.length ? __ytmodLogs.slice(-3).join(' | ') : (lang() === 'en' ? 'No errors recorded.' : 'Tidak ada error tercatat.'); toast(txt.slice(0, 180)); } });
-            rows.push({ label: (lang() === 'en' ? 'Clear Diagnostic Log' : 'Hapus Log Diagnostik'), sub: (lang() === 'en' ? 'Reset in-memory error buffer' : 'Kosongkan memori log error'), value: 'CLR', kind: 'action', change: function () { __ytmodLogs.length = 0; toast(lang() === 'en' ? 'Diagnostic log cleared.' : 'Log diagnostik dikosongkan.'); if (menuOpen()) renderMenu(); } });
         }
         return rows;
     }
@@ -2668,6 +3160,9 @@
 
     /* ---------- menu rendering ---------- */
 
+    var menuHeadEl = null;
+    var menuBottomEl = null;
+
     function ensureMenu() {
         if (menuEl) return;
         menuEl = document.createElement('div');
@@ -2675,41 +3170,54 @@
         var shell = document.createElement('div');
         shell.className = 'm-shell';
         menuShellEl = shell;
-        var side = document.createElement('div');
-        side.className = 'm-side';
-        menuTitleEl = document.createElement('div');
-        menuTitleEl.className = 'm-title';
+
+        // Clean floating header matching One UI dark drawer
+        menuHeadEl = document.createElement('div');
+        menuHeadEl.className = 'm-head';
+        var headLeft = document.createElement('div');
+        headLeft.className = 'm-head-left';
         var brand = document.createElement('div');
         brand.className = 'm-brand';
-        var brandDot = document.createElement('span');
-        brandDot.className = 'm-brand-dot';
         var ytWord = document.createElement('span');
         ytWord.className = 'm-brand-yt';
         ytWord.textContent = 'YouTube';
         menuTitleModEl = document.createElement('span');
         menuTitleModEl.className = 'm-brand-mod';
         menuTitleModEl.textContent = t('titleMod');
-        brand.appendChild(brandDot);
+        var brandDot = document.createElement('span');
+        brandDot.className = 'm-brand-dot';
         brand.appendChild(ytWord);
         brand.appendChild(menuTitleModEl);
-        menuTitleEl.appendChild(brand);
+        brand.appendChild(brandDot);
+
         var subRow = document.createElement('div');
         subRow.className = 'm-sub-row';
+        var verPill = document.createElement('span');
+        verPill.className = 'm-ver-pill';
+        verPill.textContent = 'v' + APP_VERSION;
         menuSubEl = document.createElement('div');
         menuSubEl.className = 'm-sub';
         menuPosEl = document.createElement('div');
         menuPosEl.className = 'm-pos';
+        subRow.appendChild(verPill);
         subRow.appendChild(menuSubEl);
         subRow.appendChild(menuPosEl);
-        menuTabsEl = document.createElement('div');
-        menuTabsEl.className = 'm-tabs';
-        var foot = document.createElement('div');
-        foot.className = 'm-foot';
-        foot.textContent = 'by:ar_sep \u00b7 v2.5.0 (Tizen 5.0+)';
-        side.appendChild(menuTitleEl);
-        side.appendChild(subRow);
-        side.appendChild(menuTabsEl);
-        side.appendChild(foot);
+
+        headLeft.appendChild(brand);
+        headLeft.appendChild(subRow);
+        menuTitleEl = headLeft;
+
+        var closeBtn = document.createElement('div');
+        closeBtn.className = 'm-close-btn';
+        closeBtn.textContent = '\u2715';
+        closeBtn.addEventListener('click', function () {
+            closeMenu();
+        });
+
+        menuHeadEl.appendChild(headLeft);
+        menuHeadEl.appendChild(closeBtn);
+
+        // Main scrollable card list
         var main = document.createElement('div');
         main.className = 'm-main';
         menuMainEl = main;
@@ -2725,6 +3233,7 @@
             if (menuPage === 'categories') menuBack();
         });
         main.appendChild(menuCrumbEl);
+
         var listWrap = document.createElement('div');
         listWrap.className = 'm-list-wrap';
         menuListEl = document.createElement('div');
@@ -2739,12 +3248,28 @@
         menuBarEl.appendChild(menuThumbEl);
         listWrap.appendChild(menuListEl);
         listWrap.appendChild(menuBarEl);
+        main.appendChild(listWrap);
+
+        // Bottom 6-tab navigation bar + subtle gesture pill
+        menuBottomEl = document.createElement('div');
+        menuBottomEl.className = 'm-bottom';
+        menuTabsEl = document.createElement('div');
+        menuTabsEl.className = 'm-tabs';
         menuHintEl = document.createElement('div');
         menuHintEl.className = 'm-hint';
-        main.appendChild(listWrap);
-        main.appendChild(menuHintEl);
-        shell.appendChild(side);
+        var creditEl = document.createElement('div');
+        creditEl.className = 'm-credit';
+        creditEl.textContent = 'by:ar_sep \u00b7 v' + APP_VERSION;
+        var gesture = document.createElement('div');
+        gesture.className = 'm-gesture';
+        menuBottomEl.appendChild(menuTabsEl);
+        menuBottomEl.appendChild(menuHintEl);
+        menuBottomEl.appendChild(creditEl);
+        menuBottomEl.appendChild(gesture);
+
+        shell.appendChild(menuHeadEl);
         shell.appendChild(main);
+        shell.appendChild(menuBottomEl);
         menuEl.appendChild(shell);
         menuEl.addEventListener('click', function (evt) {
             if (evt && evt.target === menuEl) closeMenu();
@@ -2755,14 +3280,23 @@
     function renderMenu() {
         ensureMenu();
         var tabs = menuTabs();
+        var ac = activeCount();
+        if (menuShellEl) menuShellEl.setAttribute('dir', lang() === 'ar' ? 'rtl' : 'ltr');
         if (menuTitleModEl) menuTitleModEl.textContent = t('titleMod');
-        menuSubEl.textContent = activeCount() + ' ' + t('activeFeatures');
+        if (menuSubEl) menuSubEl.textContent = ac + ' ' + t('activeFeatures');
         menuTabsEl.className = 'm-tabs' + (menuPage === 'categories' ? ' is-sub' : '');
         menuTabsEl.textContent = '';
         for (var i = 0; i < tabs.length; i++) {
             var tb = document.createElement('div');
             tb.className = 'mtab' + (i === menuTab ? ' sel' : '') + (menuFocus === 'side' && menuPage === 'main' && i === menuTab ? ' focus' : '');
-            tb.textContent = tabs[i].label;
+            var icoEl = document.createElement('span');
+            icoEl.className = 'mtab-ico';
+            icoEl.textContent = tabs[i].icon || '';
+            var lblEl = document.createElement('span');
+            lblEl.className = 'mtab-txt';
+            lblEl.textContent = tabs[i].label;
+            tb.appendChild(icoEl);
+            tb.appendChild(lblEl);
             (function (tabIdx) {
                 tb.addEventListener('click', function () {
                     resetConfirmUntil = 0;
@@ -2864,7 +3398,6 @@
         }
         menuHintEl.textContent = menuPage === 'categories' ? t('hintBack') : t('hint');
         scrollSelectedCard();
-        // The hint line can reflow after this render; re-apply once settled.
         if (scrollTimer) clearTimeout(scrollTimer);
         scrollTimer = setTimeout(function () {
             scrollTimer = null;
@@ -2875,12 +3408,11 @@
     var scrollTimer = null;
     function scrollSelectedCard() {
         if (!menuListEl || !menuTrackEl) return;
-        var hintH = menuHintEl ? (menuHintEl.offsetHeight || 24) : 24;
         var shellH = menuShellEl ? (menuShellEl.clientHeight || 0) : 0;
-        var sideEl = menuShellEl ? menuShellEl.querySelector('.m-side') : null;
-        var sideH = sideEl ? (sideEl.offsetHeight || 0) : 0;
+        var headH = menuHeadEl ? (menuHeadEl.offsetHeight || 72) : 72;
+        var botH = menuBottomEl ? (menuBottomEl.offsetHeight || 86) : 86;
         var crumbH = (menuCrumbEl && menuCrumbEl.style.display !== 'none') ? (menuCrumbEl.offsetHeight || 0) + 8 : 0;
-        var maxViewH = shellH > 0 ? Math.max(60, shellH - sideH - crumbH - hintH - 28) : 0;
+        var maxViewH = shellH > 0 ? Math.max(60, shellH - headH - botH - crumbH - 22) : 0;
         var viewH = menuListEl.clientHeight || 0;
         if (maxViewH > 0 && (viewH <= 0 || viewH > maxViewH)) {
             viewH = maxViewH;
@@ -2970,7 +3502,7 @@
         } else {
             var len = currentRows().length;
             if (!len) return;
-            if (menuPage === 'main' && delta === -1 && menuIndex === 0) {
+            if (menuPage === 'main' && delta === 1 && menuIndex === len - 1) {
                 menuFocus = 'side';
                 menuScrollY = 0;
             } else if (delta > 1 || delta < -1) {
@@ -3072,26 +3604,16 @@
             return;
         }
         if (menuFocus === 'side' && menuPage === 'main') {
-            var tabCount = menuTabs().length;
             if (code === KEY_LEFT) menuMove(-1);
             else if (code === KEY_RIGHT) menuMove(1);
             else if (code === KEY_UP) {
-                menuTab = menuTab >= 3 ? menuTab - 3 : Math.min(tabCount - 1, menuTab + 3);
-                menuIndex = 0;
+                var upRows = currentRows();
+                menuFocus = 'content';
+                menuIndex = upRows.length > 0 ? upRows.length - 1 : 0;
                 menuScrollY = 0;
                 renderMenu();
             } else if (code === KEY_DOWN) {
-                if (menuTab + 3 < tabCount) {
-                    menuTab += 3;
-                    menuIndex = 0;
-                    menuScrollY = 0;
-                    renderMenu();
-                } else {
-                    menuFocus = 'content';
-                    menuIndex = 0;
-                    menuScrollY = 0;
-                    renderMenu();
-                }
+                // Already on the bottom tab bar
             } else if (code === KEY_ENTER) {
                 menuFocus = 'content';
                 menuIndex = 0;
@@ -3673,6 +4195,17 @@
             setSbEnabled(on);
             refreshSb();
             toast(on ? t('toastSbOn') : t('toastSbOff'));
+        } else if (!menuOpen() && audioOnlyEnabled() && (evt.keyCode === KEY_ZERO || evt.keyCode === KEY_ENTER || evt.keyCode === KEY_BACK || evt.keyCode === KEY_ESC)) {
+            if (!once(evt.keyCode)) return;
+            setAudioOnlyEnabled(false);
+            evt.preventDefault();
+            evt.stopPropagation();
+            if (evt.stopImmediatePropagation) evt.stopImmediatePropagation();
+        } else if (evt.keyCode === KEY_ZERO && !menuOpen()) {
+            var zTag = (evt.target && evt.target.tagName) ? String(evt.target.tagName).toUpperCase() : '';
+            if (zTag === 'INPUT' || zTag === 'TEXTAREA' || (evt.target && evt.target.isContentEditable)) return;
+            if (!once(KEY_ZERO)) return;
+            setAudioOnlyEnabled(!audioOnlyEnabled());
         } else if (evt.keyCode === KEY_ONE && !menuOpen()) {
             var tag = (evt.target && evt.target.tagName) ? String(evt.target.tagName).toUpperCase() : '';
             if (tag === 'INPUT' || tag === 'TEXTAREA' || (evt.target && evt.target.isContentEditable)) return;
