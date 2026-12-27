@@ -2,6 +2,18 @@
 
 All notable changes to this project are listed here in plain, easy-to-understand language.
 
+## [2.5.3] - 2026-12-27
+
+A focused update to make video playback sharper and give 4K/HDR Samsung TV owners full control over picture quality.
+
+### What's New
+- **Added `4K (2160p)` and `1440p` Quality Options**: You can now lock video quality to `Auto`, `4K (2160p)`, `1440p`, `1080p`, or `720p` in the **Playback** tab.
+- **TV Identity Switch (`Cobalt` / `Native Tizen`)**: New option in the **System** tab. If videos look soft or lower resolution on a 4K/HDR Samsung TV, switch to **Native Tizen** and reopen the app to use your TV's built-in identity.
+
+### Improvements & Fixes
+- **Stronger Video Quality Lock**: Calls both `setPlaybackQualityRange` and `setPlaybackQuality`, automatically picks the highest available resolution if your chosen target is missing, and re-locks quality if YouTube drops the resolution mid-video.
+- **Complete 8-Language Translations**: Added the new TV Identity labels to all 8 supported languages (`188/188` menu items each, zero missing).
+
 ## [2.5.2] - 2026-12-27
 
 A major update focused on everyday viewing comfort, stronger ad blocking, more languages, and smoother performance on Samsung Tizen TVs.

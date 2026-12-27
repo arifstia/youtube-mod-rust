@@ -27,6 +27,12 @@
     function ensureUserAgent(done) {
         var called = false;
         var fire = function () { if (!called) { called = true; done(); } };
+        var uaMode = 'cobalt';
+        try { uaMode = localStorage.getItem('ytmod_ua_mode') || 'cobalt'; } catch (_) {}
+        if (uaMode === 'native') {
+            fire();
+            return;
+        }
         try {
             if (window.tizen && tizen.websetting && typeof tizen.websetting.setUserAgentString === 'function') {
                 tizen.websetting.setUserAgentString(COBALT_UA, fire, fire);

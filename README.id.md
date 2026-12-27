@@ -46,11 +46,11 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 ## Menu Pengaturan (6 Tab)
 
 - **Blokir** — Pemblokir iklan, sakelar & kategori SponsorBlock, sembunyikan overlay belanja/produk QR, sembunyikan watermark channel, dan sembunyikan Super Thanks/Gift/Super Chat.
-- **Putar** — Kunci kualitas video (`Auto` / `1080p` / `720p`), subtitle, putar otomatis video berikutnya, kecepatan putar (`0.75×`–`2×`), timer tidur, Mode Audio Only, Buffer agresif, Lompat jarak (`CH+`/`RED`), dan Penguat volume (`100%`–`200%`).
+- **Putar** — Kunci kualitas video (`Auto` / `4K` / `1440p` / `1080p` / `720p`), subtitle, putar otomatis video berikutnya, kecepatan putar (`0.75×`–`2×`), timer tidur, Mode Audio Only, Buffer agresif, Lompat jarak (`CH+`/`RED`), dan Penguat volume (`100%`–`200%`).
 - **Karaoke** — Sakelar karaoke, muat ulang lirik, sinkronisasi waktu, ukuran lirik, kecepatan gulir lirik polos, mode & kekuatan pengurang vokal, volume & gema mikrofon.
 - **Tampilan** — Jam di layar, peredup layar malam, bahasa (8 bahasa), transparansi & ukuran huruf menu, 5 warna aksen, bar progres mini, Mode Bioskop, efek pudar, kualitas thumbnail, sembunyikan end screen, sembunyikan komentar, dan pillarbox video.
 - **Shorts** — Tampilkan atau sembunyikan Shorts (kualitas video tetap tajam walau Shorts disembunyikan) dan info singkat status Shorts.
-- **Sistem** — Cek pembaruan, mode performa (`Eco` / `Fast`), pembersih memori, log diagnostik, QR Traktir Kopi, dan Reset semua pengaturan.
+- **Sistem** — Cek pembaruan, mode performa (`Eco` / `Fast`), identitas TV (`Cobalt` / `Tizen Asli`), pembersih memori, log diagnostik, QR Traktir Kopi, dan Reset semua pengaturan.
 
 ## Cara Pasang
 
@@ -82,7 +82,7 @@ File utama di repositori ini:
 
 | Keterangan | Nilai |
 | :--- | :--- |
-| Versi | `2.5.2` |
+| Versi | `2.5.3` |
 | Platform | Samsung Tizen TV 5.0+ |
 | Bahasa Kode | JavaScript ES5 murni |
 | Lisensi | [MIT](LICENSE) |

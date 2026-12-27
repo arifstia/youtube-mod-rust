@@ -46,11 +46,11 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 ## Settings Menu (6 Tabs)
 
 - **Blocking** — Ad blocker, SponsorBlock toggle & categories, hide shopping/product QR overlays, hide channel watermark, hide Super Thanks/Gift/Super Chat.
-- **Playback** — Lock video quality (`Auto` / `1080p` / `720p`), subtitles, autoplay next, playback speed (`0.75×`–`2×`), sleep timer, Audio Only mode, Aggressive buffering, Remote seek step (`CH+`/`RED`), and Volume Booster (`100%`–`200%`).
+- **Playback** — Lock video quality (`Auto` / `4K` / `1440p` / `1080p` / `720p`), subtitles, autoplay next, playback speed (`0.75×`–`2×`), sleep timer, Audio Only mode, Aggressive buffering, Remote seek step (`CH+`/`RED`), and Volume Booster (`100%`–`200%`).
 - **Karaoke** — Karaoke toggle, reload lyrics, timing sync, lyric size, plain-text auto-scroll speed, vocal cut mode & strength, microphone volume & echo.
 - **Appearance** — On-screen clock, night screen dimmer, language (8 languages), menu transparency & font size, 5 accent colors, mini progress bar, Cinema mode, fade effects, thumbnail quality, hide end screens, hide comments, and pillarbox video.
 - **Shorts** — Show or hide Shorts (keeps video quality sharp even when Shorts are hidden) and view quick Shorts info.
-- **System** — Check for updates, performance mode (`Eco` / `Fast`), memory cleaner, diagnostic log, Buy Me a Coffee QR, and Reset all settings.
+- **System** — Check for updates, performance mode (`Eco` / `Fast`), TV identity (`Cobalt` / `Native Tizen`), memory cleaner, diagnostic log, Buy Me a Coffee QR, and Reset all settings.
 
 ## Installation
 
@@ -82,7 +82,7 @@ Files included in this repo:
 
 | Item | Value |
 | :--- | :--- |
-| Version | `2.5.2` |
+| Version | `2.5.3` |
 | Platform | Samsung Tizen TV 5.0+ |
 | Language | Pure ES5 JavaScript |
 | License | [MIT](LICENSE) |

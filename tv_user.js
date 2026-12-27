@@ -1902,7 +1902,9 @@
     var REMOTE_SEEK_KEY = 'ytmod_remote_seek';
     var REMOTE_SEEK_STEPS = [10, 30, 60];
     var SLEEP_UNTIL_KEY = 'ytmod_sleep_until';
-    var QUALITIES = ['auto', 'hd1080', 'hd720'];
+    var QUALITIES = ['auto', 'hd2160', 'hd1440', 'hd1080', 'hd720'];
+    var QUALITY_RANK = { hd2160: 5, hd1440: 4, hd1080: 3, hd720: 2, large: 1, medium: 0, small: -1, tiny: -2 };
+    var UA_MODE_KEY = 'ytmod_ua_mode';
     var SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
     var SLEEP_OPTIONS = [0, 15, 30, 60, 90];
     var DIM_LEVELS = [0, 40, 70, 90];
@@ -2065,6 +2067,11 @@
             spdFast: 'Cepat',
             perfMode: 'Mode performa',
             perfModeSub: 'Interval pengecekan untuk TV lama vs baru',
+            uaMode: 'Identitas TV (User-Agent)',
+            uaModeSub: 'Pilih Tizen Asli jika kualitas 4K/HDR terasa kurang tajam',
+            uaCobalt: 'Cobalt',
+            uaNative: 'Tizen Asli',
+            uaRestartHint: 'Tutup & buka ulang aplikasi agar perubahan UA berlaku',
             perfEco: 'Hemat Daya',
             perfFast: 'Responsif',
             memClean: 'Mode hemat memori',
@@ -2250,6 +2257,11 @@
             spdFast: 'Fast',
             perfMode: 'Performance mode',
             perfModeSub: 'Polling interval for older vs newer TVs',
+            uaMode: 'TV Identity (User-Agent)',
+            uaModeSub: 'Switch to Native Tizen if 4K/HDR looks soft',
+            uaCobalt: 'Cobalt',
+            uaNative: 'Native Tizen',
+            uaRestartHint: 'Restart the app for the UA change to take effect',
             perfEco: 'Eco Power',
             perfFast: 'Responsive',
             memClean: 'Memory saver mode',
@@ -2435,6 +2447,11 @@
             spdFast: 'Laju',
             perfMode: 'Mod prestasi',
             perfModeSub: 'Selang semakan untuk TV lama vs baru',
+            uaMode: 'Identiti TV (User-Agent)',
+            uaModeSub: 'Pilih Tizen Asal jika kualiti 4K/HDR kurang tajam',
+            uaCobalt: 'Cobalt',
+            uaNative: 'Tizen Asal',
+            uaRestartHint: 'Mulakan semula aplikasi untuk menggunakan UA baharu',
             perfEco: 'Jimat Kuasa',
             perfFast: 'Responsif',
             memClean: 'Mod penjimat memori',
@@ -2620,6 +2637,11 @@
             spdFast: 'Rápido',
             perfMode: 'Modo rendimiento',
             perfModeSub: 'Intervalo de sondeo para TVs antiguos o nuevos',
+            uaMode: 'Identidad del TV (User-Agent)',
+            uaModeSub: 'Cambia a Tizen nativo si 4K/HDR se ve borroso',
+            uaCobalt: 'Cobalt',
+            uaNative: 'Tizen nativo',
+            uaRestartHint: 'Reinicia la app para aplicar el cambio de UA',
             perfEco: 'Ahorro de energía',
             perfFast: 'Responsivo',
             memClean: 'Modo ahorro de memoria',
@@ -2805,6 +2827,11 @@
             spdFast: '速い',
             perfMode: 'パフォーマンスモード',
             perfModeSub: '旧型/新型 TV のポーリング間隔',
+            uaMode: 'TV識別 (User-Agent)',
+            uaModeSub: '4K/HDRがぼやける場合はTizen標準に変更',
+            uaCobalt: 'Cobalt',
+            uaNative: 'Tizen標準',
+            uaRestartHint: 'UA変更を反映するためアプリを再起動してください',
             perfEco: '省電力',
             perfFast: '高速',
             memClean: 'メモリ節約モード',
@@ -2990,6 +3017,11 @@
             spdFast: 'سريع',
             perfMode: 'وضع الأداء',
             perfModeSub: 'فترة الفحص لأجهزة TV القديمة مقابل الحديثة',
+            uaMode: 'هوية التلفاز (User-Agent)',
+            uaModeSub: 'اختر Tizen الأصلي إذا بدت دقة 4K/HDR غير واضحة',
+            uaCobalt: 'Cobalt',
+            uaNative: 'Tizen الأصلي',
+            uaRestartHint: 'أعد تشغيل التطبيق لتطبيق تغيير الهوية',
             perfEco: 'توفير الطاقة',
             perfFast: 'سريع الاستجابة',
             memClean: 'وضع توفير الذاكرة',
@@ -3175,6 +3207,11 @@
             spdFast: 'Nhanh',
             perfMode: 'Chế độ hiệu năng',
             perfModeSub: 'Khoảng kiểm tra cho TV cũ / mới',
+            uaMode: 'Định danh TV (User-Agent)',
+            uaModeSub: 'Chọn Tizen gốc nếu 4K/HDR trông mờ',
+            uaCobalt: 'Cobalt',
+            uaNative: 'Tizen gốc',
+            uaRestartHint: 'Mở lại ứng dụng để áp dụng thay đổi UA',
             perfEco: 'Tiết kiệm điện',
             perfFast: 'Phản hồi nhanh',
             memClean: 'Chế độ tiết kiệm bộ nhớ',
@@ -3360,6 +3397,11 @@
             spdFast: 'เร็ว',
             perfMode: 'โหมดประสิทธิภาพ',
             perfModeSub: 'ช่วงตรวจสอบสำหรับทีวีเก่า/ใหม่',
+            uaMode: 'ข้อมูลตัวตนทีวี (User-Agent)',
+            uaModeSub: 'เปลี่ยนเป็น Tizen ดั้งเดิมหาก 4K/HDR ดูไม่คม',
+            uaCobalt: 'Cobalt',
+            uaNative: 'Tizen ดั้งเดิม',
+            uaRestartHint: 'เปิดแอปใหม่เพื่อให้การเปลี่ยน UA มีผล',
             perfEco: 'ประหยัดไฟ',
             perfFast: 'ตอบสนองไว',
             memClean: 'โหมดประหยัดหน่วยความจำ',
@@ -3615,7 +3657,25 @@
     }
     function qualityLabel(q) {
         if (q === 'auto') return t('auto');
+        if (q === 'hd2160') return '4K (2160p)';
+        if (q === 'hd1440') return '1440p';
         return q === 'hd1080' ? '1080p' : '720p';
+    }
+    function pickBestQuality(target, levels) {
+        if (!levels || !levels.length) return target;
+        if (levels.indexOf(target) >= 0) return target;
+        var tRank = QUALITY_RANK[target] !== undefined ? QUALITY_RANK[target] : 3;
+        var best = '';
+        var bestRank = -99;
+        for (var i = 0; i < levels.length; i++) {
+            var lv = levels[i];
+            var r = QUALITY_RANK[lv];
+            if (r !== undefined && r <= tRank && r > bestRank) {
+                bestRank = r;
+                best = lv;
+            }
+        }
+        return best || target;
     }
     var lastQualityKey = '';
     var qualityBusyUntil = 0;
@@ -3627,28 +3687,46 @@
             lastQualityKey = '';
             qualityBusyUntil = 0;
             playerCallReset('setPlaybackQualityRange');
-            if (force) playerCall('setPlaybackQualityRange', ['default', 'default']);
+            playerCallReset('setPlaybackQuality');
+            if (force) {
+                playerCall('setPlaybackQualityRange', ['default', 'default']);
+                playerCall('setPlaybackQuality', ['default']);
+            }
             return;
         }
-        var key = (videoIdFromHash() || '') + ':' + q;
-        if (!force && lastQualityKey === key) return;
         var levels = [];
         try { levels = p.getAvailableQualityLevels ? p.getAvailableQualityLevels() : []; } catch (_) {}
-        if (levels && levels.length && levels.indexOf(q) < 0) return;
+        var target = pickBestQuality(q, levels);
+        var key = (videoIdFromHash() || '') + ':' + target;
         var cur = '';
         try { cur = p.getPlaybackQuality ? p.getPlaybackQuality() : ''; } catch (_) {}
-        if (cur === q) {
+        var curRank = QUALITY_RANK[cur];
+        var tgtRank = QUALITY_RANK[target];
+        var driftedDown = cur && curRank !== undefined && tgtRank !== undefined && curRank < tgtRank;
+        if (!force && lastQualityKey === key && !driftedDown) return;
+        if (cur === target) {
             lastQualityKey = key;
             return;
         }
-        if (Date.now() < qualityBusyUntil) return;
-        playerCall('setPlaybackQualityRange', [q, q], force ? undefined : q);
+        if (Date.now() < qualityBusyUntil && !force) return;
+        playerCall('setPlaybackQualityRange', [target, target], force ? undefined : target);
+        playerCall('setPlaybackQuality', [target], force ? undefined : target);
         lastQualityKey = key;
         qualityBusyUntil = Date.now() + 8000;
         setTimeout(function () {
             var v = document.querySelector('video');
             if (!v || v.videoWidth === 0) playerCall('playVideo');
         }, 4000);
+    }
+    function uaMode() {
+        return storageGet(UA_MODE_KEY) === 'native' ? 'native' : 'cobalt';
+    }
+    function uaModeLabel() {
+        return uaMode() === 'native' ? t('uaNative') : t('uaCobalt');
+    }
+    function cycleUaMode() {
+        storageSet(UA_MODE_KEY, uaMode() === 'native' ? 'cobalt' : 'native');
+        toast(t('uaRestartHint'));
     }
     function cycleQuality(dir) {
         var idx = QUALITIES.indexOf(currentQuality());
@@ -3880,7 +3958,7 @@
 
     /* ---------- v2.5.1 mod helpers ---------- */
 
-    var APP_VERSION = '2.5.2';
+    var APP_VERSION = '2.5.3';
     var AUDIO_ONLY_KEY = 'ytmod_audio_only';
     var MINI_PROG_KEY = 'ytmod_mini_progress';
     var CLEAN_WATCH_KEY = 'ytmod_clean_watch';
@@ -4384,6 +4462,7 @@
         } else if (id === 'system') {
             rows.push({ label: t('checkUpdate'), sub: t('checkUpdateSub'), value: 'v' + APP_VERSION, kind: 'action', change: checkForUpdates });
             rows.push({ label: t('perfMode'), sub: t('perfModeSub'), value: perfModeLabel(), kind: 'value', change: cyclePerfMode });
+            rows.push({ label: t('uaMode'), sub: t('uaModeSub'), value: uaModeLabel(), kind: 'value', change: cycleUaMode });
             rows.push({ label: t('memClean'), sub: t('memCleanSub'), on: memCleanEnabled(), kind: 'toggle', change: function () { setMemCleanEnabled(!memCleanEnabled()); } });
             rows.push({ label: t('memCleanRun'), sub: t('memCleanRunSub'), value: '\u25b8', kind: 'action', change: function () { runMemoryClean(true); } });
             rows.push({ label: t('diagLog'), sub: t('diagLogSub'), value: __ytmodLogs.length + ' log', kind: 'action', change: function () { var txt = __ytmodLogs.length ? __ytmodLogs.slice(-3).join(' | ') : t('diagLogEmpty'); toast(txt.slice(0, 180)); } });
