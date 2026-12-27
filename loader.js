@@ -2,7 +2,7 @@
     'use strict';
 
     var YT_TV_URL = 'https://www.youtube.com/tv';
-    var COBALT_UA = 'Mozilla/5.0 (Linux arm64-v8a; Android 10) Cobalt/26.android.1.1036487-gold (unlike Gecko) v8/11.4.183.40-jit gles Starboard/17, Sony_ATV_sdm845_13140765/52.1.C.0.268 (KDDI, SOV38) com.google.android.youtube.tv/6.50.303';
+    var COBALT_UA = 'Mozilla/5.0 (Linux arm64-v8a; Android 10) Cobalt/26.android.1.1036487-gold (unlike Gecko) v8/11.4.183.40-jit gles Starboard/17, Sony_ATV_sdm845_13140765/52.1.C.0.268 (KDDI, SOV38) com.google.android.youtube.tv/6.52.303';
     var WINDOW_FEATURES = 'scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no';
     var appWin = null;
     var cachedMod = null;
@@ -19,22 +19,22 @@
         if (el) el.textContent = msg;
     }
 
-    function shortsEnabled() {
-        try { return localStorage.getItem('ytmod_shorts_enabled') !== '0'; } catch (_) { return true; }
-    }
-
+    /* The UA has to be in place before the popup makes its first request:
+     * youtube.com/tv picks the stream authority (and which resolutions exist)
+     * from the client the UA advertises. Gating this on the Shorts toggle
+     * meant a user who hid Shorts silently got the default Tizen UA and the
+     * low-resolution profile. Fire-and-forget, then open the window. */
     function ensureUserAgent(done) {
-        if (!shortsEnabled()) {
-            done();
-            return;
-        }
+        var called = false;
+        var fire = function () { if (!called) { called = true; done(); } };
         try {
             if (window.tizen && tizen.websetting && typeof tizen.websetting.setUserAgentString === 'function') {
-                tizen.websetting.setUserAgentString(COBALT_UA, function () { done(); }, function () { done(); });
+                tizen.websetting.setUserAgentString(COBALT_UA, fire, fire);
+                setTimeout(fire, 1500);
                 return;
             }
         } catch (_) {}
-        done();
+        fire();
     }
 
     function loadModScript(cb) {

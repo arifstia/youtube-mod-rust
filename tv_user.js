@@ -116,33 +116,42 @@
     var KEY_REWIND = 412;
     var KEY_CH_UP = 427;
     var KEY_CH_DOWN = 428;
+    var KEY_RED = 403;
     var KEY_PAGE_UP = 33;
     var KEY_PAGE_DOWN = 34;
 
     // Tizen names the colour keys ColorF0Red / ColorF1Green / ColorF2Yellow /
     // ColorF3Blue. Registering the wrong name fails silently, so try each one
     // independently and keep going if a firmware does not know a key.
-    var COLOR_KEYS = ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue', 'MediaRewind'];
+    var COLOR_KEYS = ['ColorF0Red', 'ColorF1Green', 'ColorF2Yellow', 'ColorF3Blue', 'MediaRewind', 'ChannelUp', 'ChannelDown', '0', '1'];
     for (var ck = 0; ck < COLOR_KEYS.length; ck++) {
         try { tizen.tvinputdevice.registerKey(COLOR_KEYS[ck]); } catch (_) {}
     }
 
+    /* localStorage on a Tizen TV goes through the file layer, so a read is a
+     * synchronous IPC-ish hit. Several 250/800/2500 ms ticks read the same few
+     * keys every pass (categories alone are read once per segment per tick),
+     * so storageGet memoises. storageSet is the only writer, and the one place
+     * that bypasses it (resetSettings) calls resetStorageCache(), so the map
+     * cannot go stale. */
+    var _kvCache = {};
     function storageGet(k) {
-        try { return localStorage.getItem(k); } catch (_) { return null; }
+        if (Object.prototype.hasOwnProperty.call(_kvCache, k)) return _kvCache[k];
+        var v;
+        try { v = localStorage.getItem(k); } catch (_) { v = null; }
+        _kvCache[k] = v;
+        return v;
     }
     function storageSet(k, v) {
-        try { localStorage.setItem(k, String(v)); } catch (_) {}
+        v = String(v);
+        _kvCache[k] = v;
+        try { localStorage.setItem(k, v); } catch (_) {}
     }
+    function resetStorageCache() { _kvCache = {}; }
 
-    function adBlockEnabled() {
-        return storageGet(ADBLOCK_KEY) !== '0';
-    }
-    function setAdBlockEnabled(v) {
-        storageSet(ADBLOCK_KEY, v ? '1' : '0');
-    }
-    function shortsEnabled() {
-        return storageGet(SHORTS_KEY) !== '0';
-    }
+    function adBlockEnabled() { return storageGet(ADBLOCK_KEY) !== '0'; }
+    function setAdBlockEnabled(v) { storageSet(ADBLOCK_KEY, v ? '1' : '0'); }
+    function shortsEnabled() { return storageGet(SHORTS_KEY) !== '0'; }
     function applyShortsVisibility() {
         var id = 'ytmod-hide-shorts-style';
         var existing = document.getElementById(id);
@@ -172,12 +181,8 @@
             try { window.opener.postMessage({ action: 'reload' }, '*'); } catch (_) {}
         }, 350);
     }
-    function sbEnabled() {
-        return storageGet(SB_KEY) !== '0';
-    }
-    function setSbEnabled(v) {
-        storageSet(SB_KEY, v ? '1' : '0');
-    }
+    function sbEnabled() { return storageGet(SB_KEY) !== '0'; }
+    function setSbEnabled(v) { storageSet(SB_KEY, v ? '1' : '0'); }
     function categoryEnabled(cat) {
         var overrides = null;
         var raw = storageGet(CAT_KEY);
@@ -625,6 +630,29 @@
         };
     }
 
+    /* fetch().json() is parsed by the engine, not by the global JSON.parse,
+     * so parseWrap never sees those bodies. Instead of re-serialising them
+     * (stringify+parse costs a full copy on a low-end TV), hand the already
+     * parsed object straight to the cleaners below. Both are hoisted, and the
+     * wrapper defers to them at call time, so installing this before the
+     * cleaners are defined is safe. */
+    var __ytmodCleanFns = [];
+    function registerCleaner(fn) { __ytmodCleanFns.push(fn); }
+    if (typeof Response !== 'undefined' && Response.prototype && typeof Response.prototype.json === 'function' && !Response.prototype.__ytmodJsonPatched) {
+        var origJson = Response.prototype.json;
+        var jsonWrap = function () {
+            return origJson.apply(this, arguments).then(function (body) {
+                if (!body || typeof body !== 'object') return body;
+                for (var i = 0; i < __ytmodCleanFns.length; i++) {
+                    try { __ytmodCleanFns[i](body); } catch (_) {}
+                }
+                return body;
+            });
+        };
+        Response.prototype.__ytmodJsonPatched = true;
+        Response.prototype.json = jsonWrap;
+    }
+
     /* ---------- media tracking ---------- */
 
     // Keep references to every media element that ever started playing, even
@@ -789,6 +817,7 @@
             currentVideoId = vid;
             segments = [];
             resetSkipState();
+            playerCallReset();
             if (sbEnabled()) loadSegments(vid);
         }
         if (!sbEnabled() || !segments.length) return;
@@ -1507,6 +1536,10 @@
     var vocalErrorMsg = '';
     var vocalErrorEl = null;
     var audioCtx = null;
+    var VOL_BOOST_KEY = 'ytmod_vol_boost';
+    var VOL_BOOST_STEPS = [100, 125, 150, 200];
+    var volBoostGain = null;
+    var volBoostComp = null;
     var micStream = null;
     var micSource = null;
     var micGain = null;
@@ -1658,7 +1691,7 @@
         if (!v) return;
         var ctx = ensureAudio();
         if (!ctx) {
-            if (vocalEnabled() && vocalErrorEl !== v) {
+            if ((vocalEnabled() || volBoostValue() > 100) && vocalErrorEl !== v) {
                 vocalErrorEl = v;
                 vocalErrorMsg = 'AudioContext tidak didukung';
                 toast(t('toastVocalNoCtx'));
@@ -1672,7 +1705,7 @@
                 vocalErrorMsg = '';
                 vocalErrorEl = null;
             } catch (e) {
-                if (vocalEnabled() && vocalErrorEl !== v) {
+                if ((vocalEnabled() || volBoostValue() > 100) && vocalErrorEl !== v) {
                     vocalErrorEl = v;
                     vocalErrorMsg = e && e.message ? String(e.message) : 'source_error';
                     toast(t('toastVocalCors'));
@@ -1795,13 +1828,61 @@
         } else {
             videoSource.connect(outAnalyser);
         }
-        outAnalyser.connect(ctx.destination);
+        if (volBoostGain) { try { volBoostGain.disconnect(); } catch (_) {} }
+        if (volBoostComp) { try { volBoostComp.disconnect(); } catch (_) {} }
+        var vb = volBoostValue();
+        if (vb > 100) {
+            if (!volBoostGain) volBoostGain = ctx.createGain();
+            volBoostGain.gain.value = vb / 100;
+            outAnalyser.connect(volBoostGain);
+            if (typeof ctx.createDynamicsCompressor === 'function') {
+                if (!volBoostComp) {
+                    volBoostComp = ctx.createDynamicsCompressor();
+                    volBoostComp.threshold.value = -4;
+                    volBoostComp.knee.value = 12;
+                    volBoostComp.ratio.value = 6;
+                    volBoostComp.attack.value = 0.004;
+                    volBoostComp.release.value = 0.12;
+                }
+                volBoostGain.connect(volBoostComp);
+                volBoostComp.connect(ctx.destination);
+            } else {
+                volBoostGain.connect(ctx.destination);
+            }
+        } else {
+            outAnalyser.connect(ctx.destination);
+        }
+    }
+    function volBoostValue() {
+        var n = parseInt(storageGet(VOL_BOOST_KEY), 10);
+        return VOL_BOOST_STEPS.indexOf(n) >= 0 ? n : 100;
+    }
+    function volBoostLabel() { return volBoostValue() + '%'; }
+    function applyVolBoost() {
+        var vb = volBoostValue();
+        if (vb === 100 && !vocalEnabled() && !videoSourceEl) return;
+        applyVocal();
+    }
+    function cycleVolBoost(dir) {
+        var idx = VOL_BOOST_STEPS.indexOf(volBoostValue());
+        if (idx < 0) idx = 0;
+        var step = dir < 0 ? -1 : 1;
+        storageSet(VOL_BOOST_KEY, String(VOL_BOOST_STEPS[(idx + step + VOL_BOOST_STEPS.length) % VOL_BOOST_STEPS.length]));
+        applyVolBoost();
     }
     function setVocal(on) {
         storageSet(VOCAL_KEY, on ? '1' : '0');
         applyVocal();
     }
-    __ytmodEvery('vocal', function () { if (vocalEnabled()) { var v = document.querySelector('video'); if (v && v !== videoSourceEl) applyVocal(); else if (audioCtx && audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (_) { __ytmodLog('vocal:resume', _); } } } }, 1000);
+    __ytmodEvery('vocal', function () {
+        if (vocalEnabled() || volBoostValue() > 100) {
+            var v = document.querySelector('video');
+            if (v && v !== videoSourceEl) applyVocal();
+            else if (audioCtx && audioCtx.state === 'suspended') {
+                try { audioCtx.resume(); } catch (_) { __ytmodLog('vocal:resume', _); }
+            }
+        }
+    }, 1000);
 
     /* ---------- settings menu ---------- */
 
@@ -1814,6 +1895,12 @@
     var QUALITY_KEY = 'ytmod_quality';
     var AUTONAV_KEY = 'ytmod_autonav';
     var SLEEP_MIN_KEY = 'ytmod_sleep_min';
+    var HIDE_ENDS_KEY = 'ytmod_hide_ends';
+    var HIDE_COMMENTS_KEY = 'ytmod_hide_comments';
+    var PILLARBOX_KEY = 'ytmod_pillarbox';
+    var BUFFER_BOOST_KEY = 'ytmod_buffer_boost';
+    var REMOTE_SEEK_KEY = 'ytmod_remote_seek';
+    var REMOTE_SEEK_STEPS = [10, 30, 60];
     var SLEEP_UNTIL_KEY = 'ytmod_sleep_until';
     var QUALITIES = ['auto', 'hd1080', 'hd720'];
     var SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -1905,6 +1992,27 @@
             preview: '\u0645\u0639\u0627\u064a\u0646\u0629',
             music_offtopic: '\u062c\u0632\u0621 \u063a\u064a\u0631 \u0645\u0648\u0633\u064a\u0642\u064a',
             filler: '\u062d\u0634\u0648 / \u0643\u0644\u0627\u0645 \u062c\u0627\u0646\u0628\u064a'
+        },
+
+        vi: {
+            sponsor: 'Tài trợ',
+            selfpromo: 'Tự quảng cáo',
+            interaction: 'Kêu gọi tương tác',
+            intro: 'Mở đầu',
+            outro: 'Kết thúc',
+            preview: 'Xem trước / tóm tắt',
+            music_offtopic: 'Ngoài chủ đề âm nhạc',
+            filler: 'Lan man',
+        },
+        th: {
+            sponsor: 'ผู้สนับสนุน',
+            selfpromo: 'โปรโมทตัวเอง',
+            interaction: 'ขอให้มีส่วนร่วม',
+            intro: 'ช่วงเริ่ม',
+            outro: 'ช่วงท้าย',
+            preview: 'ตัวอย่าง / สรุป',
+            music_offtopic: 'นอกเรื่องดนตรี',
+            filler: 'ช่วงคุยเล่น',
         }
     };
     var STR = {
@@ -1938,7 +2046,7 @@
             hideSuperSub: 'Bersihkan tombol donasi & Super Chat di layar putar',
             audioOnly: 'Mode Audio Only (Layar Hitam)',
             audioOnlySub: 'Matikan tampilan video saat dengar musik (Tombol 0)',
-            audioOnlyHint: 'Audio Only \u2022 Tekan 0 / OK / Kembali untuk nyalakan layar',
+            audioOnlyHint: 'Audio Only • Tekan 0 / OK / Kembali untuk nyalakan layar',
             miniProg: 'Mini progress bar + SponsorBlock',
             miniProgSub: 'Garis tipis 2px di bawah layar dengan penanda segmen',
             cleanWatch: 'Mode Bioskop (Clean Watch)',
@@ -1971,7 +2079,7 @@
             diagLogCleared: 'Log diagnostik dikosongkan.',
             coffee: 'Traktir Kopi',
             coffeeSub: 'Tampilkan QR dukungan Buy Me a Coffee',
-            coffeeHint: 'Scan QR dengan ponsel \u2022 Tekan OK / Kembali untuk menutup',
+            coffeeHint: 'Scan QR dengan ponsel • Tekan OK / Kembali untuk menutup',
             coffeeErr: 'Gagal memuat QR. Periksa koneksi internet TV.',
             memCleanedToast: 'Cache memori dibersihkan',
             checkUpdate: 'Cek versi terbaru',
@@ -1987,8 +2095,8 @@
             shortsShownToast: 'Shorts aktif — memuat ulang...',
             shortsHiddenToast: 'Shorts disembunyikan — memuat ulang...',
             shortsAdSkipped: 'Iklan Shorts dilewati',
-            hint: 'Panah: pilih tab/opsi  \u2022  OK: buka/ubah  \u2022  Kembali: kembali',
-            hintBack: 'OK: ubah  \u00b7  Kembali: menu utama',
+            hint: 'Panah: pilih tab/opsi  •  OK: buka/ubah  •  Kembali: kembali',
+            hintBack: 'OK: ubah  ·  Kembali: menu utama',
             adBlock: 'Blokir iklan',
             adBlockSub: 'Lewati iklan video dan banner',
             sponsor: 'Lewati segmen sponsor',
@@ -2063,7 +2171,7 @@
             sleepDone: 'Sleep timer: video dijeda',
             modSummary: 'Buka menu pengaturan YouTube Mod',
             toastSbSegs: 'SponsorBlock: {n} segmen',
-            toastSbSkip: 'Lewati {cat} ({sec} dtk) \u00b7 Rewind: batal',
+            toastSbSkip: 'Lewati {cat} ({sec} dtk) · Rewind: batal',
             toastSbOn: 'SponsorBlock: AKTIF',
             toastSbOff: 'SponsorBlock: MATI',
             toastSbUndo: 'Batal lewati {cat}',
@@ -2079,7 +2187,19 @@
             toastMicUnavail: 'Mikrofon tidak tersedia',
             toastMicFail: 'Mikrofon gagal: ',
             toastVocalNoCtx: 'Hapus vokal gagal: AudioContext tidak tersedia',
-            toastVocalCors: 'Hapus vokal gagal pada video ini (CORS/stream)'
+            toastVocalCors: 'Hapus vokal gagal pada video ini (CORS/stream)',
+            bufferBoost: 'Buffer agresif',
+            bufferBoostSub: 'Minta video memuat lebih banyak di awal (preload auto)',
+            remoteSeek: 'Lompat jarak CH+/RED',
+            remoteSeekSub: 'Tombol CH+/CH- atau RED melompat sejauh ini',
+            volBoost: 'Penguat volume (Booster)',
+            volBoostSub: 'Naikkan suara lembut via Web Audio (100% / 125% / 150% / 200%)',
+            hideEnds: 'Sembunyikan end screen',
+            hideEndsSub: 'Buang layar saran di akhir video',
+            hideComments: 'Sembunyikan komentar',
+            hideCommentsSub: 'Buang panel komentar dan entry point-nya',
+            pillarbox: 'Pillarbox video',
+            pillarboxSub: 'Paksa video tetap rasio asli dengan tepi hitam (tidak crop)',
         },
         en: {
             title: 'YouTube mod settings',
@@ -2111,7 +2231,7 @@
             hideSuperSub: 'Clean up donation & Super Chat buttons',
             audioOnly: 'Audio Only Mode (Black Screen)',
             audioOnlySub: 'Blank the screen while audio keeps playing (Key 0)',
-            audioOnlyHint: 'Audio Only \u2022 Press 0 / OK / Back to wake screen',
+            audioOnlyHint: 'Audio Only • Press 0 / OK / Back to wake screen',
             miniProg: 'Mini progress bar + SponsorBlock',
             miniProgSub: 'Thin 2px bottom bar with segment markers',
             cleanWatch: 'Cinema Mode (Clean Watch)',
@@ -2144,7 +2264,7 @@
             diagLogCleared: 'Diagnostic log cleared.',
             coffee: 'Buy Me a Coffee',
             coffeeSub: 'Show support QR code on screen',
-            coffeeHint: 'Scan QR with phone \u2022 Press OK / Back to close',
+            coffeeHint: 'Scan QR with phone • Press OK / Back to close',
             coffeeErr: 'Failed to load QR. Check TV internet connection.',
             memCleanedToast: 'Memory cache cleaned',
             checkUpdate: 'Check for updates',
@@ -2160,8 +2280,8 @@
             shortsShownToast: 'Shorts enabled — reloading...',
             shortsHiddenToast: 'Shorts hidden — reloading...',
             shortsAdSkipped: 'Shorts ad skipped',
-            hint: 'Arrows: select tab/option  \u2022  OK: open/change  \u2022  Back: back',
-            hintBack: 'OK: change  \u00b7  Back: main menu',
+            hint: 'Arrows: select tab/option  •  OK: open/change  •  Back: back',
+            hintBack: 'OK: change  ·  Back: main menu',
             adBlock: 'Block ads',
             adBlockSub: 'Skip video ads and banners',
             sponsor: 'Skip sponsor segments',
@@ -2236,7 +2356,7 @@
             sleepDone: 'Sleep timer: video paused',
             modSummary: 'Open the YouTube Mod settings menu',
             toastSbSegs: 'SponsorBlock: {n} segments',
-            toastSbSkip: 'Skipped {cat} ({sec}s) \u00b7 Rewind: undo',
+            toastSbSkip: 'Skipped {cat} ({sec}s) · Rewind: undo',
             toastSbOn: 'SponsorBlock: ON',
             toastSbOff: 'SponsorBlock: OFF',
             toastSbUndo: 'Undo skip {cat}',
@@ -2252,76 +2372,1129 @@
             toastMicUnavail: 'Microphone unavailable',
             toastMicFail: 'Microphone failed: ',
             toastVocalNoCtx: 'Vocal cut failed: AudioContext unavailable',
-            toastVocalCors: 'Vocal cut failed on this video (CORS/stream)'
+            toastVocalCors: 'Vocal cut failed on this video (CORS/stream)',
+            bufferBoost: 'Aggressive buffering',
+            bufferBoostSub: 'Ask the player to preload further ahead (preload auto)',
+            remoteSeek: 'Remote seek step (CH+/RED)',
+            remoteSeekSub: 'CH+/CH- or RED seeks by this amount',
+            volBoost: 'Volume booster',
+            volBoostSub: 'Boost quiet videos with soft limiter (100% / 125% / 150% / 200%)',
+            hideEnds: 'Hide end screens',
+            hideEndsSub: 'Remove the suggestion overlay at the end of a video',
+            hideComments: 'Hide comments',
+            hideCommentsSub: 'Remove the comment panel and its entry point',
+            pillarbox: 'Pillarbox video',
+            pillarboxSub: 'Keep the original aspect ratio with black bars (no cropping)',
         },
         ms: {
-            tabBlock: 'Sekat', tabPlay: 'Main', tabKaraoke: 'Karaoke', tabLook: 'Paparan', tabShorts: 'Shorts', tabSystem: 'Sistem',
+            title: 'Tetapan YouTube Mod',
+            titleMod: 'Tetapan Mod',
             activeFeatures: 'ciri aktif',
-            adBlock: 'Sekat iklan', adBlockSub: 'Langkau iklan video dan sepanduk',
-            sponsor: 'Langkau segmen penaja', categories: 'Kategori SponsorBlock',
-            hideShop: 'Sembunyikan Beli-belah', hideWatermark: 'Sembunyikan watermark saluran', hideSuper: 'Sembunyikan Super Thanks / Gift',
-            audioOnly: 'Mod Audio Sahaja', miniProg: 'Bar kemajuan mini', cleanWatch: 'Mod Pawagam',
-            menuAccent: 'Warna aksen menu', menuTextSize: 'Saiz teks menu', menuBg: 'Ketelusan menu',
-            menuTextSm: 'Kecil', menuTextMd: 'Sederhana', menuTextLg: 'Besar',
-            accentRed: 'Merah', accentWhite: 'Putih', accentBlue: 'Biru', accentGreen: 'Hijau', accentAmber: 'Amber',
-            plainLrcSpeed: 'Kelajuan skrol lirik biasa', spdSlow: 'Perlahan', spdNormal: 'Normal', spdFast: 'Laju',
-            perfMode: 'Mod prestasi', perfEco: 'Jimat Kuasa', perfFast: 'Responsif',
-            clock: 'Jam digital', dim: 'Malapkan skrin', language: 'Bahasa', reset: 'Set semula', close: 'Tutup',
-            hint: 'Anak panah: pilih tab/pilihan  \u2022  OK: buka/ubah  \u2022  Kembali: kembali',
-            back: 'Kembali', off: 'MATI'
+            tabBlock: 'Sekat',
+            tabPlay: 'Main',
+            tabKaraoke: 'Karaoke',
+            tabLook: 'Paparan',
+            tabShorts: 'Shorts',
+            tabSystem: 'Sistem',
+            menuTextSize: 'Saiz teks menu',
+            menuTextSizeSub: 'Saiz tulisan dalam panel menu mod',
+            menuTextSm: 'Kecil',
+            menuTextMd: 'Sederhana',
+            menuTextLg: 'Besar',
+            menuBg: 'Ketelusan menu',
+            menuBgSub: 'Tukar latar panel mod (Glass / Solid / Gelap Pekat)',
+            menuBgGlass: 'Glass',
+            menuBgSolid: 'Solid',
+            menuBgOpaque: 'Gelap Pekat',
+            fadeFx: 'Kesan pudar lembut',
+            fadeFxSub: 'Peralihan lembut semasa menu dan toast muncul/hilang',
+            hideShop: 'Sembunyikan beli-belah / produk',
+            hideShopSub: 'Buang kad beli-belah & pautan produk dalam video',
+            hideWatermark: 'Sembunyikan watermark saluran',
+            hideWatermarkSub: 'Buang logo kecil / lencana langgan di penjuru video',
+            hideSuper: 'Sembunyikan Super Thanks / Gift',
+            hideSuperSub: 'Bersihkan butang derma & Super Chat di skrin main',
+            audioOnly: 'Mod Audio Sahaja (Skrin Hitam)',
+            audioOnlySub: 'Matikan paparan video semasa mendengar muzik (Kunci 0)',
+            audioOnlyHint: 'Audio Only • Tekan 0 / OK / Kembali untuk hidupkan skrin',
+            miniProg: 'Bar kemajuan mini + SponsorBlock',
+            miniProgSub: 'Garis nipis 2px di bawah skrin dengan penanda segmen',
+            cleanWatch: 'Mod Pawagam (Clean Watch)',
+            cleanWatchSub: 'Sembunyikan overlay tajuk, kad maklumat & chat langsung',
+            menuAccent: 'Warna aksen menu',
+            menuAccentSub: 'Warna penunjuk tab aktif & suis togol',
+            accentRed: 'Merah',
+            accentWhite: 'Putih',
+            accentBlue: 'Biru',
+            accentGreen: 'Hijau',
+            accentAmber: 'Amber',
+            plainLrcSpeed: 'Kelajuan skrol lirik biasa',
+            plainLrcSpeedSub: 'Untuk lirik LRCLIB tanpa cap masa',
+            spdSlow: 'Perlahan',
+            spdNormal: 'Normal',
+            spdFast: 'Laju',
+            perfMode: 'Mod prestasi',
+            perfModeSub: 'Selang semakan untuk TV lama vs baru',
+            perfEco: 'Jimat Kuasa',
+            perfFast: 'Responsif',
+            memClean: 'Mod penjimat memori',
+            memCleanSub: 'Bersihkan nod DOM tersembunyi & cache secara berkala (Tizen 5.0+)',
+            memCleanRun: 'Bersihkan memori sekarang',
+            memCleanRunSub: 'Kosongkan cache imej & memori sementara',
+            diagLog: 'Log Diagnostik',
+            diagLogSub: 'Papar ralat scheduler/runtime terkini',
+            diagLogEmpty: 'Tiada ralat direkodkan.',
+            diagLogClear: 'Padam Log Diagnostik',
+            diagLogClearSub: 'Kosongkan memori log ralat',
+            diagLogCleared: 'Log diagnostik dikosongkan.',
+            coffee: 'Traktir Kopi',
+            coffeeSub: 'Papar kod QR sokongan Buy Me a Coffee',
+            coffeeHint: 'Imbas QR dengan telefon • Tekan OK / Kembali untuk tutup',
+            coffeeErr: 'Gagal memuatkan QR. Semak sambungan internet TV.',
+            memCleanedToast: 'Cache memori dibersihkan',
+            checkUpdate: 'Semak versi terbaru',
+            checkUpdateSub: 'Semak rilis terbaru di GitHub arifstia/youtube-mod-rust',
+            updateChecking: 'Menyemak kemas kini...',
+            updateAvail: 'Kemas kini tersedia: v{ver} (terpasang v{cur})',
+            updateLatest: 'Sudah versi terbaru (v{cur})',
+            updateFail: 'Gagal menyemak kemas kini',
+            shortsShow: 'Tunjukkan Shorts',
+            shortsShowSub: 'Muat semula aplikasi secara automatik apabila ditukar',
+            shortsAdBlock: 'Sekat iklan Shorts',
+            shortsAdBlockSub: 'Langkau automatik iklan Bersponsor dalam Shorts',
+            shortsShownToast: 'Shorts aktif — memuat semula...',
+            shortsHiddenToast: 'Shorts disembunyikan — memuat semula...',
+            shortsAdSkipped: 'Iklan Shorts dilangkau',
+            hint: 'Anak panah: pilih tab/pilihan  •  OK: buka/ubah  •  Kembali: kembali',
+            hintBack: 'OK: ubah  ·  Kembali: menu utama',
+            adBlock: 'Sekat iklan',
+            adBlockSub: 'Langkau iklan video dan sepanduk',
+            sponsor: 'Langkau segmen penaja',
+            sbSub: 'Lompati promosi di dalam video',
+            categories: 'Kategori',
+            catSub: 'kategori aktif',
+            segmentsNow: 'Segmen aktif',
+            category: 'Kategori: ',
+            back: 'Kembali',
+            clock: 'Jam digital',
+            clockSub: 'Jam di penjuru kanan atas',
+            karaoke: 'Mod karaoke',
+            karaokeSub: 'Papar lirik tersinkron',
+            sync: 'Sinkron lirik',
+            syncSub: 'Geser lirik karaoke (per video)',
+            seconds: 'saat',
+            mic: 'Mikrofon',
+            micSub: 'Suara mikrofon ke pembesar suara TV',
+            micVol: 'Volum mikrofon',
+            micVolSub: 'Tahap suara mikrofon',
+            micEcho: 'Gema mikrofon',
+            micEchoSub: 'Tambah kesan gema halus pada mic',
+            vocal: 'Buang vokal',
+            vocalSub: 'Buang vokal tengah lagu',
+            vocalStr: 'Kekuatan vokal',
+            vocalStrSub: 'Tahap peredaman vokal tengah',
+            vocalMode: 'Mod hapus vokal',
+            vocalModeSub: 'Seimbang, Agresif, atau Total (L-R)',
+            vocalModeBalanced: 'Seimbang',
+            vocalModeAggressive: 'Agresif',
+            vocalModeTotal: 'Total',
+            lrcRetry: 'Muat semula lirik (1)',
+            lrcRetrySub: 'Cari semula lirik video semasa · pintasan kekunci 1',
+            lrcSize: 'Saiz lirik',
+            lrcSizeSub: 'Saiz teks lirik karaoke',
+            sizeSmall: 'Kecil',
+            sizeMedium: 'Sederhana',
+            sizeLarge: 'Besar',
+            dim: 'Malapkan skrin',
+            dimSub: 'Gelapkan video (selamat untuk OLED)',
+            auto: 'Auto',
+            quality: 'Kualiti video',
+            qualitySub: 'Kunci resolusi strim',
+            subtitles: 'Sari kata',
+            subsSub: 'Teks sari kata video',
+            subsUnavailable: 'Sari kata tidak tersedia untuk video ini',
+            autoplay: 'Autoplay seterusnya',
+            autoplaySub: 'Main video seterusnya secara automatik',
+            speed: 'Kelajuan main',
+            speedSub: 'Kelajuan main video',
+            sleep: 'Pemasa tidur',
+            sleepSub: 'Jeda automatik selepas tempoh tertentu',
+            language: 'Bahasa',
+            thumbQuality: 'Kualiti thumbnail',
+            thumbQualitySub: 'Resolusi imej video',
+            langSub: 'Bahasa menu tetapan',
+            reset: 'Set semula tetapan',
+            resetSub: 'Padam semua tetapan mod',
+            resetConfirm: 'Tekan OK lagi dalam 5 saat untuk set semula semua tetapan',
+            close: 'Tutup',
+            closeSub: 'Tutup menu dan kembali ke video',
+            openShorts: 'Buka Shorts (Uji)',
+            openShortsSub: 'Navigasi terus ke #/shorts',
+            shortsDiag: 'Info Diagnostik',
+            shortsOpening: 'Membuka #/shorts...',
+            shortsFailed: 'Gagal membuka #/shorts',
+            on: 'HIDUP',
+            off: 'MATI',
+            segments: 'segmen',
+            minutes: 'min',
+            resetDone: 'Tetapan ditetapkan semula',
+            sleepDone: 'Pemasa tidur: video dijeda',
+            modSummary: 'Buka menu tetapan YouTube Mod',
+            toastSbSegs: 'SponsorBlock: {n} segmen',
+            toastSbSkip: 'Langkau {cat} ({sec} saat) · Rewind: batal',
+            toastSbOn: 'SponsorBlock: HIDUP',
+            toastSbOff: 'SponsorBlock: MATI',
+            toastSbUndo: 'Batal langkau {cat}',
+            toastReload: 'Memuat semula...',
+            toastClockOn: 'Jam: HIDUP',
+            toastClockOff: 'Jam: MATI',
+            toastLrcReload: 'Memuat semula lirik...',
+            toastLrcSearching: 'Mencari lirik...',
+            toastLrcNotFound: 'Lirik tidak ditemui',
+            toastLrcNoTitle: 'Tajuk video belum terbaca',
+            toastLrcFail: 'Gagal memuatkan lirik',
+            toastLrcRetry: ' (cuba semula...)',
+            toastMicUnavail: 'Mikrofon tidak tersedia',
+            toastMicFail: 'Mikrofon gagal: ',
+            toastVocalNoCtx: 'Hapus vokal gagal: AudioContext tidak tersedia',
+            toastVocalCors: 'Hapus vokal gagal pada video ini (CORS/strim)',
+            bufferBoost: 'Buffer agresif',
+            bufferBoostSub: 'Minta video memuatkan lebih banyak di awal (preload auto)',
+            remoteSeek: 'Lompatan CH+/RED',
+            remoteSeekSub: 'Butang CH+/CH- atau RED melompat sejauh ini',
+            volBoost: 'Penguat suara (Booster)',
+            volBoostSub: 'Naikkan suara perlahan melalui Web Audio (100% / 125% / 150% / 200%)',
+            hideEnds: 'Sembunyikan end screen',
+            hideEndsSub: 'Buang skrin cadangan di hujung video',
+            hideComments: 'Sembunyikan komen',
+            hideCommentsSub: 'Buang panel komen dan pintu masuknya',
+            pillarbox: 'Pillarbox video',
+            pillarboxSub: 'Paksa video kekal nisbah asal dengan tepi hitam (tiada crop)',
         },
         es: {
-            tabBlock: 'Bloquear', tabPlay: 'Reproducir', tabKaraoke: 'Karaoke', tabLook: 'Aspecto', tabShorts: 'Shorts', tabSystem: 'Sistema',
+            title: 'Ajustes de YouTube Mod',
+            titleMod: 'Ajustes del Mod',
             activeFeatures: 'funciones activas',
-            adBlock: 'Bloquear anuncios', adBlockSub: 'Omitir anuncios y banners',
-            sponsor: 'Omitir patrocinadores', categories: 'Categor\u00edas SponsorBlock',
-            hideShop: 'Ocultar Tienda', hideWatermark: 'Ocultar marca de agua', hideSuper: 'Ocultar Super Thanks / Gift',
-            audioOnly: 'Solo Audio (Pantalla Negra)', miniProg: 'Barra mini de progreso', cleanWatch: 'Modo Cine',
-            menuAccent: 'Color de acento', menuTextSize: 'Tama\u00f1o de texto', menuBg: 'Transparencia del men\u00fa',
-            menuTextSm: 'Peque\u00f1o', menuTextMd: 'Medio', menuTextLg: 'Grande',
-            accentRed: 'Rojo', accentWhite: 'Blanco', accentBlue: 'Azul', accentGreen: 'Verde', accentAmber: '\u00c1mbar',
-            plainLrcSpeed: 'Velocidad letras simples', spdSlow: 'Lento', spdNormal: 'Normal', spdFast: 'R\u00e1pido',
-            perfMode: 'Modo rendimiento', perfEco: 'Ahorro', perfFast: 'Responsivo',
-            clock: 'Reloj digital', dim: 'Atenuar pantalla', language: 'Idioma', reset: 'Restablecer', close: 'Cerrar',
-            hint: 'Flechas: elegir  \u2022  OK: abrir/cambiar  \u2022  Atr\u00e1s: volver',
-            back: 'Atr\u00e1s', off: 'OFF'
+            tabBlock: 'Bloqueo',
+            tabPlay: 'Reproducción',
+            tabKaraoke: 'Karaoke',
+            tabLook: 'Aspecto',
+            tabShorts: 'Shorts',
+            tabSystem: 'Sistema',
+            menuTextSize: 'Tamaño del texto',
+            menuTextSizeSub: 'Tamaño de letra dentro del panel del mod',
+            menuTextSm: 'Pequeño',
+            menuTextMd: 'Medio',
+            menuTextLg: 'Grande',
+            menuBg: 'Transparencia del menú',
+            menuBgSub: 'Cambiar el fondo del panel (Glass / Solid / Oscuro total)',
+            menuBgGlass: 'Glass',
+            menuBgSolid: 'Solid',
+            menuBgOpaque: 'Oscuro total',
+            fadeFx: 'Efectos de fundido suaves',
+            fadeFxSub: 'Transiciones suaves al abrir/cerrar el menú y los avisos',
+            hideShop: 'Ocultar compras / productos',
+            hideShopSub: 'Quitar tarjetas de compra y enlaces de producto del video',
+            hideWatermark: 'Ocultar marca de agua del canal',
+            hideWatermarkSub: 'Quitar el logo pequeño / botón de suscripción de la esquina',
+            hideSuper: 'Ocultar Super Thanks / Gift',
+            hideSuperSub: 'Limpiar botones de donación y Super Chat del reproductor',
+            audioOnly: 'Solo audio (pantalla negra)',
+            audioOnlySub: 'Apaga la imagen mientras el audio sigue sonando (tecla 0)',
+            audioOnlyHint: 'Solo audio • Pulsa 0 / OK / Atrás para encender la pantalla',
+            miniProg: 'Barra mini + SponsorBlock',
+            miniProgSub: 'Línea fina de 2px abajo con marcas de segmentos',
+            cleanWatch: 'Modo cine (Clean Watch)',
+            cleanWatchSub: 'Ocultar título, tarjetas de información y chat en vivo',
+            menuAccent: 'Color de acento del menú',
+            menuAccentSub: 'Color del indicador de pestaña activa y de los interruptores',
+            accentRed: 'Rojo',
+            accentWhite: 'Blanco',
+            accentBlue: 'Azul',
+            accentGreen: 'Verde',
+            accentAmber: 'Ámbar',
+            plainLrcSpeed: 'Velocidad de letras sin sincronía',
+            plainLrcSpeedSub: 'Para letras de LRCLIB sin marcas de tiempo',
+            spdSlow: 'Lento',
+            spdNormal: 'Normal',
+            spdFast: 'Rápido',
+            perfMode: 'Modo rendimiento',
+            perfModeSub: 'Intervalo de sondeo para TVs antiguos o nuevos',
+            perfEco: 'Ahorro de energía',
+            perfFast: 'Responsivo',
+            memClean: 'Modo ahorro de memoria',
+            memCleanSub: 'Limpia nodos DOM ocultos y caché con regularidad (Tizen 5.0+)',
+            memCleanRun: 'Limpiar memoria ahora',
+            memCleanRunSub: 'Vaciar caché de imágenes y memoria temporal',
+            diagLog: 'Registro de diagnóstico',
+            diagLogSub: 'Muestra los últimos errores del planificador/runtime',
+            diagLogEmpty: 'No hay errores registrados.',
+            diagLogClear: 'Borrar registro de diagnóstico',
+            diagLogClearSub: 'Vaciar el búfer de errores en memoria',
+            diagLogCleared: 'Registro de diagnóstico borrado.',
+            coffee: 'Invítame un café',
+            coffeeSub: 'Mostrar código QR de apoyo Buy Me a Coffee',
+            coffeeHint: 'Escanea el QR con el móvil • Pulsa OK / Atrás para cerrar',
+            coffeeErr: 'No se pudo cargar el QR. Revisa la conexión a internet del TV.',
+            memCleanedToast: 'Caché de memoria limpiada',
+            checkUpdate: 'Buscar actualizaciones',
+            checkUpdateSub: 'Comprobar la última versión en GitHub arifstia/youtube-mod-rust',
+            updateChecking: 'Buscando actualizaciones...',
+            updateAvail: 'Actualización disponible: v{ver} (instalada v{cur})',
+            updateLatest: 'Ya está actualizado (v{cur})',
+            updateFail: 'No se pudo comprobar la actualización',
+            shortsShow: 'Mostrar Shorts',
+            shortsShowSub: 'Recarga la app automáticamente al cambiar',
+            shortsAdBlock: 'Bloquear anuncios de Shorts',
+            shortsAdBlockSub: 'Saltar automáticamente anuncios Patrocinados dentro de Shorts',
+            shortsShownToast: 'Shorts activado — recargando...',
+            shortsHiddenToast: 'Shorts oculto — recargando...',
+            shortsAdSkipped: 'Anuncio de Shorts saltado',
+            hint: 'Flechas: elegir pestaña/opción  •  OK: abrir/cambiar  •  Atrás: volver',
+            hintBack: 'OK: cambiar  ·  Atrás: menú principal',
+            adBlock: 'Bloquear anuncios',
+            adBlockSub: 'Saltar anuncios de video y banners',
+            sponsor: 'Saltar segmentos de patrocinio',
+            sbSub: 'Saltar promociones dentro del video',
+            categories: 'Categorías',
+            catSub: 'categorías activas',
+            segmentsNow: 'Segmentos activos',
+            category: 'Categoría: ',
+            back: 'Atrás',
+            clock: 'Reloj digital',
+            clockSub: 'Reloj en la esquina superior derecha',
+            karaoke: 'Modo karaoke',
+            karaokeSub: 'Mostrar letras sincronizadas',
+            sync: 'Sincronía de letras',
+            syncSub: 'Ajustar letras del karaoke (por video)',
+            seconds: 's',
+            mic: 'Micrófono',
+            micSub: 'Audio del micrófono a los altavoces del TV',
+            micVol: 'Volumen del micrófono',
+            micVolSub: 'Nivel de audio del micrófono',
+            micEcho: 'Eco del micrófono',
+            micEchoSub: 'Añadir un eco sutil al micrófono',
+            vocal: 'Quitar voz',
+            vocalSub: 'Eliminar la voz central de la canción',
+            vocalStr: 'Fuerza de la voz',
+            vocalStrSub: 'Cantidad de reducción de voz central',
+            vocalMode: 'Modo de corte de voz',
+            vocalModeSub: 'Equilibrado, Agresivo o Total (L-R)',
+            vocalModeBalanced: 'Equilibrado',
+            vocalModeAggressive: 'Agresivo',
+            vocalModeTotal: 'Total',
+            lrcRetry: 'Recargar letras (1)',
+            lrcRetrySub: 'Volver a buscar letras del video actual · atajo tecla 1',
+            lrcSize: 'Tamaño de letras',
+            lrcSizeSub: 'Tamaño del texto de letras del karaoke',
+            sizeSmall: 'Pequeño',
+            sizeMedium: 'Medio',
+            sizeLarge: 'Grande',
+            dim: 'Atenuar pantalla',
+            dimSub: 'Oscurecer el video (apto para OLED)',
+            auto: 'Auto',
+            quality: 'Calidad de video',
+            qualitySub: 'Bloquear la resolución del stream',
+            subtitles: 'Subtítulos',
+            subsSub: 'Texto de subtítulos del video',
+            subsUnavailable: 'No hay subtítulos disponibles para este video',
+            autoplay: 'Autoplay siguiente',
+            autoplaySub: 'Reproducir el siguiente video automáticamente',
+            speed: 'Velocidad de reproducción',
+            speedSub: 'Velocidad del video',
+            sleep: 'Temporizador de apagado',
+            sleepSub: 'Pausa automática tras un tiempo',
+            language: 'Idioma',
+            thumbQuality: 'Calidad de miniaturas',
+            thumbQualitySub: 'Resolución de las miniaturas',
+            langSub: 'Idioma del menú de ajustes',
+            reset: 'Restablecer ajustes',
+            resetSub: 'Borrar todos los ajustes del mod',
+            resetConfirm: 'Pulsa OK otra vez en 5s para restablecer todo',
+            close: 'Cerrar',
+            closeSub: 'Cerrar el menú y volver al video',
+            openShorts: 'Abrir Shorts (prueba)',
+            openShortsSub: 'Ir directamente a #/shorts',
+            shortsDiag: 'Info de diagnóstico',
+            shortsOpening: 'Abriendo #/shorts...',
+            shortsFailed: 'No se pudo abrir #/shorts',
+            on: 'ON',
+            off: 'OFF',
+            segments: 'segmentos',
+            minutes: 'min',
+            resetDone: 'Ajustes restablecidos',
+            sleepDone: 'Temporizador: video en pausa',
+            modSummary: 'Abrir el menú de ajustes de YouTube Mod',
+            toastSbSegs: 'SponsorBlock: {n} segmentos',
+            toastSbSkip: 'Saltado {cat} ({sec}s) · Rewind: deshacer',
+            toastSbOn: 'SponsorBlock: ON',
+            toastSbOff: 'SponsorBlock: OFF',
+            toastSbUndo: 'Deshacer salto {cat}',
+            toastReload: 'Recargando...',
+            toastClockOn: 'Reloj: ON',
+            toastClockOff: 'Reloj: OFF',
+            toastLrcReload: 'Recargando letras...',
+            toastLrcSearching: 'Buscando letras...',
+            toastLrcNotFound: 'Letras no encontradas',
+            toastLrcNoTitle: 'El título del video aún no está listo',
+            toastLrcFail: 'No se pudieron cargar las letras',
+            toastLrcRetry: ' (reintentando...)',
+            toastMicUnavail: 'Micrófono no disponible',
+            toastMicFail: 'Fallo del micrófono: ',
+            toastVocalNoCtx: 'Fallo al quitar voz: AudioContext no disponible',
+            toastVocalCors: 'Fallo al quitar voz en este video (CORS/stream)',
+            bufferBoost: 'Búfer agresivo',
+            bufferBoostSub: 'Pedir al reproductor precargar más adelante (preload auto)',
+            remoteSeek: 'Salto del mando (CH+/RED)',
+            remoteSeekSub: 'CH+/CH- o RED salta esta cantidad',
+            volBoost: 'Amplificador de volumen',
+            volBoostSub: 'Sube vídeos bajos con limitador suave (100% / 125% / 150% / 200%)',
+            hideEnds: 'Ocultar pantallas finales',
+            hideEndsSub: 'Quitar la sugerencia del final del video',
+            hideComments: 'Ocultar comentarios',
+            hideCommentsSub: 'Quitar el panel de comentarios y su acceso',
+            pillarbox: 'Video con barras (pillarbox)',
+            pillarboxSub: 'Mantener la proporción original con barras negras (sin recorte)',
         },
         ja: {
-            tabBlock: '\u30d6\u30ed\u30c3\u30af', tabPlay: '\u518d\u751f', tabKaraoke: '\u30ab\u30e9\u30aa\u30b1', tabLook: '\u8868\u793a', tabShorts: 'Shorts', tabSystem: '\u30b7\u30b9\u30c6\u30e0',
-            activeFeatures: '\u6a5f\u80fd\u6709\u52b9',
-            adBlock: '\u5e83\u544a\u30d6\u30ed\u30c3\u30af', adBlockSub: '\u52d5\u753b\u5e83\u544a\u3092\u30b9\u30ad\u30c3\u30d7',
-            sponsor: '\u30b9\u30dd\u30f3\u30b5\u30fc\u30b9\u30ad\u30c3\u30d7', categories: 'SponsorBlock\u30ab\u30c6\u30b4\u30ea',
-            hideShop: '\u30b7\u30e7\u30c3\u30d4\u30f3\u30b0\u975e\u8868\u793a', hideWatermark: '\u900f\u304b\u3057\u975e\u8868\u793a', hideSuper: 'Super Thanks/Gift\u975e\u8868\u793a',
-            audioOnly: '\u97f3\u58f0\u306e\u307f\uff08\u9ed2\u753b\u9762\uff09', miniProg: '\u30df\u30cb\u9032\u884c\u30d0\u30fc', cleanWatch: '\u30b7\u30cd\u30de\u30e2\u30fc\u30c9',
-            menuAccent: '\u30a2\u30af\u30bb\u30f3\u30c8\u30ab\u30e9\u30fc', menuTextSize: '\u30e1\u30cb\u30e5\u30fc\u6587\u5b57\u30b5\u30a4\u30ba', menuBg: '\u30e1\u30cb\u30e5\u30fc\u900f\u904e\u5ea6',
-            menuTextSm: '\u5c0f', menuTextMd: '\u4e2d', menuTextLg: '\u5927',
-            accentRed: '\u8d64', accentWhite: '\u767d', accentBlue: '\u9752', accentGreen: '\u7dd1', accentAmber: '\u7425\u73c0',
-            plainLrcSpeed: '\u6b4c\u8a5e\u30b9\u30af\u30ed\u30fc\u30eb\u901f\u5ea6', spdSlow: '\u9045\u3044', spdNormal: '\u6a19\u6e96', spdFast: '\u901f\u3044',
-            perfMode: '\u30d1\u30d5\u30a9\u30fc\u30de\u30f3\u30b9', perfEco: '\u7701\u96fb\u529b', perfFast: '\u9ad8\u901f',
-            clock: '\u30c7\u30b8\u30bf\u30eb\u6642\u8a08', dim: '\u753b\u9762\u6e1b\u5149', language: '\u8a00\u8a9e', reset: '\u30ea\u30bb\u30c3\u30c8', close: '\u9589\u3058\u308b',
-            hint: '\u77e2\u5370: \u9078\u629e  \u2022  OK: \u958b\u304f/\u5909\u66f4  \u2022  \u623b\u308b: \u623b\u308b',
-            back: '\u623b\u308b', off: 'OFF'
+            title: 'YouTube Mod 設定',
+            titleMod: 'Mod 設定',
+            activeFeatures: '有効機能',
+            tabBlock: 'ブロック',
+            tabPlay: '再生',
+            tabKaraoke: 'カラオケ',
+            tabLook: '表示',
+            tabShorts: 'Shorts',
+            tabSystem: 'システム',
+            menuTextSize: 'メニュー文字サイズ',
+            menuTextSizeSub: 'Mod パネル内の文字サイズ',
+            menuTextSm: '小',
+            menuTextMd: '中',
+            menuTextLg: '大',
+            menuBg: 'メニュー透過度',
+            menuBgSub: 'パネル背景を変更 (Glass / Solid / 漆黒)',
+            menuBgGlass: 'Glass',
+            menuBgSolid: 'Solid',
+            menuBgOpaque: '漆黒',
+            fadeFx: 'フェード効果',
+            fadeFxSub: 'メニューとトーストの開閉を滑らかに',
+            hideShop: 'ショッピング / 商品を非表示',
+            hideShopSub: '動画内のショッピングカードと商品リンクを削除',
+            hideWatermark: 'チャンネル透かしを非表示',
+            hideWatermarkSub: '隅の小さなロゴ / 登録バッジを削除',
+            hideSuper: 'Super Thanks / Gift を非表示',
+            hideSuperSub: '再生画面の寄付ボタンと Super Chat を整理',
+            audioOnly: '音声のみ（黒画面）',
+            audioOnlySub: '音声再生のまま画面を暗転（キー 0）',
+            audioOnlyHint: '音声のみ • 0 / OK / 戻る で画面を点灯',
+            miniProg: 'ミニ進行バー + SponsorBlock',
+            miniProgSub: '画面下の2pxラインにセグメント表示',
+            cleanWatch: 'シネマモード（クリーン視聴）',
+            cleanWatchSub: 'タイトル・情報カード・ライブチャットを隠す',
+            menuAccent: 'アクセントカラー',
+            menuAccentSub: 'アクティブタブとトグルの色',
+            accentRed: '赤',
+            accentWhite: '白',
+            accentBlue: '青',
+            accentGreen: '緑',
+            accentAmber: '琥珀',
+            plainLrcSpeed: '歌詞スクロール速度',
+            plainLrcSpeedSub: 'タイムスタンプなしの LRCLIB 歌詞用',
+            spdSlow: '遅い',
+            spdNormal: '標準',
+            spdFast: '速い',
+            perfMode: 'パフォーマンスモード',
+            perfModeSub: '旧型/新型 TV のポーリング間隔',
+            perfEco: '省電力',
+            perfFast: '高速',
+            memClean: 'メモリ節約モード',
+            memCleanSub: '隠れた DOM とキャッシュを定期的に整理 (Tizen 5.0+)',
+            memCleanRun: '今すぐメモリを整理',
+            memCleanRunSub: '画像キャッシュと一時メモリを解放',
+            diagLog: '診断ログ',
+            diagLogSub: '最新のスケジューラ/実行時エラーを表示',
+            diagLogEmpty: 'エラーは記録されていません。',
+            diagLogClear: '診断ログを消去',
+            diagLogClearSub: 'メモリ内のエラーバッファを消去',
+            diagLogCleared: '診断ログを消去しました。',
+            coffee: 'コーヒーを奢る',
+            coffeeSub: 'Buy Me a Coffee の支援 QR を表示',
+            coffeeHint: 'スマホで QR をスキャン • OK / 戻る で閉じる',
+            coffeeErr: 'QR を読み込めません。TV のインターネット接続を確認してください。',
+            memCleanedToast: 'メモリキャッシュを整理しました',
+            checkUpdate: '更新を確認',
+            checkUpdateSub: 'GitHub arifstia/youtube-mod-rust の最新リリースを確認',
+            updateChecking: '更新を確認中...',
+            updateAvail: '更新あり: v{ver} (現在 v{cur})',
+            updateLatest: '最新です (v{cur})',
+            updateFail: '更新の確認に失敗しました',
+            shortsShow: 'Shorts を表示',
+            shortsShowSub: '切り替えるとアプリを自動再読み込み',
+            shortsAdBlock: 'Shorts 広告をブロック',
+            shortsAdBlockSub: 'Shorts 内のスポンサー広告を自動スキップ',
+            shortsShownToast: 'Shorts 有効 — 再読み込み中...',
+            shortsHiddenToast: 'Shorts 非表示 — 再読み込み中...',
+            shortsAdSkipped: 'Shorts 広告をスキップ',
+            hint: '矢印: タブ/項目を選択  •  OK: 開く/変更  •  戻る: 戻る',
+            hintBack: 'OK: 変更  ·  戻る: メインメニュー',
+            adBlock: '広告ブロック',
+            adBlockSub: '動画広告とバナーをスキップ',
+            sponsor: 'スポンサー区間をスキップ',
+            sbSub: '動画内の宣伝を飛ばす',
+            categories: 'カテゴリ',
+            catSub: '有効カテゴリ',
+            segmentsNow: '有効セグメント',
+            category: 'カテゴリ: ',
+            back: '戻る',
+            clock: 'デジタル時計',
+            clockSub: '右上の時計',
+            karaoke: 'カラオケモード',
+            karaokeSub: '同期歌詞を表示',
+            sync: '歌詞同期',
+            syncSub: 'カラオケ歌詞を調整（動画ごと）',
+            seconds: '秒',
+            mic: 'マイク',
+            micSub: 'マイク音声を TV スピーカーへ',
+            micVol: 'マイク音量',
+            micVolSub: 'マイク音声のレベル',
+            micEcho: 'マイクエコー',
+            micEchoSub: 'マイクに控えめなエコーを追加',
+            vocal: 'ボーカル除去',
+            vocalSub: '曲の中央ボーカルを除去',
+            vocalStr: 'ボーカル強度',
+            vocalStrSub: '中央ボーカルの低減量',
+            vocalMode: 'ボーカル除去モード',
+            vocalModeSub: 'バランス / 強力 / 完全 (L-R)',
+            vocalModeBalanced: 'バランス',
+            vocalModeAggressive: '強力',
+            vocalModeTotal: '完全',
+            lrcRetry: '歌詞を再読み込み (1)',
+            lrcRetrySub: '現在の動画の歌詞を再取得 · キー 1',
+            lrcSize: '歌詞サイズ',
+            lrcSizeSub: 'カラオケ歌詞の文字サイズ',
+            sizeSmall: '小',
+            sizeMedium: '中',
+            sizeLarge: '大',
+            dim: '画面減光',
+            dimSub: '動画を暗くする（OLED 向け）',
+            auto: '自動',
+            quality: '動画品質',
+            qualitySub: 'ストリーム解像度を固定',
+            subtitles: '字幕',
+            subsSub: '動画の字幕テキスト',
+            subsUnavailable: 'この動画には字幕がありません',
+            autoplay: '次の動画を自動再生',
+            autoplaySub: '次の動画を自動で再生',
+            speed: '再生速度',
+            speedSub: '動画の再生速度',
+            sleep: 'スリープタイマー',
+            sleepSub: '指定時間後に自動で一時停止',
+            language: '言語',
+            thumbQuality: 'サムネイル品質',
+            thumbQualitySub: 'サムネイル画像の解像度',
+            langSub: '設定メニューの言語',
+            reset: '設定をリセット',
+            resetSub: 'Mod の全設定を消去',
+            resetConfirm: '5秒以内に OK をもう一度押すと全設定をリセット',
+            close: '閉じる',
+            closeSub: 'メニューを閉じて動画へ戻る',
+            openShorts: 'Shorts を開く（テスト）',
+            openShortsSub: '#/shorts へ直接移動',
+            shortsDiag: '診断情報',
+            shortsOpening: '#/shorts を開いています...',
+            shortsFailed: '#/shorts を開けませんでした',
+            on: 'ON',
+            off: 'OFF',
+            segments: '区間',
+            minutes: '分',
+            resetDone: '設定をリセットしました',
+            sleepDone: 'スリープタイマー: 一時停止',
+            modSummary: 'YouTube Mod 設定メニューを開く',
+            toastSbSegs: 'SponsorBlock: {n} 区間',
+            toastSbSkip: '{cat} をスキップ ({sec}秒) · Rewind: 元に戻す',
+            toastSbOn: 'SponsorBlock: ON',
+            toastSbOff: 'SponsorBlock: OFF',
+            toastSbUndo: 'スキップ取消 {cat}',
+            toastReload: '再読み込み中...',
+            toastClockOn: '時計: ON',
+            toastClockOff: '時計: OFF',
+            toastLrcReload: '歌詞を再読み込み中...',
+            toastLrcSearching: '歌詞を検索中...',
+            toastLrcNotFound: '歌詞が見つかりません',
+            toastLrcNoTitle: '動画タイトルがまだ取得できていません',
+            toastLrcFail: '歌詞の読み込みに失敗しました',
+            toastLrcRetry: ' (再試行中...)',
+            toastMicUnavail: 'マイクが利用できません',
+            toastMicFail: 'マイク失敗: ',
+            toastVocalNoCtx: 'ボーカル除去失敗: AudioContext が利用できません',
+            toastVocalCors: 'この動画ではボーカル除去に失敗しました (CORS/ストリーム)',
+            bufferBoost: '積極バッファリング',
+            bufferBoostSub: 'より先まで読み込むよう要求 (preload auto)',
+            remoteSeek: 'リモコン早送り幅 (CH+/RED)',
+            remoteSeekSub: 'CH+/CH- または RED でこの秒数だけ移動',
+            volBoost: '音量ブースト',
+            volBoostSub: '小さい音をWeb Audioで増幅 (100% / 125% / 150% / 200%)',
+            hideEnds: 'エンド画面を非表示',
+            hideEndsSub: '動画末尾の提案オーバーレイを削除',
+            hideComments: 'コメントを非表示',
+            hideCommentsSub: 'コメントパネルと入口を削除',
+            pillarbox: 'ピラーボックス表示',
+            pillarboxSub: '黒帯付きで元の縦横比を維持（切れない）',
         },
         ar: {
-            title: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a YouTube Mod', titleMod: 'MOD', activeFeatures: '\u0645\u064a\u0632\u0629 \u0645\u0641\u0639\u0644\u0629',
-            tabBlock: '\u0627\u0644\u062d\u0638\u0631', tabPlay: '\u0627\u0644\u062a\u0634\u063a\u064a\u0644', tabKaraoke: '\u0643\u0627\u0631\u064a\u0648\u0643\u064a', tabLook: '\u0627\u0644\u0645\u0638\u0647\u0631', tabShorts: 'Shorts', tabSystem: '\u0627\u0644\u0646\u0638\u0627\u0645',
-            adBlock: '\u062d\u0638\u0631 \u0627\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062a', adBlockSub: '\u062a\u062e\u0637\u064a \u0625\u0639\u0644\u0627\u0646\u0627\u062a \u0627\u0644\u0641\u064a\u062f\u064a\u0648',
-            sponsor: '\u062a\u062e\u0637\u064a \u0627\u0644\u0631\u0639\u0627\u0629', categories: '\u0641\u0626\u0627\u062a SponsorBlock',
-            hideShop: '\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u062a\u0633\u0648\u0642', hideWatermark: '\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0645\u0627\u0626\u064a\u0629', hideSuper: '\u0625\u062e\u0641\u0627\u0621 Super Thanks/Gift',
-            subtitles: '\u0627\u0644\u062a\u0631\u062c\u0645\u0629', subsUnavailable: '\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u0631\u062c\u0645\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0641\u064a\u062f\u064a\u0648',
-            audioOnly: '\u0635\u0648\u062a \u0641\u0642\u0637 (\u0634\u0627\u0634\u0629 \u0633\u0648\u062f\u0627\u0621)', miniProg: '\u0634\u0631\u064a\u0637 \u0627\u0644\u062a\u0642\u062f\u0645 \u0627\u0644\u0645\u0635\u063a\u0631', cleanWatch: '\u0648\u0636\u0639 \u0627\u0644\u0633\u064a\u0646\u0645\u0627',
-            menuAccent: '\u0644\u0648\u0646 \u0627\u0644\u0642\u0627\u0626\u0645\u0629', menuTextSize: '\u062d\u062c\u0645 \u062e\u0637 \u0627\u0644\u0642\u0627\u0626\u0645\u0629', menuBg: '\u0634\u0641\u0627\u0641\u064a\u0629 \u0627\u0644\u0642\u0627\u0626\u0645\u0629',
-            menuTextSm: '\u0635\u063a\u064a\u0631', menuTextMd: '\u0645\u062a\u0648\u0633\u0637', menuTextLg: '\u0643\u0628\u064a\u0631',
-            accentRed: '\u0623\u062d\u0645\u0631', accentWhite: '\u0623\u0628\u064a\u0636', accentBlue: '\u0623\u0632\u0631\u0642', accentGreen: '\u0623\u062e\u0636\u0631', accentAmber: '\u0643\u0647\u0631\u0645\u0627\u0646\u064a',
-            plainLrcSpeed: '\u0633\u0631\u0639\u0629 \u062a\u0645\u0631\u064a\u0631 \u0627\u0644\u0643\u0644\u0645\u0627\u062a', spdSlow: '\u0628\u0637\u064a\u0621', spdNormal: '\u0639\u0627\u062f\u064a', spdFast: '\u0633\u0631\u064a\u0639',
-            perfMode: '\u0648\u0636\u0639 \u0627\u0644\u0623\u062f\u0627\u0621', perfEco: '\u062a\u0648\u0641\u064a\u0631 \u0627\u0644\u0637\u0627\u0642\u0629', perfFast: '\u0633\u0631\u064a\u0639 \u0627\u0644\u0627\u0633\u062a\u062c\u0627\u0628\u0629',
-            clock: '\u0627\u0644\u0633\u0627\u0639\u0629 \u0627\u0644\u0631\u0642\u0645\u064a\u0629', dim: '\u062a\u0639\u062a\u064a\u0645 \u0627\u0644\u0634\u0627\u0634\u0629', language: '\u0627\u0644\u0644\u063a\u0629', reset: '\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637', close: '\u0625\u063a\u0644\u0627\u0642',
-            memCleanRunSub: '\u0645\u0633\u062d \u0630\u0627\u0643\u0631\u0629 \u0627\u0644\u0635\u0648\u0631 \u0627\u0644\u0645\u0624\u0642\u062a\u0629', diagLog: '\u0633\u062c\u0644 \u0627\u0644\u062a\u0634\u062e\u064a\u0635', diagLogClear: '\u0645\u0633\u062d \u0633\u062c\u0644 \u0627\u0644\u062a\u0634\u062e\u064a\u0635',
-            coffee: '\u0627\u062f\u0639\u0645 \u0627\u0644\u0645\u0634\u0631\u0648\u0639', coffeeSub: '\u0639\u0631\u0636 \u0631\u0645\u0632 QR \u0644\u0644\u062f\u0639\u0645',
-            coffeeHint: '\u0627\u0645\u0633\u062d \u0627\u0644\u0631\u0645\u0632 \u0628\u0627\u0644\u0647\u0627\u062a\u0641 \u2022 \u0627\u0636\u063a\u0637 OK / \u0631\u062c\u0648\u0639 \u0644\u0644\u0625\u063a\u0644\u0627\u0642',
-            coffeeErr: '\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0631\u0645\u0632 QR. \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a.',
-            hint: '\u0627\u0644\u0623\u0633\u0647\u0645: \u062a\u0646\u0642\u0644  \u2022  OK: \u0641\u062a\u062d/\u062a\u063a\u064a\u064a\u0631  \u2022  \u0631\u062c\u0648\u0639: \u0627\u0644\u0639\u0648\u062f\u0629',
-            back: '\u0631\u062c\u0648\u0639', off: '\u0625\u064a\u0642\u0627\u0641'
+            title: 'إعدادات YouTube Mod',
+            titleMod: 'إعدادات Mod',
+            activeFeatures: 'ميزة مفعلة',
+            tabBlock: 'الحظر',
+            tabPlay: 'التشغيل',
+            tabKaraoke: 'كاريوكي',
+            tabLook: 'المظهر',
+            tabShorts: 'Shorts',
+            tabSystem: 'النظام',
+            menuTextSize: 'حجم خط القائمة',
+            menuTextSizeSub: 'حجم النص داخل لوحة الـ Mod',
+            menuTextSm: 'صغير',
+            menuTextMd: 'متوسط',
+            menuTextLg: 'كبير',
+            menuBg: 'شفافية القائمة',
+            menuBgSub: 'تغيير خلفية اللوحة (Glass / Solid / أسود حالك)',
+            menuBgGlass: 'Glass',
+            menuBgSolid: 'Solid',
+            menuBgOpaque: 'أسود حالك',
+            fadeFx: 'تأثيرات التلاشي',
+            fadeFxSub: 'انتقالات ناعمة عند فتح/إغلاق القائمة والتنبيهات',
+            hideShop: 'إخفاء التسوق / المنتجات',
+            hideShopSub: 'إزالة بطاقات التسوق وروابط المنتجات من الفيديو',
+            hideWatermark: 'إخفاء العلامة المائية للقناة',
+            hideWatermarkSub: 'إزالة الشعار الصغير / شارة الاشتراك من الزاوية',
+            hideSuper: 'إخفاء Super Thanks / Gift',
+            hideSuperSub: 'تنظيف أزرار التبرع و Super Chat من شاشة التشغيل',
+            audioOnly: 'صوت فقط (شاشة سوداء)',
+            audioOnlySub: 'إطفاء الصورة مع استمرار الصوت (المفتاح 0)',
+            audioOnlyHint: 'صوت فقط • اضغط 0 / OK / رجوع لإضاءة الشاشة',
+            miniProg: 'شريط التقدم المصغر + SponsorBlock',
+            miniProgSub: 'خط رفيع 2px أسفل الشاشة مع علامات المقاطع',
+            cleanWatch: 'وضع السينما (Clean Watch)',
+            cleanWatchSub: 'إخفاء العنوان وبطاقات المعلومات والدردشة المباشرة',
+            menuAccent: 'لون تمييز القائمة',
+            menuAccentSub: 'لون مؤشر التبويب النشط والمفاتيح',
+            accentRed: 'أحمر',
+            accentWhite: 'أبيض',
+            accentBlue: 'أزرق',
+            accentGreen: 'أخضر',
+            accentAmber: 'كهرماني',
+            plainLrcSpeed: 'سرعة تمرير الكلمات',
+            plainLrcSpeedSub: 'لكلمات LRCLIB بدون توقيتات',
+            spdSlow: 'بطيء',
+            spdNormal: 'عادي',
+            spdFast: 'سريع',
+            perfMode: 'وضع الأداء',
+            perfModeSub: 'فترة الفحص لأجهزة TV القديمة مقابل الحديثة',
+            perfEco: 'توفير الطاقة',
+            perfFast: 'سريع الاستجابة',
+            memClean: 'وضع توفير الذاكرة',
+            memCleanSub: 'تنظيف عناصر DOM المخفية والذاكرة المؤقتة دوريًا (Tizen 5.0+)',
+            memCleanRun: 'تنظيف الذاكرة الآن',
+            memCleanRunSub: 'مسح ذاكرة الصور المؤقتة والذاكرة العابرة',
+            diagLog: 'سجل التشخيص',
+            diagLogSub: 'عرض آخر أخطاء المجدول/التشغيل',
+            diagLogEmpty: 'لا توجد أخطاء مسجلة.',
+            diagLogClear: 'مسح سجل التشخيص',
+            diagLogClearSub: 'تفريغ مخزن الأخطاء في الذاكرة',
+            diagLogCleared: 'تم مسح سجل التشخيص.',
+            coffee: 'ادعم المشروع',
+            coffeeSub: 'عرض رمز QR للدعم Buy Me a Coffee',
+            coffeeHint: 'امسح الرمز بالهاتف • اضغط OK / رجوع للإغلاق',
+            coffeeErr: 'تعذر تحميل رمز QR. تحقق من الاتصال بالإنترنت.',
+            memCleanedToast: 'تم تنظيف ذاكرة التخزين',
+            checkUpdate: 'التحقق من التحديثات',
+            checkUpdateSub: 'فحص أحدث إصدار على GitHub arifstia/youtube-mod-rust',
+            updateChecking: 'جارٍ التحقق من التحديثات...',
+            updateAvail: 'تحديث متاح: v{ver} (المثبت v{cur})',
+            updateLatest: 'لديك أحدث إصدار (v{cur})',
+            updateFail: 'فشل التحقق من التحديثات',
+            shortsShow: 'إظهار Shorts',
+            shortsShowSub: 'إعادة تحميل التطبيق تلقائيًا عند التبديل',
+            shortsAdBlock: 'حظر إعلانات Shorts',
+            shortsAdBlockSub: 'تخطي إعلانات الرعاة داخل Shorts تلقائيًا',
+            shortsShownToast: 'Shorts مفعل — إعادة تحميل...',
+            shortsHiddenToast: 'Shorts مخفي — إعادة تحميل...',
+            shortsAdSkipped: 'تم تخطي إعلان Shorts',
+            hint: 'الأسهم: تنقل  •  OK: فتح/تغيير  •  رجوع: العودة',
+            hintBack: 'OK: تغيير  ·  رجوع: القائمة الرئيسية',
+            adBlock: 'حظر الإعلانات',
+            adBlockSub: 'تخطي إعلانات الفيديو واللافتات',
+            sponsor: 'تخطي مقاطع الرعاة',
+            sbSub: 'القفز فوق الإعلانات داخل الفيديو',
+            categories: 'الفئات',
+            catSub: 'فئات نشطة',
+            segmentsNow: 'المقاطع النشطة',
+            category: 'الفئة: ',
+            back: 'رجوع',
+            clock: 'الساعة الرقمية',
+            clockSub: 'الساعة في الزاوية العلوية اليمنى',
+            karaoke: 'وضع الكاريوكي',
+            karaokeSub: 'عرض الكلمات المتزامنة',
+            sync: 'مزامنة الكلمات',
+            syncSub: 'ضبط كلمات الكاريوكي (لكل فيديو)',
+            seconds: 'ث',
+            mic: 'الميكروفون',
+            micSub: 'صوت الميكروفون إلى سماعات التلفاز',
+            micVol: 'مستوى الميكروفون',
+            micVolSub: 'مستوى صوت الميكروفون',
+            micEcho: 'صدى الميكروفون',
+            micEchoSub: 'إضافة تأثير صدى خفيف للميكروفون',
+            vocal: 'إزالة الصوت الغنائي',
+            vocalSub: 'إزالة الصوت الغنائي من منتصف الأغنية',
+            vocalStr: 'قوة إزالة الصوت',
+            vocalStrSub: 'مقدار خفض الصوت الغنائي المركزي',
+            vocalMode: 'وضع قطع الصوت',
+            vocalModeSub: 'متوازن أو قوي أو كلي (L-R)',
+            vocalModeBalanced: 'متوازن',
+            vocalModeAggressive: 'قوي',
+            vocalModeTotal: 'كلي',
+            lrcRetry: 'إعادة تحميل الكلمات (1)',
+            lrcRetrySub: 'إعادة جلب كلمات الفيديو الحالي · اختصار المفتاح 1',
+            lrcSize: 'حجم الكلمات',
+            lrcSizeSub: 'حجم نص كلمات الكاريوكي',
+            sizeSmall: 'صغير',
+            sizeMedium: 'متوسط',
+            sizeLarge: 'كبير',
+            dim: 'تعتيم الشاشة',
+            dimSub: 'تعتيم الفيديو (مناسب لـ OLED)',
+            auto: 'تلقائي',
+            quality: 'جودة الفيديو',
+            qualitySub: 'تثبيت دقة البث',
+            subtitles: 'الترجمة',
+            subsSub: 'نص الترجمة للفيديو',
+            subsUnavailable: 'لا توجد ترجمة لهذا الفيديو',
+            autoplay: 'تشغيل تلقائي للتالي',
+            autoplaySub: 'تشغيل الفيديو التالي تلقائيًا',
+            speed: 'سرعة التشغيل',
+            speedSub: 'سرعة تشغيل الفيديو',
+            sleep: 'مؤقت النوم',
+            sleepSub: 'إيقاف تلقائي بعد مدة',
+            language: 'اللغة',
+            thumbQuality: 'جودة الصور المصغرة',
+            thumbQualitySub: 'دقة الصور المصغرة للفيديو',
+            langSub: 'لغة قائمة الإعدادات',
+            reset: 'إعادة ضبط الإعدادات',
+            resetSub: 'مسح كل إعدادات الـ Mod',
+            resetConfirm: 'اضغط OK مرة أخرى خلال 5 ثوانٍ لإعادة ضبط كل الإعدادات',
+            close: 'إغلاق',
+            closeSub: 'إغلاق القائمة والعودة إلى الفيديو',
+            openShorts: 'فتح Shorts (تجربة)',
+            openShortsSub: 'الانتقال مباشرة إلى #/shorts',
+            shortsDiag: 'معلومات التشخيص',
+            shortsOpening: 'جارٍ فتح #/shorts...',
+            shortsFailed: 'فشل فتح #/shorts',
+            on: 'مفعل',
+            off: 'إيقاف',
+            segments: 'مقاطع',
+            minutes: 'د',
+            resetDone: 'تمت إعادة ضبط الإعدادات',
+            sleepDone: 'مؤقت النوم: تم إيقاف الفيديو',
+            modSummary: 'فتح قائمة إعدادات YouTube Mod',
+            toastSbSegs: 'SponsorBlock: {n} مقطع',
+            toastSbSkip: 'تم تخطي {cat} ({sec}ث) · Rewind: تراجع',
+            toastSbOn: 'SponsorBlock: مفعل',
+            toastSbOff: 'SponsorBlock: إيقاف',
+            toastSbUndo: 'تراجع عن تخطي {cat}',
+            toastReload: 'إعادة التحميل...',
+            toastClockOn: 'الساعة: مفعل',
+            toastClockOff: 'الساعة: إيقاف',
+            toastLrcReload: 'إعادة تحميل الكلمات...',
+            toastLrcSearching: 'البحث عن الكلمات...',
+            toastLrcNotFound: 'لم يتم العثور على الكلمات',
+            toastLrcNoTitle: 'عنوان الفيديو غير جاهز بعد',
+            toastLrcFail: 'فشل تحميل الكلمات',
+            toastLrcRetry: ' (إعادة المحاولة...)',
+            toastMicUnavail: 'الميكروفون غير متاح',
+            toastMicFail: 'فشل الميكروفون: ',
+            toastVocalNoCtx: 'فشل قطع الصوت: AudioContext غير متاح',
+            toastVocalCors: 'فشل قطع الصوت في هذا الفيديو (CORS/بث)',
+            bufferBoost: 'تخزين مؤقت مكثف',
+            bufferBoostSub: 'طلب تحميل المزيد مسبقًا (preload auto)',
+            remoteSeek: 'خطوة القفز (CH+/RED)',
+            remoteSeekSub: 'CH+/CH- أو RED يقفز بهذه المدة',
+            volBoost: 'مضخم الصوت',
+            volBoostSub: 'رفع الصوت المنخفض بلطف عبر Web Audio (100% / 125% / 150% / 200%)',
+            hideEnds: 'إخفاء شاشات النهاية',
+            hideEndsSub: 'إزالة اقتراحات نهاية الفيديو',
+            hideComments: 'إخفاء التعليقات',
+            hideCommentsSub: 'إزالة لوحة التعليقات ونقطة الدخول إليها',
+            pillarbox: 'أشرطة جانبية (Pillarbox)',
+            pillarboxSub: 'الحفاظ على نسبة العرض الأصلية مع أشرطة سوداء (بدون قص)',
+        },
+        vi: {
+            title: 'Cài đặt YouTube Mod',
+            titleMod: 'Cài đặt Mod',
+            activeFeatures: 'tính năng đang bật',
+            tabBlock: 'Chặn',
+            tabPlay: 'Phát',
+            tabKaraoke: 'Karaoke',
+            tabLook: 'Hiển thị',
+            tabShorts: 'Shorts',
+            tabSystem: 'Hệ thống',
+            menuTextSize: 'Cỡ chữ menu',
+            menuTextSizeSub: 'Cỡ chữ bên trong bảng Mod',
+            menuTextSm: 'Nhỏ',
+            menuTextMd: 'Vừa',
+            menuTextLg: 'Lớn',
+            menuBg: 'Độ trong của menu',
+            menuBgSub: 'Đổi nền bảng Mod (Glass / Solid / Tối đặc)',
+            menuBgGlass: 'Glass',
+            menuBgSolid: 'Solid',
+            menuBgOpaque: 'Tối đặc',
+            fadeFx: 'Hiệu ứng mờ dần',
+            fadeFxSub: 'Chuyển cảnh mượt khi mở/đóng menu và thông báo',
+            hideShop: 'Ẩn mua sắm / sản phẩm',
+            hideShopSub: 'Bỏ thẻ mua sắm & liên kết sản phẩm trong video',
+            hideWatermark: 'Ẩn logo kênh',
+            hideWatermarkSub: 'Bỏ logo nhỏ / huy hiệu đăng ký ở góc video',
+            hideSuper: 'Ẩn Super Thanks / Gift',
+            hideSuperSub: 'Dọn nút ủng hộ & Super Chat trên màn hình phát',
+            audioOnly: 'Chỉ âm thanh (Màn hình đen)',
+            audioOnlySub: 'Tắt hình khi vẫn nghe nhạc (Phím 0)',
+            audioOnlyHint: 'Chỉ âm thanh • Nhấn 0 / OK / Lùi để bật lại màn hình',
+            miniProg: 'Thanh tiến trình mini + SponsorBlock',
+            miniProgSub: 'Vạch mảnh 2px ở đáy màn hình kèm điểm phân đoạn',
+            cleanWatch: 'Chế độ rạp chiếu phim (Clean Watch)',
+            cleanWatchSub: 'Ẩn tiêu đề, thẻ thông tin & trò chuyện trực tiếp',
+            menuAccent: 'Màu nhấn menu',
+            menuAccentSub: 'Màu chỉ báo thẻ đang chọn & công tắc',
+            accentRed: 'Đỏ',
+            accentWhite: 'Trắng',
+            accentBlue: 'Xanh dương',
+            accentGreen: 'Xanh lá',
+            accentAmber: 'Hổ phách',
+            plainLrcSpeed: 'Tốc độ cuộn lời đơn giản',
+            plainLrcSpeedSub: 'Dành cho lời LRCLIB không có mốc thời gian',
+            spdSlow: 'Chậm',
+            spdNormal: 'Bình thường',
+            spdFast: 'Nhanh',
+            perfMode: 'Chế độ hiệu năng',
+            perfModeSub: 'Khoảng kiểm tra cho TV cũ / mới',
+            perfEco: 'Tiết kiệm điện',
+            perfFast: 'Phản hồi nhanh',
+            memClean: 'Chế độ tiết kiệm bộ nhớ',
+            memCleanSub: 'Dọn DOM ẩn & bộ đệm định kỳ (Tizen 5.0+)',
+            memCleanRun: 'Dọn bộ nhớ ngay',
+            memCleanRunSub: 'Xóa bộ đệm ảnh & bộ nhớ tạm',
+            diagLog: 'Nhật ký chẩn đoán',
+            diagLogSub: 'Hiển thị lỗi scheduler/runtime gần nhất',
+            diagLogEmpty: 'Không có lỗi nào được ghi.',
+            diagLogClear: 'Xóa nhật ký chẩn đoán',
+            diagLogClearSub: 'Làm trống bộ đệm lỗi trong bộ nhớ',
+            diagLogCleared: 'Đã xóa nhật ký chẩn đoán.',
+            coffee: 'Mời cà phê',
+            coffeeSub: 'Hiển thị mã QR ủng hộ Buy Me a Coffee',
+            coffeeHint: 'Quét QR bằng điện thoại • Nhấn OK / Lùi để đóng',
+            coffeeErr: 'Không tải được QR. Kiểm tra kết nối internet của TV.',
+            memCleanedToast: 'Đã dọn bộ đệm bộ nhớ',
+            checkUpdate: 'Kiểm tra phiên bản mới',
+            checkUpdateSub: 'Kiểm tra bản phát hành mới nhất trên GitHub arifstia/youtube-mod-rust',
+            updateChecking: 'Đang kiểm tra cập nhật...',
+            updateAvail: 'Có bản cập nhật: v{ver} (đang cài v{cur})',
+            updateLatest: 'Đã là phiên bản mới nhất (v{cur})',
+            updateFail: 'Không kiểm tra được cập nhật',
+            shortsShow: 'Hiện Shorts',
+            shortsShowSub: 'Tự động tải lại ứng dụng khi thay đổi',
+            shortsAdBlock: 'Chặn quảng cáo Shorts',
+            shortsAdBlockSub: 'Tự động bỏ qua quảng cáo Tài trợ trong Shorts',
+            shortsShownToast: 'Đã bật Shorts — đang tải lại...',
+            shortsHiddenToast: 'Đã ẩn Shorts — đang tải lại...',
+            shortsAdSkipped: 'Đã bỏ qua quảng cáo Shorts',
+            hint: 'Mũi tên: chọn thẻ/tùy chọn  •  OK: mở/đổi  •  Lùi: quay lại',
+            hintBack: 'OK: đổi  ·  Lùi: menu chính',
+            adBlock: 'Chặn quảng cáo',
+            adBlockSub: 'Bỏ qua quảng cáo video và banner',
+            sponsor: 'Bỏ qua đoạn tài trợ',
+            sbSub: 'Bỏ qua đoạn quảng cáo trong video',
+            categories: 'Danh mục',
+            catSub: 'danh mục đang bật',
+            segmentsNow: 'Đoạn đang bật',
+            category: 'Danh mục: ',
+            back: 'Quay lại',
+            clock: 'Đồng hồ số',
+            clockSub: 'Đồng hồ ở góc trên bên phải',
+            karaoke: 'Chế độ karaoke',
+            karaokeSub: 'Hiển thị lời đồng bộ',
+            sync: 'Đồng bộ lời',
+            syncSub: 'Dịch lời karaoke (theo từng video)',
+            seconds: 'giây',
+            mic: 'Micro',
+            micSub: 'Tiếng micro ra loa TV',
+            micVol: 'Âm lượng micro',
+            micVolSub: 'Mức âm lượng micro',
+            micEcho: 'Vang micro',
+            micEchoSub: 'Thêm hiệu ứng vang nhẹ cho micro',
+            vocal: 'Tách giọng hát',
+            vocalSub: 'Loại bỏ giọng hát chính của bài',
+            vocalStr: 'Độ mạnh giọng hát',
+            vocalStrSub: 'Mức giảm giọng hát chính',
+            vocalMode: 'Chế độ tách giọng',
+            vocalModeSub: 'Cân bằng, Mạnh, hoặc Tối đa (L-R)',
+            vocalModeBalanced: 'Cân bằng',
+            vocalModeAggressive: 'Mạnh',
+            vocalModeTotal: 'Tối đa',
+            lrcRetry: 'Tải lại lời (1)',
+            lrcRetrySub: 'Tìm lại lời cho video hiện tại · phím tắt 1',
+            lrcSize: 'Cỡ lời',
+            lrcSizeSub: 'Cỡ chữ lời karaoke',
+            sizeSmall: 'Nhỏ',
+            sizeMedium: 'Vừa',
+            sizeLarge: 'Lớn',
+            dim: 'Làm tối màn hình',
+            dimSub: 'Làm tối video (an toàn cho OLED)',
+            auto: 'Tự động',
+            quality: 'Chất lượng video',
+            qualitySub: 'Khóa độ phân giải luồng',
+            subtitles: 'Phụ đề',
+            subsSub: 'Văn bản phụ đề video',
+            subsUnavailable: 'Video này không có phụ đề',
+            autoplay: 'Tự phát tiếp',
+            autoplaySub: 'Tự động phát video tiếp theo',
+            speed: 'Tốc độ phát',
+            speedSub: 'Tốc độ phát video',
+            sleep: 'Hẹn giờ tắt',
+            sleepSub: 'Tự tạm dừng sau một khoảng thời gian',
+            language: 'Ngôn ngữ',
+            thumbQuality: 'Chất lượng ảnh thu nhỏ',
+            thumbQualitySub: 'Độ phân giải ảnh thu nhỏ video',
+            langSub: 'Ngôn ngữ menu cài đặt',
+            reset: 'Đặt lại cài đặt',
+            resetSub: 'Xóa toàn bộ cài đặt Mod',
+            resetConfirm: 'Nhấn OK lần nữa trong 5 giây để đặt lại tất cả',
+            close: 'Đóng',
+            closeSub: 'Đóng menu và quay lại video',
+            openShorts: 'Mở Shorts (Thử)',
+            openShortsSub: 'Điều hướng trực tiếp đến #/shorts',
+            shortsDiag: 'Thông tin chẩn đoán',
+            shortsOpening: 'Đang mở #/shorts...',
+            shortsFailed: 'Không mở được #/shorts',
+            on: 'BẬT',
+            off: 'TẮT',
+            segments: 'đoạn',
+            minutes: 'phút',
+            resetDone: 'Đã đặt lại cài đặt',
+            sleepDone: 'Hẹn giờ: đã tạm dừng video',
+            modSummary: 'Mở menu cài đặt YouTube Mod',
+            toastSbSegs: 'SponsorBlock: {n} đoạn',
+            toastSbSkip: 'Bỏ qua {cat} ({sec} giây) · Rewind: hoàn tác',
+            toastSbOn: 'SponsorBlock: BẬT',
+            toastSbOff: 'SponsorBlock: TẮT',
+            toastSbUndo: 'Hoàn tác bỏ qua {cat}',
+            toastReload: 'Đang tải lại...',
+            toastClockOn: 'Đồng hồ: BẬT',
+            toastClockOff: 'Đồng hồ: TẮT',
+            toastLrcReload: 'Đang tải lại lời...',
+            toastLrcSearching: 'Đang tìm lời...',
+            toastLrcNotFound: 'Không tìm thấy lời',
+            toastLrcNoTitle: 'Chưa lấy được tiêu đề video',
+            toastLrcFail: 'Không tải được lời',
+            toastLrcRetry: ' (đang thử lại...)',
+            toastMicUnavail: 'Micro không khả dụng',
+            toastMicFail: 'Micro lỗi: ',
+            toastVocalNoCtx: 'Tách giọng lỗi: AudioContext không khả dụng',
+            toastVocalCors: 'Tách giọng lỗi trên video này (CORS/luồng)',
+            bufferBoost: 'Đệm mạnh',
+            bufferBoostSub: 'Yêu cầu video tải trước nhiều hơn (preload auto)',
+            remoteSeek: 'Bước nhảy CH+/RED',
+            remoteSeekSub: 'CH+/CH- hoặc RED nhảy đúng chừng này',
+            volBoost: 'Tăng âm lượng (Booster)',
+            volBoostSub: 'Tăng tiếng video nhỏ bằng Web Audio (100% / 125% / 150% / 200%)',
+            hideEnds: 'Ẩn màn hình cuối',
+            hideEndsSub: 'Bỏ chồng đề xuất ở cuối video',
+            hideComments: 'Ẩn bình luận',
+            hideCommentsSub: 'Bỏ bảng bình luận và điểm truy cập',
+            pillarbox: 'Video có viền (pillarbox)',
+            pillarboxSub: 'Giữ đúng tỷ lệ gốc với viền đen (không cắt)',
+        },
+        th: {
+            title: 'การตั้งค่า YouTube Mod',
+            titleMod: 'ตั้งค่า Mod',
+            activeFeatures: 'ฟีเจอร์ที่เปิด',
+            tabBlock: 'บล็อก',
+            tabPlay: 'เล่น',
+            tabKaraoke: 'คาราโอเกะ',
+            tabLook: 'หน้าตา',
+            tabShorts: 'Shorts',
+            tabSystem: 'ระบบ',
+            menuTextSize: 'ขนาดตัวอักษรเมนู',
+            menuTextSizeSub: 'ขนาดตัวอักษรในแผง Mod',
+            menuTextSm: 'เล็ก',
+            menuTextMd: 'กลาง',
+            menuTextLg: 'ใหญ่',
+            menuBg: 'ความโปร่งแสงเมนู',
+            menuBgSub: 'เปลี่ยนพื้นหลังแผง Mod (Glass / Solid / ดำสนิท)',
+            menuBgGlass: 'Glass',
+            menuBgSolid: 'Solid',
+            menuBgOpaque: 'ดำสนิท',
+            fadeFx: 'เอฟเฟกต์เฟด',
+            fadeFxSub: 'การเปลี่ยนผ่านนุ่มนวลตอนเปิด/ปิดเมนูและการแจ้งเตือน',
+            hideShop: 'ซ่อนช้อปปิ้ง / สินค้า',
+            hideShopSub: 'ลบการ์ดช้อปปิ้งและลิงก์สินค้าในวิดีโอ',
+            hideWatermark: 'ซ่อนลายน้ำช่อง',
+            hideWatermarkSub: 'ลบโลโก้เล็ก / ป้ายสมัคร會員 ที่มุมวิดีโอ',
+            hideSuper: 'ซ่อน Super Thanks / Gift',
+            hideSuperSub: 'ล้างปุ่มโดเนทและ Super Chat บนหน้าจอเล่น',
+            audioOnly: 'โหมดเสียงอย่างเดียว (จอดำ)',
+            audioOnlySub: 'ปิดภาพแต่เสียงยังเล่นต่อ (ปุ่ม 0)',
+            audioOnlyHint: 'เสียงเท่านั้น • กด 0 / OK / ย้อนกลับ เพื่อเปิดจอ',
+            miniProg: 'แถบความคืบหน้าย่อ + SponsorBlock',
+            miniProgSub: 'เส้นบาง 2px ใต้จอพร้อมจุดแบ่งช่วง',
+            cleanWatch: 'โหมดโรงหนัง (Clean Watch)',
+            cleanWatchSub: 'ซ่อนชื่อเรื่อง การ์ดข้อมูล และแชทสด',
+            menuAccent: 'สีเน้นเมนู',
+            menuAccentSub: 'สีตัวชี้แท็บที่เลือกและสวิตช์',
+            accentRed: 'แดง',
+            accentWhite: 'ขาว',
+            accentBlue: 'น้ำเงิน',
+            accentGreen: 'เขียว',
+            accentAmber: 'อำพัน',
+            plainLrcSpeed: 'ความเร็วเลื่อนเนื้อเพลง',
+            plainLrcSpeedSub: 'สำหรับเนื้อเพลง LRCLIB ที่ไม่มีเวลา',
+            spdSlow: 'ช้า',
+            spdNormal: 'ปกติ',
+            spdFast: 'เร็ว',
+            perfMode: 'โหมดประสิทธิภาพ',
+            perfModeSub: 'ช่วงตรวจสอบสำหรับทีวีเก่า/ใหม่',
+            perfEco: 'ประหยัดไฟ',
+            perfFast: 'ตอบสนองไว',
+            memClean: 'โหมดประหยัดหน่วยความจำ',
+            memCleanSub: 'ล้าง DOM ที่ซ่อนและแคชเป็นระยะ (Tizen 5.0+)',
+            memCleanRun: 'ล้างหน่วยความจำตอนนี้',
+            memCleanRunSub: 'เคลียร์แคชภาพและหน่วยความจำชั่วคราว',
+            diagLog: 'บันทึกวินิจฉัย',
+            diagLogSub: 'แสดงข้อผิดพลาดล่าสุดของ scheduler/runtime',
+            diagLogEmpty: 'ไม่มีข้อผิดพลาดที่บันทึกไว้',
+            diagLogClear: 'ล้างบันทึกวินิจฉัย',
+            diagLogClearSub: 'ล้างบัฟเฟอร์ข้อผิดพลาดในหน่วยความจำ',
+            diagLogCleared: 'ล้างบันทึกวินิจฉัยแล้ว',
+            coffee: 'เลี้ยงกาแฟ',
+            coffeeSub: 'แสดง QR สนับสนุน Buy Me a Coffee',
+            coffeeHint: 'สแกน QR ด้วยมือถือ • กด OK / ย้อนกลับ เพื่อปิด',
+            coffeeErr: 'โหลด QR ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตของทีวี',
+            memCleanedToast: 'ล้างแคชหน่วยความจำแล้ว',
+            checkUpdate: 'ตรวจสอบเวอร์ชันล่าสุด',
+            checkUpdateSub: 'ตรวจสอบรุ่นล่าสุดบน GitHub arifstia/youtube-mod-rust',
+            updateChecking: 'กำลังตรวจสอบอัปเดต...',
+            updateAvail: 'มีอัปเดต: v{ver} (ติดตั้งอยู่ v{cur})',
+            updateLatest: 'เป็นเวอร์ชันล่าสุดแล้ว (v{cur})',
+            updateFail: 'ตรวจสอบอัปเดตไม่สำเร็จ',
+            shortsShow: 'แสดง Shorts',
+            shortsShowSub: 'โหลดแอปใหม่โดยอัตโนมัติเมื่อเปลี่ยน',
+            shortsAdBlock: 'บล็อกโฆษณา Shorts',
+            shortsAdBlockSub: 'ข้ามโฆษณาผู้สนับสนุนใน Shorts อัตโนมัติ',
+            shortsShownToast: 'เปิด Shorts — กำลังโหลดใหม่...',
+            shortsHiddenToast: 'ซ่อน Shorts — กำลังโหลดใหม่...',
+            shortsAdSkipped: 'ข้ามโฆษณา Shorts แล้ว',
+            hint: 'ลูกศร: เลือกแท็บ/ตัวเลือก  •  OK: เปิด/เปลี่ยน  •  ย้อนกลับ: กลับ',
+            hintBack: 'OK: เปลี่ยน  ·  ย้อนกลับ: เมนูหลัก',
+            adBlock: 'บล็อกโฆษณา',
+            adBlockSub: 'ข้ามโฆษณาวิดีโอและแบนเนอร์',
+            sponsor: 'ข้ามช่วงผู้สนับสนุน',
+            sbSub: 'ข้ามการโปรโมตภายในวิดีโอ',
+            categories: 'หมวดหมู่',
+            catSub: 'หมวดหมู่ที่เปิด',
+            segmentsNow: 'ช่วงที่เปิด',
+            category: 'หมวดหมู่: ',
+            back: 'กลับ',
+            clock: 'นาฬิกาดิจิทัล',
+            clockSub: 'นาฬิกาที่มุมขวาบน',
+            karaoke: 'โหมดคาราโอเกะ',
+            karaokeSub: 'แสดงเนื้อเพลงซิงก์',
+            sync: 'ซิงก์เนื้อเพลง',
+            syncSub: 'เลื่อนเนื้อเพลงคาราโอเกะ (ต่อวิดีโอ)',
+            seconds: 'วิ',
+            mic: 'ไมโครโฟน',
+            micSub: 'เสียงไมโครโฟนออกลำโพงทีวี',
+            micVol: 'ระดับไมโครโฟน',
+            micVolSub: 'ระดับเสียงไมโครโฟน',
+            micEcho: 'เอคโคไมโครโฟน',
+            micEchoSub: 'เพิ่มเอฟเฟกต์เอคโคบาง ๆ ให้ไมโครโฟน',
+            vocal: 'ตัดเสียงร้อง',
+            vocalSub: 'ลบเสียงร้องกลางเพลง',
+            vocalStr: 'ความแรงเสียงร้อง',
+            vocalStrSub: 'ระดับการลดเสียงร้องกลาง',
+            vocalMode: 'โหมดตัดเสียงร้อง',
+            vocalModeSub: 'สมดุล / รุนแรง / ทั้งหมด (L-R)',
+            vocalModeBalanced: 'สมดุล',
+            vocalModeAggressive: 'รุนแรง',
+            vocalModeTotal: 'ทั้งหมด',
+            lrcRetry: 'โหลดเนื้อเพลงใหม่ (1)',
+            lrcRetrySub: 'ค้นหาเนื้อเพลงของวิดีโอปัจจุบันใหม่ · ปุ่มลัด 1',
+            lrcSize: 'ขนาดเนื้อเพลง',
+            lrcSizeSub: 'ขนาดตัวอักษรเนื้อเพลงคาราโอเกะ',
+            sizeSmall: 'เล็ก',
+            sizeMedium: 'กลาง',
+            sizeLarge: 'ใหญ่',
+            dim: 'หรี่หน้าจอ',
+            dimSub: 'ทำให้วิดีโอมืดลง (เหมาะกับ OLED)',
+            auto: 'อัตโนมัติ',
+            quality: 'คุณภาพวิดีโอ',
+            qualitySub: 'ล็อกความละเอียดสตรีม',
+            subtitles: 'ซับไตเติล',
+            subsSub: 'ข้อความซับไตเติลวิดีโอ',
+            subsUnavailable: 'วิดีโอนี้ไม่มีซับไตเติล',
+            autoplay: 'เล่นต่อไปอัตโนมัติ',
+            autoplaySub: 'เล่นวิดีโอถัดไปโดยอัตโนมัติ',
+            speed: 'ความเร็วเล่น',
+            speedSub: 'ความเร็วการเล่นวิดีโอ',
+            sleep: 'ตัวจับเวลานอน',
+            sleepSub: 'หยุดชั่วคราวอัตโนมัติหลังเวลาที่กำหนด',
+            language: 'ภาษา',
+            thumbQuality: 'คุณภาพภาพย่อ',
+            thumbQualitySub: 'ความละเอียดภาพย่อวิดีโอ',
+            langSub: 'ภาษาของเมนูตั้งค่า',
+            reset: 'รีเซ็ตการตั้งค่า',
+            resetSub: 'ล้างการตั้งค่า Mod ทั้งหมด',
+            resetConfirm: 'กด OK อีกครั้งภายใน 5 วินาทีเพื่อรีเซ็ตทั้งหมด',
+            close: 'ปิด',
+            closeSub: 'ปิดเมนูและกลับไปที่วิดีโอ',
+            openShorts: 'เปิด Shorts (ทดสอบ)',
+            openShortsSub: 'ไปที่ #/shorts โดยตรง',
+            shortsDiag: 'ข้อมูลวินิจฉัย',
+            shortsOpening: 'กำลังเปิด #/shorts...',
+            shortsFailed: 'เปิด #/shorts ไม่สำเร็จ',
+            on: 'เปิด',
+            off: 'ปิด',
+            segments: 'ช่วง',
+            minutes: 'นาที',
+            resetDone: 'รีเซ็ตการตั้งค่าแล้ว',
+            sleepDone: 'ตัวจับเวลานอน: หยุดวิดีโอ',
+            modSummary: 'เปิดเมนูตั้งค่า YouTube Mod',
+            toastSbSegs: 'SponsorBlock: {n} ช่วง',
+            toastSbSkip: 'ข้าม {cat} ({sec} วิ) · Rewind: ยกเลิก',
+            toastSbOn: 'SponsorBlock: เปิด',
+            toastSbOff: 'SponsorBlock: ปิด',
+            toastSbUndo: 'ยกเลิกการข้าม {cat}',
+            toastReload: 'กำลังโหลดใหม่...',
+            toastClockOn: 'นาฬิกา: เปิด',
+            toastClockOff: 'นาฬิกา: ปิด',
+            toastLrcReload: 'กำลังโหลดเนื้อเพลงใหม่...',
+            toastLrcSearching: 'กำลังค้นหาเนื้อเพลง...',
+            toastLrcNotFound: 'ไม่พบเนื้อเพลง',
+            toastLrcNoTitle: 'ยังอ่านชื่อวิดีโอไม่ได้',
+            toastLrcFail: 'โหลดเนื้อเพลงไม่สำเร็จ',
+            toastLrcRetry: ' (กำลังลองใหม่...)',
+            toastMicUnavail: 'ไม่สามารถใช้ไมโครโฟนได้',
+            toastMicFail: 'ไมโครโฟนล้มเหลว: ',
+            toastVocalNoCtx: 'ตัดเสียงร้องล้มเหลว: ไม่มี AudioContext',
+            toastVocalCors: 'ตัดเสียงร้องล้มเหลวในวิดีโอนี้ (CORS/สตรีม)',
+            bufferBoost: 'บัฟเฟอร์เชิงรุก',
+            bufferBoostSub: 'ขอให้วิดีโอโหลดล่วงหน้ามากขึ้น (preload auto)',
+            remoteSeek: 'ระยะกระโดด CH+/RED',
+            remoteSeekSub: 'CH+/CH- หรือ RED กระโดดตามจำนวนนี้',
+            volBoost: 'เร่งเสียง (Booster)',
+            volBoostSub: 'ขยายเสียงวิดีโอเบาๆ ผ่าน Web Audio (100% / 125% / 150% / 200%)',
+            hideEnds: 'ซ่อนหน้าจอท้าย',
+            hideEndsSub: 'ลบการ์ดแนะนำตอนท้ายวิดีโอ',
+            hideComments: 'ซ่อนความคิดเห็น',
+            hideCommentsSub: 'ลบแผงความคิดเห็นและจุดเข้า',
+            pillarbox: 'วิดีโอมีขอบดำ (pillarbox)',
+            pillarboxSub: 'คงอัตราส่วนเดิมพร้อมขอบดำ (ไม่ครอป)',
         }
     };
     var menuEl = null;
@@ -2347,8 +3520,8 @@
     var menuCrumbTxtEl = null;
     var resetConfirmUntil = 0;
 
-    var LANG_LIST = ['id', 'en', 'ms', 'es', 'ja', 'ar'];
-    var LANG_LABELS = { id: 'Indonesia', en: 'English', ms: 'Melayu', es: 'Espa\u00f1ol', ja: '\u65e5\u672c\u8a9e', ar: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629' };
+    var LANG_LIST = ['id', 'en', 'ms', 'es', 'ja', 'ar', 'vi', 'th'];
+    var LANG_LABELS = { id: 'Indonesia', en: 'English', ms: 'Melayu', es: 'Espa\u00f1ol', ja: '\u65e5\u672c\u8a9e', ar: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', vi: 'Ti\u1ebfng Vi\u1ec7t', th: '\u0e20\u0e32\u0e29\u0e32\u0e44\u0e17\u0e22' };
     function lang() {
         var v = storageGet(LANG_KEY);
         return (v && STR[v]) ? v : 'id';
@@ -2412,10 +3585,29 @@
         return document.getElementById('ytlr-player__player-container-player') ||
             document.querySelector('.html5-video-player');
     }
-    function playerCall(name, args) {
+    /* Batched player calls: several settings (quality, autonav, captions)
+     * used to fire their own playerCall on separate 3s/5s timers, each one
+     * paying the DOM lookup + JS bridge round trip. A single reconcile tick
+     * collects the wanted state and runs the calls in one pass, and each
+     * call remembers the value it last wrote so a tick with nothing changed
+     * is free. */
+    var _playerCallLast = {};
+    function playerCall(name, args, dedupeSig) {
         var p = playerEl();
         if (!p || typeof p[name] !== 'function') return undefined;
-        try { return p[name].apply(p, args || []); } catch (_) { return undefined; }
+        var sig = dedupeSig !== undefined ? name + '|' + dedupeSig : undefined;
+        if (sig !== undefined && _playerCallLast[name] === sig) return undefined;
+        try {
+            var r = p[name].apply(p, args || []);
+            if (sig !== undefined) _playerCallLast[name] = sig;
+            return r;
+        } catch (_) {
+            return undefined;
+        }
+    }
+    function playerCallReset(name) {
+        if (name === undefined) { _playerCallLast = {}; return; }
+        delete _playerCallLast[name];
     }
     function currentQuality() {
         var q = storageGet(QUALITY_KEY);
@@ -2434,6 +3626,7 @@
         if (q === 'auto') {
             lastQualityKey = '';
             qualityBusyUntil = 0;
+            playerCallReset('setPlaybackQualityRange');
             if (force) playerCall('setPlaybackQualityRange', ['default', 'default']);
             return;
         }
@@ -2449,7 +3642,7 @@
             return;
         }
         if (Date.now() < qualityBusyUntil) return;
-        playerCall('setPlaybackQualityRange', [q, q]);
+        playerCall('setPlaybackQualityRange', [q, q], force ? undefined : q);
         lastQualityKey = key;
         qualityBusyUntil = Date.now() + 8000;
         setTimeout(function () {
@@ -2567,14 +3760,21 @@
     }
     function applyAutonav() {
         if (storageGet(AUTONAV_KEY) === null) return;
-        playerCall('setAutonavState', [autonavEnabled() ? 1 : 2]);
+        playerCall('setAutonavState', [autonavEnabled() ? 1 : 2], autonavEnabled() ? '1' : '2');
     }
     function cycleAutonav() {
         storageSet(AUTONAV_KEY, autonavEnabled() ? '0' : '1');
         applyAutonav();
     }
-    __ytmodEvery('quality', function () { applyQuality(false); }, 3000);
-    __ytmodEvery('autonav', applyAutonav, 5000);
+    /* One reconcile tick replaces the two separate quality/autonav timers.
+     * Both used to run on their own schedule; a single pass writes only the
+     * values that actually changed (playerCall dedupe), so an idle tick does
+     * no player bridge work. */
+    function reconcilePlayer() {
+        applyQuality(false);
+        applyAutonav();
+    }
+    __ytmodEvery('playerReconcile', reconcilePlayer, 2500);
 
     function currentSpeed() {
         var v = parseFloat(storageGet(SPEED_KEY));
@@ -2586,6 +3786,12 @@
         var s = currentSpeed();
         if (Math.abs(v.playbackRate - s) > 0.001) {
             try { v.playbackRate = s; } catch (_) {}
+        }
+        // The preload hint has to be re-asserted for each new video element;
+        // this tick already runs every second, so it rides along for free.
+        var pre = bufferBoostEnabled() ? 'auto' : '';
+        if (pre && v.preload !== pre) {
+            try { v.preload = pre; } catch (_) {}
         }
     }
     function cycleSpeed(dir) {
@@ -2639,6 +3845,7 @@
             }
             for (var j = 0; j < keys.length; j++) localStorage.removeItem(keys[j]);
         } catch (_) {}
+        resetStorageCache();
         segments = [];
         requested = {};
         cache = {};
@@ -2646,6 +3853,7 @@
         resetKaraokeState(true);
         removeKaraoke();
         stopMic();
+        applyVolBoost();
         applyDim();
         renderAudioOnly();
         miniProgTick();
@@ -2657,6 +3865,7 @@
         }
         lastQualityKey = '';
         qualityBusyUntil = 0;
+        playerCallReset();
         resetSkipState();
         applySpeed();
         if (videoSource) applyVocal();
@@ -2671,7 +3880,7 @@
 
     /* ---------- v2.5.1 mod helpers ---------- */
 
-    var APP_VERSION = '2.5.1';
+    var APP_VERSION = '2.5.2';
     var AUDIO_ONLY_KEY = 'ytmod_audio_only';
     var MINI_PROG_KEY = 'ytmod_mini_progress';
     var CLEAN_WATCH_KEY = 'ytmod_clean_watch';
@@ -2684,7 +3893,7 @@
     var HIDE_SUPER_KEY = 'ytmod_hide_super';
     var PERF_KEY = 'ytmod_perf_mode';
     var AUDIO_ONLY_ID = 'ytmod-audio-only';
-    try { localStorage.removeItem(AUDIO_ONLY_KEY); } catch (_) {}
+    storageSet(AUDIO_ONLY_KEY, '0');
     var MINI_PROG_ID = 'ytmod-mini-prog';
     var SB_CAT_COLORS = {
         sponsor: '#00d400', selfpromo: '#ffff00', interaction: '#cc00ff',
@@ -2744,6 +3953,42 @@
     function setFadeFxEnabled(v) { storageSet(FADE_KEY, v ? '1' : '0'); applyVisualMods(); }
     function hideShopEnabled() { return storageGet(HIDE_SHOP_KEY) !== '0'; }
     function setHideShopEnabled(v) { storageSet(HIDE_SHOP_KEY, v ? '1' : '0'); applyVisualMods(); }
+    /* --- 2.6 features: CSS-only switches + remote seek --- */
+    function hideEndsEnabled() { return storageGet(HIDE_ENDS_KEY) === '1'; }
+    function setHideEndsEnabled(v) { storageSet(HIDE_ENDS_KEY, v ? '1' : '0'); applyVisualMods(); }
+    function hideCommentsEnabled() { return storageGet(HIDE_COMMENTS_KEY) === '1'; }
+    function setHideCommentsEnabled(v) { storageSet(HIDE_COMMENTS_KEY, v ? '1' : '0'); applyVisualMods(); }
+    function pillarboxEnabled() { return storageGet(PILLARBOX_KEY) === '1'; }
+    function setPillarboxEnabled(v) { storageSet(PILLARBOX_KEY, v ? '1' : '0'); applyVisualMods(); }
+    function bufferBoostEnabled() { return storageGet(BUFFER_BOOST_KEY) === '1'; }
+    function setBufferBoostEnabled(v) { storageSet(BUFFER_BOOST_KEY, v ? '1' : '0'); applyBufferBoost(); }
+    function remoteSeekStep() {
+        var n = parseInt(storageGet(REMOTE_SEEK_KEY), 10);
+        return REMOTE_SEEK_STEPS.indexOf(n) >= 0 ? n : 30;
+    }
+    function cycleRemoteSeek() {
+        var i = REMOTE_SEEK_STEPS.indexOf(remoteSeekStep());
+        storageSet(REMOTE_SEEK_KEY, String(REMOTE_SEEK_STEPS[(i + 1) % REMOTE_SEEK_STEPS.length]));
+    }
+    function remoteSeekLabel() { return remoteSeekStep() + 's'; }
+    function seekBy(delta) {
+        var v = document.querySelector('video');
+        if (!v || !isFinite(v.currentTime)) return;
+        var dur = (isFinite(v.duration) && v.duration > 0) ? v.duration : 0;
+        var t = v.currentTime + delta;
+        if (t < 0) t = 0;
+        if (dur && t > dur - 0.5) t = Math.max(0, dur - 0.5);
+        try { v.currentTime = t; } catch (_) {}
+        toast((delta >= 0 ? '+' : '') + Math.round(delta) + 's');
+    }
+    function applyBufferBoost() {
+        var v = document.querySelector('video');
+        if (!v) return;
+        /* Preload hint only; the browser decides what it honours. Raising
+         * preload to auto on a paused/tiny buffer does actually fetch more
+         * ahead on Tizen Cobalt. */
+        try { v.preload = bufferBoostEnabled() ? 'auto' : ''; } catch (_) {}
+    }
     function memCleanEnabled() { return storageGet(MEM_CLEAN_KEY) !== '0'; }
     function setMemCleanEnabled(v) { storageSet(MEM_CLEAN_KEY, v ? '1' : '0'); }
 
@@ -2941,7 +4186,7 @@
                 css += '#' + MENU_ID + ' .m-hint{font-size:12px;}';
             }
             if (hideShopEnabled()) {
-                css += 'ytlr-shopping-overlay-renderer,ytlr-product-card-renderer,ytlr-merch-shelf-renderer,ytlr-featured-product-banner-renderer,ytlr-paid-content-overlay-renderer,[data-type="shopping"],[data-testid*="shopping"]{display:none!important;}';
+                css += 'ytlr-shopping-overlay-renderer,ytlr-shopping-panel-renderer,ytlr-shopping-product-carousel-renderer,ytlr-shopping-timely-shelf-renderer,ytlr-product-card-renderer,ytlr-product-list-renderer,ytlr-product-tag-renderer,ytlr-merch-shelf-renderer,ytlr-merchandise-shelf-renderer,ytlr-featured-product-banner-renderer,ytlr-in-video-product-renderer,ytlr-paid-content-overlay-renderer,ytlr-qr-code-renderer,ytlr-ad-qr-code-renderer,ytlr-companion-ad-renderer,ytlr-ad-companion-renderer,ytlr-engagement-panel-section-list-renderer[target-id*="shopping"],ytlr-engagement-panel-section-list-renderer[target-id*="product"],ytlr-engagement-panel-section-list-renderer[target-id*="ads"],[data-type="shopping"],[data-type="product"],[data-testid*="shopping"],[data-testid*="product"],[data-testid*="qr-ad"]{display:none!important;}';
             }
             var acc = ACCENT_HEX[menuAccent()] || '#ff2e2e';
             var knobClr = (acc === '#f4f4f6') ? '#111214' : '#ffffff';
@@ -2960,6 +4205,16 @@
             }
             if (hideSuperEnabled()) {
                 css += 'ytlr-live-chat-renderer ytlr-paid-message-renderer,ytlr-button-renderer[data-action-type*="THANKS"],[aria-label*="Super Thanks"],[aria-label*="Super Chat"],[aria-label*="Gift"],ytlr-super-chat-ticker-renderer{display:none!important;}';
+            }
+            if (hideEndsEnabled()) {
+                css += 'ytlr-endscreen-renderer,.ytp-endscreen-content,.ytp-ce-element,.ytp-endscreen-subscribe,.ytlr-autoplay-renderer,ytlr-endscreen-video-wall-renderer{display:none!important;}';
+            }
+            if (hideCommentsEnabled()) {
+                css += 'ytlr-comments-entry-point-header-renderer,ytlr-comment-simplebox-renderer,ytlr-comment-renderer,ytlr-comments-section-renderer,#comments,.ytp-ce-covering-overlay[data-type="comment"]{display:none!important;}';
+            }
+            if (pillarboxEnabled()) {
+                css += 'video{object-fit:contain!important;background:#000!important;}';
+                css += 'ytlr-player-container,video{max-height:100vh!important;}';
             }
             st.textContent = css;
         } catch (_) {}
@@ -3070,6 +4325,11 @@
         if (audioOnlyEnabled()) n++;
         if (miniProgEnabled()) n++;
         if (cleanWatchEnabled()) n++;
+        if (hideEndsEnabled()) n++;
+        if (hideCommentsEnabled()) n++;
+        if (pillarboxEnabled()) n++;
+        if (bufferBoostEnabled()) n++;
+        if (volBoostValue() > 100) n++;
         return n;
     }
     function tabRows(id) {
@@ -3088,6 +4348,9 @@
             rows.push({ label: t('speed'), sub: t('speedSub'), value: currentSpeed() + '\u00d7', kind: 'value', change: cycleSpeed });
             rows.push({ label: t('sleep'), sub: t('sleepSub'), value: sleepLabel(), kind: 'value', change: cycleSleep });
             rows.push({ label: t('audioOnly'), sub: t('audioOnlySub'), on: audioOnlyEnabled(), kind: 'toggle', change: function () { setAudioOnlyEnabled(!audioOnlyEnabled()); } });
+            rows.push({ label: t('bufferBoost'), sub: t('bufferBoostSub'), on: bufferBoostEnabled(), kind: 'toggle', change: function () { setBufferBoostEnabled(!bufferBoostEnabled()); } });
+            rows.push({ label: t('remoteSeek'), sub: t('remoteSeekSub'), value: remoteSeekLabel(), kind: 'value', change: cycleRemoteSeek });
+            rows.push({ label: t('volBoost'), sub: t('volBoostSub'), value: volBoostLabel(), kind: 'value', change: cycleVolBoost });
         } else if (id === 'karaoke') {
             rows.push({ label: t('karaoke'), sub: t('karaokeSub'), on: karaokeEnabled(), kind: 'toggle', change: function () { setKaraoke(!karaokeEnabled()); } });
             rows.push({ label: t('lrcRetry'), sub: t('lrcRetrySub'), value: '1', kind: 'action', change: function () { retryKaraoke(); closeMenu(); toast(t('toastLrcReload')); } });
@@ -3111,6 +4374,9 @@
             rows.push({ label: t('cleanWatch'), sub: t('cleanWatchSub'), on: cleanWatchEnabled(), kind: 'toggle', change: function () { setCleanWatchEnabled(!cleanWatchEnabled()); } });
             rows.push({ label: t('fadeFx'), sub: t('fadeFxSub'), on: fadeFxEnabled(), kind: 'toggle', change: function () { setFadeFxEnabled(!fadeFxEnabled()); } });
             rows.push({ label: t('thumbQuality'), sub: t('thumbQualitySub'), value: thumbQualityLabel(thumbQuality()), kind: 'value', change: function (dir) { cycleThumbQuality(dir); reapplyThumbs(); } });
+            rows.push({ label: t('hideEnds'), sub: t('hideEndsSub'), on: hideEndsEnabled(), kind: 'toggle', change: function () { setHideEndsEnabled(!hideEndsEnabled()); } });
+            rows.push({ label: t('hideComments'), sub: t('hideCommentsSub'), on: hideCommentsEnabled(), kind: 'toggle', change: function () { setHideCommentsEnabled(!hideCommentsEnabled()); } });
+            rows.push({ label: t('pillarbox'), sub: t('pillarboxSub'), on: pillarboxEnabled(), kind: 'toggle', change: function () { setPillarboxEnabled(!pillarboxEnabled()); } });
         } else if (id === 'shorts') {
             var sd = shortsDiagInfo();
             rows.push({ label: t('shortsShow'), sub: t('shortsShowSub'), on: shortsEnabled(), kind: 'toggle', change: function () { setShortsEnabled(!shortsEnabled()); } });
@@ -3797,7 +5063,9 @@
                 obj.displayAdRenderer || obj.brandVideoSingletonRenderer || obj.brandVideoShelfRenderer ||
                 obj.feedAdMetadataViewModel || obj.tileAdMetadataRenderer || obj.actionCompanionAdRenderer ||
                 obj.linearAdSequenceRenderer || obj.sparkleAdRenderer || obj.mastheadAdRenderer ||
-                obj.statementBannerRenderer || obj.fullWidthSquareImageLayoutRenderer || obj.gridPromotedVideoRenderer) return true;
+                obj.statementBannerRenderer || obj.fullWidthSquareImageLayoutRenderer || obj.gridPromotedVideoRenderer ||
+                obj.adBreakServiceRenderer || obj.adBreakRenderer || obj.adLayoutRenderer ||
+                (obj.engagementPanelSectionListRenderer && obj.engagementPanelSectionListRenderer.targetId === 'engagement-panel-ads')) return true;
             var cmd = obj.command;
             if (cmd && cmd.reelWatchEndpoint && (cmd.reelWatchEndpoint.adClientParams || cmd.reelWatchEndpoint.adLoggingData)) return true;
             var pr = obj.playerResponse;
@@ -3825,24 +5093,74 @@
             if (obj.browseId === 'FEshorts' || obj.guideEntryId === 'FEshorts') return true;
             return false;
         }
+        /* Whitelist pass: after the targeted strip, delete any key that is
+         * unambiguously ad plumbing, at any depth. Prefixes are deliberately
+         * narrow — `sponsor*` is excluded because SponsorBlock's own segment
+         * categories are named that way, and a video's paid-promotion flag is
+         * real content, not an ad slot. Arrays/objects only, so scalar flags
+         * like `isAd` (handled by isAdObject) are not blanked. */
+        var AD_KEY_RE = /^(?:adPlacements|adSlots|adSlot|playerAds|playerAdParams|dynamicAdSlots|adBreak|adLayout|adClientParams|adLoggingData|adMetadata|adVideoExtension|adPlacement|promotedSparkles|promotedVideo|compactPromoted|linearAdSequence|mastheadAd|sparkleAd|paidContentOverlay|companionSlots|companionAd|adCompanion)/;
+        var SHOP_KEY_RE = /^(?:shoppingOverlay|shoppingPanel|shoppingProduct|shoppingTimely|shoppingCard|featuredProduct|productList|productCard|productCarousel|productTag|merchandiseShelf|merchShelf|merchandiseItem|inVideoProduct|qrCodeRenderer|adQrCodeRenderer|shoppingCompanion)/;
+        function purgeAdKeys(node, depth) {
+            if (!node || typeof node !== 'object' || depth > 12) return;
+            var blockAds = adBlockEnabled();
+            var hideShop = hideShopEnabled();
+            if (!blockAds && !hideShop) return;
+            for (var k in node) {
+                if (!Object.prototype.hasOwnProperty.call(node, k)) continue;
+                var v = node[k];
+                if (blockAds && AD_KEY_RE.test(k)) {
+                    if (v && typeof v === 'object') { delete node[k]; continue; }
+                    if (k === 'playerAds' || k === 'adBreakHeartbeatParams' || k === 'paidContentOverlay') { delete node[k]; continue; }
+                }
+                if (hideShop && SHOP_KEY_RE.test(k)) {
+                    if (v && typeof v === 'object') { delete node[k]; continue; }
+                }
+                if (v && typeof v === 'object') purgeAdKeys(v, depth + 1);
+            }
+        }
+
         function stripShortsAndAds(node, depth) {
             if (!node || typeof node !== 'object' || depth > 10) return;
             var blockAds = adBlockEnabled();
             var hideShorts = !shortsEnabled();
-            if (!blockAds && !hideShorts) return;
+            var hideShop = hideShopEnabled();
+            if (!blockAds && !hideShorts && !hideShop) return;
             if (blockAds) {
-                if (Array.isArray(node.adPlacements)) node.adPlacements = [];
-                if (Array.isArray(node.adSlots)) node.adSlots = [];
+                /* 2026 ad shapes: besides the four classic keys, YouTube now
+                 * sends ad config in playerAdParams/dynamicAdSlots, sometimes
+                 * as an array, and on the watch page the whole ad block sits
+                 * under playerResponse. Purge every one at every level rather
+                 * than only at the top, which is what let ads leak through. */
+                if ('adPlacements' in node) node.adPlacements = [];
+                if ('adSlots' in node) node.adSlots = [];
                 if (node.playerAds) node.playerAds = false;
-                if (node.adBreakHeartbeatParams) node.adBreakHeartbeatParams = '';
+                if (node.playerAdParams) node.playerAdParams = null;
+                if (node.dynamicAdSlots) node.dynamicAdSlots = [];
+                if ('adBreakHeartbeatParams' in node) node.adBreakHeartbeatParams = '';
+                if (node.paidContentOverlay) node.paidContentOverlay = null;
                 if (node.playerResponse && typeof node.playerResponse === 'object') {
-                    if (Array.isArray(node.playerResponse.adPlacements)) node.playerResponse.adPlacements = [];
-                    if (Array.isArray(node.playerResponse.adSlots)) node.playerResponse.adSlots = [];
-                    if (node.playerResponse.playerAds) node.playerResponse.playerAds = false;
+                    var pr = node.playerResponse;
+                    if ('adPlacements' in pr) pr.adPlacements = [];
+                    if ('adSlots' in pr) pr.adSlots = [];
+                    if (pr.playerAds) pr.playerAds = false;
+                    if (pr.playerAdParams) pr.playerAdParams = null;
+                    if (pr.dynamicAdSlots) pr.dynamicAdSlots = [];
+                    if ('adBreakHeartbeatParams' in pr) pr.adBreakHeartbeatParams = '';
+                    if (pr.paidContentOverlay) pr.paidContentOverlay = null;
                 }
                 if (Array.isArray(node.entries)) {
                     node.entries = node.entries.filter(function (e) { return !isAdObject(e); });
                 }
+            }
+            if (Array.isArray(node.engagementPanels) && (blockAds || hideShop)) {
+                node.engagementPanels = node.engagementPanels.filter(function (ep) {
+                    var r = ep && ep.engagementPanelSectionListRenderer;
+                    var pid = String((r && (r.panelIdentifier || r.targetId)) || '').toLowerCase();
+                    if (blockAds && (pid.indexOf('ads') >= 0 || pid.indexOf('companion') >= 0)) return false;
+                    if (hideShop && (pid.indexOf('shopping') >= 0 || pid.indexOf('product') >= 0 || pid.indexOf('merch') >= 0)) return false;
+                    return true;
+                });
             }
             if (Array.isArray(node.entries)) {
                 try { captureShortsEntries(node.entries); } catch (_) {}
@@ -3854,7 +5172,7 @@
                     node[arrKeys[ak]] = arr.filter(function (it) {
                         if (blockAds && isAdObject(it)) return false;
                         if (hideShorts && isShortsObject(it)) return false;
-                        if (hideShopEnabled() && it && (it.shoppingOverlayRenderer || it.featuredProductBannerRenderer || it.productListRenderer || it.merchandiseShelfRenderer)) return false;
+                        if (hideShop && it && (it.shoppingOverlayRenderer || it.featuredProductBannerRenderer || it.productListRenderer || it.merchandiseShelfRenderer)) return false;
                         return true;
                     });
                     if (depth < 7) {
@@ -3894,9 +5212,15 @@
             } catch (_) {}
             try { patchSettings(res); } catch (_) {}
             try { stripShortsAndAds(res, 0); } catch (_) {}
+            if (adBlockEnabled() || hideShopEnabled()) { try { purgeAdKeys(res, 0); } catch (_) {} }
             return res;
         };
         parseWrap.__ytmodSettings = true;
+        registerCleaner(function (res) {
+            try { patchSettings(res); } catch (_) {}
+            try { stripShortsAndAds(res, 0); } catch (_) {}
+            if (adBlockEnabled() || hideShopEnabled()) { try { purgeAdKeys(res, 0); } catch (_) {} }
+        });
         window.__ytmodAdBlock = true;
         JSON.parse = parseWrap;
     }
@@ -3948,15 +5272,17 @@
         return false;
     }
 
+    var _resolveLoopBusy = false;
+
     function patchResolve() {
         var root = window._yttv;
         if (!root) return;
         for (var key in root) {
             var ent = root[key];
             if (!ent || !ent.instance || typeof ent.instance.resolveCommand !== 'function') continue;
-            if (resolveTargets.indexOf(ent.instance) < 0) resolveTargets.push(ent.instance);
             var cur = ent.instance.resolveCommand;
             if (cur.__ytmodResolve) continue;
+            if (resolveTargets.indexOf(ent.instance) < 0) resolveTargets.push(ent.instance);
             (function (target, orig) {
                 var wrap = function (cmd) {
                     if (commandAction(cmd) === SETTINGS_ACTION) {
@@ -4275,6 +5601,7 @@
             if (zTag === 'INPUT' || zTag === 'TEXTAREA' || (evt.target && evt.target.isContentEditable)) return;
             if (!once(KEY_ZERO)) return;
             setAudioOnlyEnabled(!audioOnlyEnabled());
+            consume(evt);
         } else if (evt.keyCode === KEY_ONE && !menuOpen()) {
             var tag = (evt.target && evt.target.tagName) ? String(evt.target.tagName).toUpperCase() : '';
             if (tag === 'INPUT' || tag === 'TEXTAREA' || (evt.target && evt.target.isContentEditable)) return;
@@ -4285,6 +5612,14 @@
             if (!once(KEY_BLUE)) return;
             toast(t('toastReload'));
             try { window.opener.postMessage({ action: 'reload' }, '*'); } catch (_) {}
+        } else if (!menuOpen() && (evt.keyCode === KEY_CH_UP || evt.keyCode === KEY_CH_DOWN)) {
+            if (!once(evt.keyCode)) return;
+            seekBy((evt.keyCode === KEY_CH_UP ? 1 : -1) * remoteSeekStep());
+            consume(evt);
+        } else if (!menuOpen() && evt.keyCode === KEY_RED) {
+            if (!once(KEY_RED)) return;
+            seekBy(remoteSeekStep());
+            consume(evt);
         } else if (evt.keyCode === KEY_REWIND && !menuOpen()) {
             if (lastSkip && Date.now() - lastSkip.at < 8000) {
                 var vidEl = document.querySelector('video');

@@ -1,9 +1,30 @@
 # Changelog
 
-Semua perubahan penting pada proyek ini didokumentasikan di file ini.
+All notable changes to this project are listed here in plain, easy-to-understand language.
 
-Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-dan proyek ini menggunakan [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [2.5.2] - 2026-12-27
+
+A major update focused on everyday viewing comfort, stronger ad blocking, more languages, and smoother performance on Samsung Tizen TVs.
+
+### What's New
+- **Volume Booster (100% / 125% / 150% / 200%)**: Boosts quiet videos right from the **Playback** tab using a gentle built-in limiter so voices sound louder without distorting your TV speakers. Uses zero extra resources when left at `100%`.
+- **Quick Remote Skip (`CH+` / `CH-` / Red)**: Jump forward or backward by `10`, `30`, or `60` seconds without pressing left/right repeatedly. Configure the step size in the **Playback** tab.
+- **Aggressive Buffering**: Optional toggle in the **Playback** tab that asks the TV to load video data further ahead for smoother playback and fewer pauses.
+- **Cleaner Viewing (Appearance tab)**:
+  - **Hide end screens**: Removes suggestion cards and autoplay overlays at the end of a video.
+  - **Hide comments**: Hides the comment panel and button for a cleaner screen.
+  - **Pillarbox video**: Keeps the original video shape with black bars instead of cropping the edges.
+- **2 New Languages (8 total)**: Added **Tiếng Việt** (`vi`) and **ภาษาไทย** (`th`), bringing full translations (183/183 menu items each) to Indonesian, English, Malay, Spanish, Japanese, Arabic (auto right-to-left), Vietnamese, and Thai.
+
+### Better Ad Blocking & Video Quality
+- **Blocks Shopping & QR Product Ads**: Removes those purple QR code product panels that appear beside regular videos and Shorts, alongside standard video ads.
+- **Keeps Video Quality Sharp**: Updated the TV player identity so hiding Shorts no longer causes lower video resolution.
+- **Faster & Lighter**: Ad cleanup now works directly on page data instead of copying it over and over, making home and video pages load faster on low-end TVs.
+
+### Bug Fixes
+- **Fixed `CH+`, `CH-`, and `0` buttons on TV remotes**: Registered these keys with Samsung Tizen so quick-skip (`CH+`/`CH-`) and **Audio Only mode** (`0`) actually respond when pressed.
+- **Safer Volume Booster reset & errors**: Pressing **Reset** now immediately returns Volume Booster back to `100%`, and the TV shows a clear message if a video blocks audio processing.
+- **More reliable playback commands**: Commands sent to the player now retry automatically if they fail while a video is still loading, and the ad cleaner never wraps itself twice.
 
 ## [2.5.1] - 2026-12-25
 
