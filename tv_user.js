@@ -215,7 +215,7 @@
             '.app-quality-root .k0HoAc yt-formatted-string{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.7) !important;}' +
             '#ytmod-tv-menu,#ytmod-tv-menu *{box-sizing:border-box;}' +
             '#ytmod-tv-menu{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483646;' +
-            'display:none;align-items:stretch;justify-content:flex-end;padding:20px;background:rgba(0,0,0,.18);' +
+            'display:none;align-items:center;justify-content:flex-end;padding:20px 28px;background:rgba(0,0,0,.14);' +
             'font-family:SamsungOne,Roboto,Arial,Helvetica,sans-serif;}' +
             '.m-shell{display:flex;flex-direction:column;width:34%;max-width:440px;min-width:340px;height:100%;max-height:100%;' +
             'background:rgba(18,22,32,.78);' +
@@ -275,6 +275,11 @@
             '.mcard.info{cursor:default;}' +
             '.m-bottom{flex:none;border-top:1px solid rgba(255,255,255,.08);background:rgba(12,15,24,.34);padding:8px 8px 6px;}' +
             '.m-tabs{display:flex;align-items:stretch;justify-content:space-between;}' +
+            '.m-clock-big{display:none}#ytmod-tv-menu .m-shell.is-home .m-clock-big{display:block;padding:14px 22px;font-size:54px;font-weight:700;color:#fff}#ytmod-tv-menu .m-shell.is-home .m-main{display:none}#ytmod-tv-menu .m-shell.is-app .m-tabs{display:none}#ytmod-tv-menu .m-shell.is-app .m-crumb{display:flex}#ytmod-tv-menu .m-shell.is-home .m-bottom{flex:1;display:flex;flex-direction:column;justify-content:space-between;border:0;background:none}#ytmod-tv-menu .m-shell.is-home .m-tabs{flex-wrap:wrap;justify-content:flex-start}#ytmod-tv-menu .m-shell.is-home .mtab{flex:0 0 33.33%;box-sizing:border-box;font-size:13px;color:#fff;padding:14px 4px 12px}#ytmod-tv-menu .m-shell.is-home .mtab-ico{width:66px;height:66px;display:flex;align-items:center;justify-content:center;border-radius:19px;margin-bottom:8px;color:#fff;background:#334155;border:2.5px solid transparent;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22)}#ytmod-tv-menu .m-shell.is-home .mtab-ico svg{width:32px;height:32px;display:block}#ytmod-tv-menu .m-shell.is-app .m-crumb svg{width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:8px;color:#fff}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(1) .mtab-ico{background:linear-gradient(135deg,#ef4444,#b91c1c)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(2) .mtab-ico{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(3) .mtab-ico{background:linear-gradient(135deg,#a855f7,#7e22ce)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(4) .mtab-ico{background:linear-gradient(135deg,#14b8a6,#0f766e)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(5) .mtab-ico{background:linear-gradient(135deg,#06b6d4,#4f46e5)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(6) .mtab-ico{background:linear-gradient(135deg,#ec4899,#be185d)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(7) .mtab-ico{background:linear-gradient(135deg,#64748b,#334155)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(8) .mtab-ico{background:linear-gradient(135deg,#f59e0b,#c2410c)}#ytmod-tv-menu .m-shell.is-home .mtab.focus .mtab-ico{border-color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.22)}' +
+            '@-webkit-keyframes ytmodMarquee{0%{-webkit-transform:translateX(156px);transform:translateX(156px);}100%{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}@keyframes ytmodMarquee{0%{-webkit-transform:translateX(156px);transform:translateX(156px);}100%{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}#ytmod-tv-menu#ytmod-tv-menu .m-shell{width:460px!important;min-width:460px!important;max-width:460px!important;height:auto!important;max-height:86vh!important;box-sizing:border-box;background:rgba(17,24,39,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:10px solid #000!important;border-radius:42px!important;overflow:hidden}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home{height:76vh!important;max-height:86vh!important;}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app{height:76vh!important;max-height:86vh!important;}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-notch{flex:none;width:156px;height:28px;border-radius:14px;background:#000;margin:10px auto 0;overflow:hidden;position:relative;display:flex;align-items:center;border:1px solid rgba(255,255,255,.10)}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-notch-txt{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:0.4px;color:#fff;padding-right:18px;-webkit-animation:ytmodMarquee 5.8s linear infinite;animation:ytmodMarquee 5.8s linear infinite}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-head{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-clock-big{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:400;padding:14px 24px 8px}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-time{font-size:20px;white-space:nowrap;font-weight:700;color:#fff}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-active{color:#e2e8f0}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-x{width:42px;height:42px;line-height:42px;text-align:center;border-radius:21px;background:rgba(31,41,55,.72);color:#fff;font-size:18px;cursor:pointer}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-bottom{order:3;flex:none;justify-content:flex-end}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-hint{font-size:9px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-row{display:flex;justify-content:space-between;margin-bottom:12px}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-bar{height:6px;border-radius:3px;background:#475569}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-fill{height:6px;border-radius:3px;background:#60a5fa}' +
+            '#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-bottom{order:1;flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:18px 20px 10px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-hint{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-gesture{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home::after{content:"";order:4;flex:none;margin:auto auto 12px;width:140px;height:5px;border-radius:3px;background:rgba(255,255,255,.85)}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-credit{display:none!important}' +
+            '#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .m-head{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .m-crumb{background:none;border:0;padding:8px 4px;font-size:24px;font-weight:700}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .m-crumb-arr{font-size:30px;margin-right:14px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .mcard.info{margin:0;border:0;border-radius:0;background:rgba(31,41,55,.82);padding-top:8px;padding-bottom:8px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .mcard:not(.info)+.mcard.info{margin-top:10px;border-radius:20px 20px 0 0;padding-top:16px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .mcard.info:last-child{border-radius:0 0 20px 20px;padding-bottom:16px}' +
+            '#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-bottom{background:none}#ytmod-tv-menu .mtitle,#ytmod-tv-menu .msub,#ytmod-tv-menu .m-time,#ytmod-tv-menu .m-active,#ytmod-tv-menu .mtab-txt{text-shadow:0 1px 3px rgba(0,0,0,.65)}' +
             '.m-tabs.is-sub{opacity:.42;}' +
             '.mtab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;border-radius:12px;' +
             'color:rgba(255,255,255,.62);font-size:10.5px;font-weight:600;text-align:center;border:1px solid transparent;' +
@@ -371,7 +376,7 @@
     }
     function cycleThumbQuality(dir) {
         var idx = THUMB_QUALITIES.indexOf(thumbQuality());
-        if (idx < 0) idx = 2;
+        if (idx < 0) idx = VOCAL_STRENGTHS.length - 1;
         var step = dir < 0 ? -1 : 1;
         storageSet(THUMB_QUALITY_KEY, THUMB_QUALITIES[(idx + step + THUMB_QUALITIES.length) % THUMB_QUALITIES.length]);
     }
@@ -1531,7 +1536,7 @@
     var VOCAL_STRENGTH_KEY = 'ytmod_vocal_strength';
     var VOCAL_MODE_KEY = 'ytmod_vocal_mode';
     var MIC_GAINS = [0.3, 0.6, 1.0, 1.4];
-    var VOCAL_STRENGTHS = [0.5, 0.75, 1.0];
+    var VOCAL_STRENGTHS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
     var VOCAL_MODES = ['balanced', 'aggressive', 'total'];
     var vocalErrorMsg = '';
     var vocalErrorEl = null;
@@ -1581,7 +1586,7 @@
         var raw = storageGet(VOCAL_STRENGTH_KEY);
         if (raw === null || raw === '') return 1.0;
         var v = parseFloat(raw);
-        return isFinite(v) && v >= 0.5 && v <= 1 ? v : 1.0;
+        return isFinite(v) && v >= 0.1 && v <= 1 ? Math.round(v * 10) / 10 : 1.0;
     }
     function cycleVocalStrength(dir) {
         var idx = VOCAL_STRENGTHS.indexOf(vocalStrength());
@@ -1828,13 +1833,79 @@
         } else {
             videoSource.connect(outAnalyser);
         }
+        disconnectDspNodes();
+        var chainTail = outAnalyser;
+        if (dspActive()) {
+            var bands = [
+                { freq: 60, type: 'lowshelf', gain: eqBandValue('60') },
+                { freq: 250, type: 'peaking', gain: eqBandValue('250'), q: 1.0 },
+                { freq: 1000, type: 'peaking', gain: eqBandValue('1k'), q: 1.0 },
+                { freq: 4000, type: 'peaking', gain: eqBandValue('4k'), q: 1.0 },
+                { freq: 12000, type: 'highshelf', gain: eqBandValue('12k') }
+            ];
+            for (var bi = 0; bi < bands.length; bi++) {
+                var bf = ctx.createBiquadFilter();
+                bf.type = bands[bi].type;
+                bf.frequency.value = bands[bi].freq;
+                if (bands[bi].q) bf.Q.value = bands[bi].q;
+                bf.gain.value = bands[bi].gain;
+                chainTail.connect(bf);
+                chainTail = bf;
+                dspNodes.push(bf);
+            }
+            var bass = bassBoostValue();
+            if (bass > 0) {
+                var bassF = ctx.createBiquadFilter();
+                bassF.type = 'lowshelf';
+                bassF.frequency.value = 85;
+                bassF.gain.value = bass;
+                chainTail.connect(bassF);
+                chainTail = bassF;
+                dspNodes.push(bassF);
+            }
+            if (dialogBoostEnabled()) {
+                var dlgHp = ctx.createBiquadFilter();
+                dlgHp.type = 'highpass';
+                dlgHp.frequency.value = 110;
+                dlgHp.Q.value = 0.707;
+                var dlgPk = ctx.createBiquadFilter();
+                dlgPk.type = 'peaking';
+                dlgPk.frequency.value = 2800;
+                dlgPk.Q.value = 1.1;
+                dlgPk.gain.value = 5;
+                chainTail.connect(dlgHp);
+                dlgHp.connect(dlgPk);
+                chainTail = dlgPk;
+                dspNodes.push(dlgHp, dlgPk);
+            }
+            var cm = compMode();
+            if (cm !== 'off' && typeof ctx.createDynamicsCompressor === 'function') {
+                var comp = ctx.createDynamicsCompressor();
+                if (cm === 'night') {
+                    comp.threshold.value = -26;
+                    comp.knee.value = 18;
+                    comp.ratio.value = 10;
+                    comp.attack.value = 0.006;
+                    comp.release.value = 0.18;
+                } else {
+                    comp.threshold.value = -16;
+                    comp.knee.value = 14;
+                    comp.ratio.value = 4;
+                    comp.attack.value = 0.01;
+                    comp.release.value = 0.2;
+                }
+                chainTail.connect(comp);
+                chainTail = comp;
+                dspNodes.push(comp);
+            }
+        }
         if (volBoostGain) { try { volBoostGain.disconnect(); } catch (_) {} }
         if (volBoostComp) { try { volBoostComp.disconnect(); } catch (_) {} }
         var vb = volBoostValue();
         if (vb > 100) {
             if (!volBoostGain) volBoostGain = ctx.createGain();
             volBoostGain.gain.value = vb / 100;
-            outAnalyser.connect(volBoostGain);
+            chainTail.connect(volBoostGain);
             if (typeof ctx.createDynamicsCompressor === 'function') {
                 if (!volBoostComp) {
                     volBoostComp = ctx.createDynamicsCompressor();
@@ -1850,8 +1921,127 @@
                 volBoostGain.connect(ctx.destination);
             }
         } else {
-            outAnalyser.connect(ctx.destination);
+            chainTail.connect(ctx.destination);
         }
+    }
+    var DSP_PRESET_KEY = 'ytmod_dsp_preset';
+    var DSP_PRESETS = ['off', 'music', 'movie', 'dialog', 'night', 'custom'];
+    var DSP_PRESET_MAP = {
+        off:    { '60': 0,  '250': 0,  '1k': 0, '4k': 0, '12k': 0, bass: 0, dialog: false, comp: 'off' },
+        music:  { '60': 4,  '250': 1,  '1k': -1,'4k': 2, '12k': 4, bass: 3, dialog: false, comp: 'soft' },
+        movie:  { '60': 5,  '250': 1,  '1k': 0, '4k': 3, '12k': 2, bass: 6, dialog: true,  comp: 'soft' },
+        dialog: { '60': -3, '250': -1, '1k': 3, '4k': 5, '12k': 1, bass: 0, dialog: true,  comp: 'soft' },
+        night:  { '60': -4, '250': 0,  '1k': 2, '4k': 3, '12k': -1,bass: 0, dialog: true,  comp: 'night' }
+    };
+    var EQ_KEYS = { '60': 'ytmod_eq_60', '250': 'ytmod_eq_250', '1k': 'ytmod_eq_1k', '4k': 'ytmod_eq_4k', '12k': 'ytmod_eq_12k' };
+    var BASS_KEY = 'ytmod_bass_boost';
+    var BASS_STEPS = [0, 3, 6, 9];
+    var DIALOG_KEY = 'ytmod_dialog_boost';
+    var COMP_KEY = 'ytmod_comp_mode';
+    var COMP_MODES = ['off', 'soft', 'night'];
+    var dspNodes = [];
+    function disconnectDspNodes() {
+        for (var i = 0; i < dspNodes.length; i++) {
+            try { dspNodes[i].disconnect(); } catch (_) {}
+        }
+        dspNodes = [];
+    }
+    function dspPreset() {
+        var p = storageGet(DSP_PRESET_KEY);
+        return DSP_PRESETS.indexOf(p) >= 0 ? p : 'off';
+    }
+    function dspPresetLabel() {
+        var p = dspPreset();
+        if (p === 'music') return t('dspMusic');
+        if (p === 'movie') return t('dspMovie');
+        if (p === 'dialog') return t('dspDialog');
+        if (p === 'night') return t('dspNight');
+        if (p === 'custom') return t('dspCustom');
+        return t('off');
+    }
+    function eqBandValue(band) {
+        var n = parseInt(storageGet(EQ_KEYS[band]), 10);
+        return isFinite(n) ? Math.max(-9, Math.min(9, n)) : 0;
+    }
+    function eqBandLabel(band) {
+        var v = eqBandValue(band);
+        return (v > 0 ? '+' : '') + v + ' dB';
+    }
+    function adjustEqBand(band, dir) {
+        var next = eqBandValue(band) + (dir < 0 ? -1 : 1);
+        if (next < -9) next = -9;
+        if (next > 9) next = 9;
+        storageSet(EQ_KEYS[band], String(next));
+        storageSet(DSP_PRESET_KEY, 'custom');
+        applyVocal();
+    }
+    function bassBoostValue() {
+        var n = parseInt(storageGet(BASS_KEY), 10);
+        return BASS_STEPS.indexOf(n) >= 0 ? n : 0;
+    }
+    function bassBoostLabel() {
+        var b = bassBoostValue();
+        return b > 0 ? ('+' + b + ' dB') : t('off');
+    }
+    function cycleBassBoost(dir) {
+        var idx = BASS_STEPS.indexOf(bassBoostValue());
+        if (idx < 0) idx = 0;
+        var step = dir < 0 ? -1 : 1;
+        storageSet(BASS_KEY, String(BASS_STEPS[(idx + step + BASS_STEPS.length) % BASS_STEPS.length]));
+        storageSet(DSP_PRESET_KEY, 'custom');
+        applyVocal();
+    }
+    function dialogBoostEnabled() { return storageGet(DIALOG_KEY) === '1'; }
+    function setDialogBoost(on) {
+        storageSet(DIALOG_KEY, on ? '1' : '0');
+        storageSet(DSP_PRESET_KEY, 'custom');
+        applyVocal();
+    }
+    function compMode() {
+        var m = storageGet(COMP_KEY);
+        return COMP_MODES.indexOf(m) >= 0 ? m : 'off';
+    }
+    function compModeLabel() {
+        var m = compMode();
+        if (m === 'night') return t('compNight');
+        if (m === 'soft') return t('compSoft');
+        return t('off');
+    }
+    function cycleCompMode(dir) {
+        var idx = COMP_MODES.indexOf(compMode());
+        if (idx < 0) idx = 0;
+        var step = dir < 0 ? -1 : 1;
+        storageSet(COMP_KEY, COMP_MODES[(idx + step + COMP_MODES.length) % COMP_MODES.length]);
+        storageSet(DSP_PRESET_KEY, 'custom');
+        applyVocal();
+    }
+    function applyDspPreset(preset) {
+        storageSet(DSP_PRESET_KEY, preset);
+        var cfg = DSP_PRESET_MAP[preset];
+        if (cfg) {
+            storageSet(EQ_KEYS['60'], String(cfg['60']));
+            storageSet(EQ_KEYS['250'], String(cfg['250']));
+            storageSet(EQ_KEYS['1k'], String(cfg['1k']));
+            storageSet(EQ_KEYS['4k'], String(cfg['4k']));
+            storageSet(EQ_KEYS['12k'], String(cfg['12k']));
+            storageSet(BASS_KEY, String(cfg.bass));
+            storageSet(DIALOG_KEY, cfg.dialog ? '1' : '0');
+            storageSet(COMP_KEY, cfg.comp);
+        }
+        applyVocal();
+    }
+    function cycleDspPreset(dir) {
+        var cur = dspPreset();
+        var list = ['off', 'music', 'movie', 'dialog', 'night'];
+        var idx = list.indexOf(cur);
+        if (idx < 0) idx = 0;
+        var step = dir < 0 ? -1 : 1;
+        applyDspPreset(list[(idx + step + list.length) % list.length]);
+    }
+    function dspActive() {
+        if (eqBandValue('60') !== 0 || eqBandValue('250') !== 0 || eqBandValue('1k') !== 0 || eqBandValue('4k') !== 0 || eqBandValue('12k') !== 0) return true;
+        if (bassBoostValue() > 0 || dialogBoostEnabled() || compMode() !== 'off') return true;
+        return false;
     }
     function volBoostValue() {
         var n = parseInt(storageGet(VOL_BOOST_KEY), 10);
@@ -1875,7 +2065,7 @@
         applyVocal();
     }
     __ytmodEvery('vocal', function () {
-        if (vocalEnabled() || volBoostValue() > 100) {
+        if (vocalEnabled() || volBoostValue() > 100 || dspActive()) {
             var v = document.querySelector('video');
             if (v && v !== videoSourceEl) applyVocal();
             else if (audioCtx && audioCtx.state === 'suspended') {
@@ -2028,6 +2218,35 @@
             tabLook: 'Tampilan',
             tabShorts: 'Shorts',
             tabSystem: 'Sistem',
+            tabRecycle: 'Recycle Bin',
+            tabAudio: 'Audio DSP',
+            dspPreset: 'Preset Soundbar',
+            dspPresetSub: 'Pilih profil suara Musik / Film / Dialog / Malam',
+            dspMusic: 'Musik',
+            dspMovie: 'Film',
+            dspDialog: 'Dialog',
+            dspNight: 'Malam',
+            dspCustom: 'Kustom',
+            eq60: 'EQ 60 Hz (Sub-Bass)',
+            eq60Sub: 'Tendangan bass rendah (-9 s/d +9 dB)',
+            eq250: 'EQ 250 Hz (Warmth)',
+            eq250Sub: 'Kehangatan & body suara (-9 s/d +9 dB)',
+            eq1k: 'EQ 1 kHz (Mid/Vokal)',
+            eq1kSub: 'Rentang tengah & vokal (-9 s/d +9 dB)',
+            eq4k: 'EQ 4 kHz (Clarity)',
+            eq4kSub: 'Kejelasan dialog & instrumen (-9 s/d +9 dB)',
+            eq12k: 'EQ 12 kHz (Treble)',
+            eq12kSub: 'Detail tinggi & udara (-9 s/d +9 dB)',
+            bassBoost: 'Bass Boost',
+            bassBoostSub: 'Penguat bass rendah ekstra (0 / +3 / +6 / +9 dB)',
+            dialogBoost: 'Mode Dialog Bioskop',
+            dialogBoostSub: 'Perjelas ucapan aktor & kurangi gemuruh',
+            compMode: 'Kompresor Real-Time',
+            compModeSub: 'Ratakan suara terlalu keras & bisikan pelan',
+            compSoft: 'Film (Soft)',
+            compNight: 'Malam (Kuat)',
+            dspReset: 'Reset EQ & DSP',
+            dspResetSub: 'Kembalikan seluruh EQ ke 0 dB (Flat)',
             menuTextSize: 'Ukuran teks menu',
             menuTextSizeSub: 'Ukuran tulisan di panel menu mod',
             menuTextSm: 'Kecil',
@@ -2054,6 +2273,13 @@
             cleanWatch: 'Mode Bioskop (Clean Watch)',
             cleanWatchSub: 'Sembunyikan overlay judul, kartu info & chat live',
             menuAccent: 'Warna aksen menu',
+            menuTheme: 'Tema warna menu',
+            menuThemeSub: 'Pilih suasana warna latar panel mod',
+            themeMidnight: 'Midnight',
+            themeOcean: 'Ocean',
+            themePurple: 'Purple',
+            themeCrimson: 'Crimson',
+            themeEmerald: 'Emerald',
             menuAccentSub: 'Warna indikator tab aktif & tombol toggle',
             accentRed: 'Merah',
             accentWhite: 'Putih',
@@ -2218,6 +2444,35 @@
             tabLook: 'Appearance',
             tabShorts: 'Shorts',
             tabSystem: 'System',
+            tabRecycle: 'Recycle Bin',
+            tabAudio: 'Audio DSP',
+            dspPreset: 'Soundbar Preset',
+            dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
+            dspMusic: 'Music',
+            dspMovie: 'Movie',
+            dspDialog: 'Dialog',
+            dspNight: 'Night',
+            dspCustom: 'Custom',
+            eq60: 'EQ 60 Hz (Sub-Bass)',
+            eq60Sub: 'Deep bass punch (-9 to +9 dB)',
+            eq250: 'EQ 250 Hz (Warmth)',
+            eq250Sub: 'Body & warmth (-9 to +9 dB)',
+            eq1k: 'EQ 1 kHz (Mid/Vocal)',
+            eq1kSub: 'Center vocal range (-9 to +9 dB)',
+            eq4k: 'EQ 4 kHz (Clarity)',
+            eq4kSub: 'Speech clarity & presence (-9 to +9 dB)',
+            eq12k: 'EQ 12 kHz (Treble)',
+            eq12kSub: 'High detail & air (-9 to +9 dB)',
+            bassBoost: 'Bass Boost',
+            bassBoostSub: 'Extra low-end punch (0 / +3 / +6 / +9 dB)',
+            dialogBoost: 'Cinema Dialog Mode',
+            dialogBoostSub: 'Boost speech clarity & tame low rumble',
+            compMode: 'Real-Time Compressor',
+            compModeSub: 'Balance loud peaks & quiet whispers',
+            compSoft: 'Movie (Soft)',
+            compNight: 'Night (Strong)',
+            dspReset: 'Reset EQ & DSP',
+            dspResetSub: 'Set all EQ bands back to 0 dB (Flat)',
             menuTextSize: 'Menu text size',
             menuTextSizeSub: 'Font size inside the mod menu',
             menuTextSm: 'Small',
@@ -2244,6 +2499,13 @@
             cleanWatch: 'Cinema Mode (Clean Watch)',
             cleanWatchSub: 'Hide title overlay, info cards & live chat',
             menuAccent: 'Menu accent color',
+            menuTheme: 'Menu theme',
+            menuThemeSub: 'Choose the mod panel background color theme',
+            themeMidnight: 'Midnight',
+            themeOcean: 'Ocean',
+            themePurple: 'Purple',
+            themeCrimson: 'Crimson',
+            themeEmerald: 'Emerald',
             menuAccentSub: 'Color for active tab indicator & toggles',
             accentRed: 'Red',
             accentWhite: 'White',
@@ -2408,6 +2670,35 @@
             tabLook: 'Paparan',
             tabShorts: 'Shorts',
             tabSystem: 'Sistem',
+            tabRecycle: 'Recycle Bin',
+            tabAudio: 'Audio DSP',
+            dspPreset: 'Soundbar Preset',
+            dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
+            dspMusic: 'Music',
+            dspMovie: 'Movie',
+            dspDialog: 'Dialog',
+            dspNight: 'Night',
+            dspCustom: 'Custom',
+            eq60: 'EQ 60 Hz (Sub-Bass)',
+            eq60Sub: 'Deep bass punch (-9 to +9 dB)',
+            eq250: 'EQ 250 Hz (Warmth)',
+            eq250Sub: 'Body & warmth (-9 to +9 dB)',
+            eq1k: 'EQ 1 kHz (Mid/Vocal)',
+            eq1kSub: 'Center vocal range (-9 to +9 dB)',
+            eq4k: 'EQ 4 kHz (Clarity)',
+            eq4kSub: 'Speech clarity & presence (-9 to +9 dB)',
+            eq12k: 'EQ 12 kHz (Treble)',
+            eq12kSub: 'High detail & air (-9 to +9 dB)',
+            bassBoost: 'Bass Boost',
+            bassBoostSub: 'Extra low-end punch (0 / +3 / +6 / +9 dB)',
+            dialogBoost: 'Cinema Dialog Mode',
+            dialogBoostSub: 'Boost speech clarity & tame low rumble',
+            compMode: 'Real-Time Compressor',
+            compModeSub: 'Balance loud peaks & quiet whispers',
+            compSoft: 'Movie (Soft)',
+            compNight: 'Night (Strong)',
+            dspReset: 'Reset EQ & DSP',
+            dspResetSub: 'Set all EQ bands back to 0 dB (Flat)',
             menuTextSize: 'Saiz teks menu',
             menuTextSizeSub: 'Saiz tulisan dalam panel menu mod',
             menuTextSm: 'Kecil',
@@ -2434,6 +2725,13 @@
             cleanWatch: 'Mod Pawagam (Clean Watch)',
             cleanWatchSub: 'Sembunyikan overlay tajuk, kad maklumat & chat langsung',
             menuAccent: 'Warna aksen menu',
+            menuTheme: 'Tema warna menu',
+            menuThemeSub: 'Pilih suasana warna latar panel mod',
+            themeMidnight: 'Midnight',
+            themeOcean: 'Ocean',
+            themePurple: 'Purple',
+            themeCrimson: 'Crimson',
+            themeEmerald: 'Emerald',
             menuAccentSub: 'Warna penunjuk tab aktif & suis togol',
             accentRed: 'Merah',
             accentWhite: 'Putih',
@@ -2598,6 +2896,35 @@
             tabLook: 'Aspecto',
             tabShorts: 'Shorts',
             tabSystem: 'Sistema',
+            tabRecycle: 'Recycle Bin',
+            tabAudio: 'Audio DSP',
+            dspPreset: 'Soundbar Preset',
+            dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
+            dspMusic: 'Music',
+            dspMovie: 'Movie',
+            dspDialog: 'Dialog',
+            dspNight: 'Night',
+            dspCustom: 'Custom',
+            eq60: 'EQ 60 Hz (Sub-Bass)',
+            eq60Sub: 'Deep bass punch (-9 to +9 dB)',
+            eq250: 'EQ 250 Hz (Warmth)',
+            eq250Sub: 'Body & warmth (-9 to +9 dB)',
+            eq1k: 'EQ 1 kHz (Mid/Vocal)',
+            eq1kSub: 'Center vocal range (-9 to +9 dB)',
+            eq4k: 'EQ 4 kHz (Clarity)',
+            eq4kSub: 'Speech clarity & presence (-9 to +9 dB)',
+            eq12k: 'EQ 12 kHz (Treble)',
+            eq12kSub: 'High detail & air (-9 to +9 dB)',
+            bassBoost: 'Bass Boost',
+            bassBoostSub: 'Extra low-end punch (0 / +3 / +6 / +9 dB)',
+            dialogBoost: 'Cinema Dialog Mode',
+            dialogBoostSub: 'Boost speech clarity & tame low rumble',
+            compMode: 'Real-Time Compressor',
+            compModeSub: 'Balance loud peaks & quiet whispers',
+            compSoft: 'Movie (Soft)',
+            compNight: 'Night (Strong)',
+            dspReset: 'Reset EQ & DSP',
+            dspResetSub: 'Set all EQ bands back to 0 dB (Flat)',
             menuTextSize: 'Tamaño del texto',
             menuTextSizeSub: 'Tamaño de letra dentro del panel del mod',
             menuTextSm: 'Pequeño',
@@ -2624,6 +2951,13 @@
             cleanWatch: 'Modo cine (Clean Watch)',
             cleanWatchSub: 'Ocultar título, tarjetas de información y chat en vivo',
             menuAccent: 'Color de acento del menú',
+            menuTheme: 'Tema del menú',
+            menuThemeSub: 'Elige el tema de color de fondo del panel',
+            themeMidnight: 'Midnight',
+            themeOcean: 'Ocean',
+            themePurple: 'Purple',
+            themeCrimson: 'Crimson',
+            themeEmerald: 'Emerald',
             menuAccentSub: 'Color del indicador de pestaña activa y de los interruptores',
             accentRed: 'Rojo',
             accentWhite: 'Blanco',
@@ -2788,6 +3122,35 @@
             tabLook: '表示',
             tabShorts: 'Shorts',
             tabSystem: 'システム',
+            tabRecycle: 'Recycle Bin',
+            tabAudio: 'Audio DSP',
+            dspPreset: 'Soundbar Preset',
+            dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
+            dspMusic: 'Music',
+            dspMovie: 'Movie',
+            dspDialog: 'Dialog',
+            dspNight: 'Night',
+            dspCustom: 'Custom',
+            eq60: 'EQ 60 Hz (Sub-Bass)',
+            eq60Sub: 'Deep bass punch (-9 to +9 dB)',
+            eq250: 'EQ 250 Hz (Warmth)',
+            eq250Sub: 'Body & warmth (-9 to +9 dB)',
+            eq1k: 'EQ 1 kHz (Mid/Vocal)',
+            eq1kSub: 'Center vocal range (-9 to +9 dB)',
+            eq4k: 'EQ 4 kHz (Clarity)',
+            eq4kSub: 'Speech clarity & presence (-9 to +9 dB)',
+            eq12k: 'EQ 12 kHz (Treble)',
+            eq12kSub: 'High detail & air (-9 to +9 dB)',
+            bassBoost: 'Bass Boost',
+            bassBoostSub: 'Extra low-end punch (0 / +3 / +6 / +9 dB)',
+            dialogBoost: 'Cinema Dialog Mode',
+            dialogBoostSub: 'Boost speech clarity & tame low rumble',
+            compMode: 'Real-Time Compressor',
+            compModeSub: 'Balance loud peaks & quiet whispers',
+            compSoft: 'Movie (Soft)',
+            compNight: 'Night (Strong)',
+            dspReset: 'Reset EQ & DSP',
+            dspResetSub: 'Set all EQ bands back to 0 dB (Flat)',
             menuTextSize: 'メニュー文字サイズ',
             menuTextSizeSub: 'Mod パネル内の文字サイズ',
             menuTextSm: '小',
@@ -2814,6 +3177,13 @@
             cleanWatch: 'シネマモード（クリーン視聴）',
             cleanWatchSub: 'タイトル・情報カード・ライブチャットを隠す',
             menuAccent: 'アクセントカラー',
+            menuTheme: 'メニューテーマ',
+            menuThemeSub: 'パネルの背景カラーテーマを選択',
+            themeMidnight: 'Midnight',
+            themeOcean: 'Ocean',
+            themePurple: 'Purple',
+            themeCrimson: 'Crimson',
+            themeEmerald: 'Emerald',
             menuAccentSub: 'アクティブタブとトグルの色',
             accentRed: '赤',
             accentWhite: '白',
@@ -2978,6 +3348,35 @@
             tabLook: 'المظهر',
             tabShorts: 'Shorts',
             tabSystem: 'النظام',
+            tabRecycle: 'Recycle Bin',
+            tabAudio: 'Audio DSP',
+            dspPreset: 'Soundbar Preset',
+            dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
+            dspMusic: 'Music',
+            dspMovie: 'Movie',
+            dspDialog: 'Dialog',
+            dspNight: 'Night',
+            dspCustom: 'Custom',
+            eq60: 'EQ 60 Hz (Sub-Bass)',
+            eq60Sub: 'Deep bass punch (-9 to +9 dB)',
+            eq250: 'EQ 250 Hz (Warmth)',
+            eq250Sub: 'Body & warmth (-9 to +9 dB)',
+            eq1k: 'EQ 1 kHz (Mid/Vocal)',
+            eq1kSub: 'Center vocal range (-9 to +9 dB)',
+            eq4k: 'EQ 4 kHz (Clarity)',
+            eq4kSub: 'Speech clarity & presence (-9 to +9 dB)',
+            eq12k: 'EQ 12 kHz (Treble)',
+            eq12kSub: 'High detail & air (-9 to +9 dB)',
+            bassBoost: 'Bass Boost',
+            bassBoostSub: 'Extra low-end punch (0 / +3 / +6 / +9 dB)',
+            dialogBoost: 'Cinema Dialog Mode',
+            dialogBoostSub: 'Boost speech clarity & tame low rumble',
+            compMode: 'Real-Time Compressor',
+            compModeSub: 'Balance loud peaks & quiet whispers',
+            compSoft: 'Movie (Soft)',
+            compNight: 'Night (Strong)',
+            dspReset: 'Reset EQ & DSP',
+            dspResetSub: 'Set all EQ bands back to 0 dB (Flat)',
             menuTextSize: 'حجم خط القائمة',
             menuTextSizeSub: 'حجم النص داخل لوحة الـ Mod',
             menuTextSm: 'صغير',
@@ -3004,6 +3403,13 @@
             cleanWatch: 'وضع السينما (Clean Watch)',
             cleanWatchSub: 'إخفاء العنوان وبطاقات المعلومات والدردشة المباشرة',
             menuAccent: 'لون تمييز القائمة',
+            menuTheme: 'سمة القائمة',
+            menuThemeSub: 'اختر سمة لون خلفية اللوحة',
+            themeMidnight: 'Midnight',
+            themeOcean: 'Ocean',
+            themePurple: 'Purple',
+            themeCrimson: 'Crimson',
+            themeEmerald: 'Emerald',
             menuAccentSub: 'لون مؤشر التبويب النشط والمفاتيح',
             accentRed: 'أحمر',
             accentWhite: 'أبيض',
@@ -3168,6 +3574,35 @@
             tabLook: 'Hiển thị',
             tabShorts: 'Shorts',
             tabSystem: 'Hệ thống',
+            tabRecycle: 'Recycle Bin',
+            tabAudio: 'Audio DSP',
+            dspPreset: 'Soundbar Preset',
+            dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
+            dspMusic: 'Music',
+            dspMovie: 'Movie',
+            dspDialog: 'Dialog',
+            dspNight: 'Night',
+            dspCustom: 'Custom',
+            eq60: 'EQ 60 Hz (Sub-Bass)',
+            eq60Sub: 'Deep bass punch (-9 to +9 dB)',
+            eq250: 'EQ 250 Hz (Warmth)',
+            eq250Sub: 'Body & warmth (-9 to +9 dB)',
+            eq1k: 'EQ 1 kHz (Mid/Vocal)',
+            eq1kSub: 'Center vocal range (-9 to +9 dB)',
+            eq4k: 'EQ 4 kHz (Clarity)',
+            eq4kSub: 'Speech clarity & presence (-9 to +9 dB)',
+            eq12k: 'EQ 12 kHz (Treble)',
+            eq12kSub: 'High detail & air (-9 to +9 dB)',
+            bassBoost: 'Bass Boost',
+            bassBoostSub: 'Extra low-end punch (0 / +3 / +6 / +9 dB)',
+            dialogBoost: 'Cinema Dialog Mode',
+            dialogBoostSub: 'Boost speech clarity & tame low rumble',
+            compMode: 'Real-Time Compressor',
+            compModeSub: 'Balance loud peaks & quiet whispers',
+            compSoft: 'Movie (Soft)',
+            compNight: 'Night (Strong)',
+            dspReset: 'Reset EQ & DSP',
+            dspResetSub: 'Set all EQ bands back to 0 dB (Flat)',
             menuTextSize: 'Cỡ chữ menu',
             menuTextSizeSub: 'Cỡ chữ bên trong bảng Mod',
             menuTextSm: 'Nhỏ',
@@ -3194,6 +3629,13 @@
             cleanWatch: 'Chế độ rạp chiếu phim (Clean Watch)',
             cleanWatchSub: 'Ẩn tiêu đề, thẻ thông tin & trò chuyện trực tiếp',
             menuAccent: 'Màu nhấn menu',
+            menuTheme: 'Chủ đề menu',
+            menuThemeSub: 'Chọn tông màu nền cho bảng Mod',
+            themeMidnight: 'Midnight',
+            themeOcean: 'Ocean',
+            themePurple: 'Purple',
+            themeCrimson: 'Crimson',
+            themeEmerald: 'Emerald',
             menuAccentSub: 'Màu chỉ báo thẻ đang chọn & công tắc',
             accentRed: 'Đỏ',
             accentWhite: 'Trắng',
@@ -3358,6 +3800,35 @@
             tabLook: 'หน้าตา',
             tabShorts: 'Shorts',
             tabSystem: 'ระบบ',
+            tabRecycle: 'Recycle Bin',
+            tabAudio: 'Audio DSP',
+            dspPreset: 'Soundbar Preset',
+            dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
+            dspMusic: 'Music',
+            dspMovie: 'Movie',
+            dspDialog: 'Dialog',
+            dspNight: 'Night',
+            dspCustom: 'Custom',
+            eq60: 'EQ 60 Hz (Sub-Bass)',
+            eq60Sub: 'Deep bass punch (-9 to +9 dB)',
+            eq250: 'EQ 250 Hz (Warmth)',
+            eq250Sub: 'Body & warmth (-9 to +9 dB)',
+            eq1k: 'EQ 1 kHz (Mid/Vocal)',
+            eq1kSub: 'Center vocal range (-9 to +9 dB)',
+            eq4k: 'EQ 4 kHz (Clarity)',
+            eq4kSub: 'Speech clarity & presence (-9 to +9 dB)',
+            eq12k: 'EQ 12 kHz (Treble)',
+            eq12kSub: 'High detail & air (-9 to +9 dB)',
+            bassBoost: 'Bass Boost',
+            bassBoostSub: 'Extra low-end punch (0 / +3 / +6 / +9 dB)',
+            dialogBoost: 'Cinema Dialog Mode',
+            dialogBoostSub: 'Boost speech clarity & tame low rumble',
+            compMode: 'Real-Time Compressor',
+            compModeSub: 'Balance loud peaks & quiet whispers',
+            compSoft: 'Movie (Soft)',
+            compNight: 'Night (Strong)',
+            dspReset: 'Reset EQ & DSP',
+            dspResetSub: 'Set all EQ bands back to 0 dB (Flat)',
             menuTextSize: 'ขนาดตัวอักษรเมนู',
             menuTextSizeSub: 'ขนาดตัวอักษรในแผง Mod',
             menuTextSm: 'เล็ก',
@@ -3384,6 +3855,13 @@
             cleanWatch: 'โหมดโรงหนัง (Clean Watch)',
             cleanWatchSub: 'ซ่อนชื่อเรื่อง การ์ดข้อมูล และแชทสด',
             menuAccent: 'สีเน้นเมนู',
+            menuTheme: 'ธีมเมนู',
+            menuThemeSub: 'เลือกโทนสีพื้นหลังแผง Mod',
+            themeMidnight: 'Midnight',
+            themeOcean: 'Ocean',
+            themePurple: 'Purple',
+            themeCrimson: 'Crimson',
+            themeEmerald: 'Emerald',
             menuAccentSub: 'สีตัวชี้แท็บที่เลือกและสวิตช์',
             accentRed: 'แดง',
             accentWhite: 'ขาว',
@@ -3564,9 +4042,49 @@
 
     var LANG_LIST = ['id', 'en', 'ms', 'es', 'ja', 'ar', 'vi', 'th'];
     var LANG_LABELS = { id: 'Indonesia', en: 'English', ms: 'Melayu', es: 'Espa\u00f1ol', ja: '\u65e5\u672c\u8a9e', ar: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', vi: 'Ti\u1ebfng Vi\u1ec7t', th: '\u0e20\u0e32\u0e29\u0e32\u0e44\u0e17\u0e22' };
+    function detectTizenVersion() {
+        try {
+            if (window.tizen && window.tizen.systeminfo && typeof window.tizen.systeminfo.getCapability === 'function') {
+                var pv = window.tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version');
+                var pm = /(\d+(?:\.\d+)?)/.exec(String(pv || ''));
+                if (pm) return parseFloat(pm[1]);
+            }
+        } catch (_) {}
+        try {
+            var ua = String((navigator && navigator.userAgent) || '');
+            var um = /Tizen\s*(\d+(?:\.\d+)?)/i.exec(ua);
+            if (um) return parseFloat(um[1]);
+        } catch (_) {}
+        return 0;
+    }
+    var __ytmodTizenVer = detectTizenVersion();
+    (function firstInstallBootstrap() {
+        if (storageGet('ytmod_boot_init') === '1') return;
+        if (!storageGet(LANG_KEY)) {
+            storageSet(LANG_KEY, 'en');
+        }
+        if (__ytmodTizenVer > 0 && __ytmodTizenVer < 7) {
+            storageSet('ytmod_perf_mode', 'eco');
+            storageSet('ytmod_fade_fx', '0');
+            storageSet('ytmod_menu_bg', 'opaque');
+            storageSet('ytmod_mem_clean', '1');
+            window.__ytmodPerfEco = true;
+            setTimeout(function () {
+                try { toast('Tizen ' + __ytmodTizenVer + ' detected: Light Mode enabled'); } catch (_) {}
+            }, 2200);
+        }
+        storageSet('ytmod_boot_init', '1');
+    })();
     function lang() {
         var v = storageGet(LANG_KEY);
-        return (v && STR[v]) ? v : 'id';
+        return (v && STR[v]) ? v : 'en';
+    }
+    function syncLoaderPref(action, value) {
+        try {
+            if (window.opener && typeof window.opener.postMessage === 'function') {
+                window.opener.postMessage({ action: action, value: value }, '*');
+            }
+        } catch (_) {}
     }
     function cycleLang(dir) {
         var cur = lang();
@@ -3575,6 +4093,7 @@
         var step = (typeof dir === 'number' && dir < 0) ? -1 : 1;
         idx = (idx + step + LANG_LIST.length) % LANG_LIST.length;
         storageSet(LANG_KEY, LANG_LIST[idx]);
+        syncLoaderPref('setLang', LANG_LIST[idx]);
     }
     function t(key) {
         var code = lang();
@@ -3725,7 +4244,9 @@
         return uaMode() === 'native' ? t('uaNative') : t('uaCobalt');
     }
     function cycleUaMode() {
-        storageSet(UA_MODE_KEY, uaMode() === 'native' ? 'cobalt' : 'native');
+        var next = uaMode() === 'native' ? 'cobalt' : 'native';
+        storageSet(UA_MODE_KEY, next);
+        syncLoaderPref('setUaMode', next);
         toast(t('uaRestartHint'));
     }
     function cycleQuality(dir) {
@@ -3931,7 +4452,10 @@
         resetKaraokeState(true);
         removeKaraoke();
         stopMic();
+        disconnectDspNodes();
         applyVolBoost();
+        syncLoaderPref('setUaMode', 'cobalt');
+        syncLoaderPref('setLang', 'en');
         applyDim();
         renderAudioOnly();
         miniProgTick();
@@ -3958,10 +4482,15 @@
 
     /* ---------- v2.5.1 mod helpers ---------- */
 
-    var APP_VERSION = '2.5.3';
+    var APP_VERSION = '2.5.4';
+    setTimeout(function () { syncLoaderPref('setUaMode', uaMode()); syncLoaderPref('setLang', lang()); }, 1500);
     var AUDIO_ONLY_KEY = 'ytmod_audio_only';
     var MINI_PROG_KEY = 'ytmod_mini_progress';
     var CLEAN_WATCH_KEY = 'ytmod_clean_watch';
+    var THEME_KEY = 'ytmod_menu_theme';
+    var THEME_MODES = ['midnight', 'ocean', 'purple', 'crimson', 'emerald'];
+    var THEME_RGB = { midnight: '17,24,39', ocean: '8,40,62', purple: '38,18,68', crimson: '48,14,24', emerald: '10,42,34' };
+    var THEME_RGB_DARK = { midnight: '12,16,24', ocean: '5,26,42', purple: '24,11,44', crimson: '32,9,16', emerald: '6,28,22' };
     var ACCENT_KEY = 'ytmod_menu_accent';
     var ACCENT_MODES = ['red', 'white', 'blue', 'green', 'amber'];
     var ACCENT_HEX = { red: '#ff2e2e', white: '#f4f4f6', blue: '#3b82f6', green: '#10b981', amber: '#f59e0b' };
@@ -4177,6 +4706,27 @@
         miniProgTick();
     }
 
+    function menuTheme() {
+        var v = storageGet(THEME_KEY);
+        return THEME_RGB[v] ? v : 'midnight';
+    }
+    function menuThemeLabel() {
+        var th = menuTheme();
+        if (th === 'ocean') return t('themeOcean');
+        if (th === 'purple') return t('themePurple');
+        if (th === 'crimson') return t('themeCrimson');
+        if (th === 'emerald') return t('themeEmerald');
+        return t('themeMidnight');
+    }
+    function cycleMenuTheme(dir) {
+        var idx = THEME_MODES.indexOf(menuTheme());
+        if (idx < 0) idx = 0;
+        var step = (typeof dir === 'number' && dir < 0) ? -1 : 1;
+        idx = (idx + step + THEME_MODES.length) % THEME_MODES.length;
+        storageSet(THEME_KEY, THEME_MODES[idx]);
+        applyVisualMods();
+    }
+
     function plainLrcSpeed() {
         var v = storageGet(PLAIN_LRC_SPD_KEY);
         return (v === 'slow' || v === 'fast') ? v : 'normal';
@@ -4225,12 +4775,15 @@
             }
             var m = menuBgMode();
             var css = '';
+            var th = menuTheme();
+            var thRgb = THEME_RGB[th] || '17,24,39';
+            var thDark = THEME_RGB_DARK[th] || '12,16,24';
             if (m === 'glass') {
-                css += '#' + MENU_ID + ' .m-shell{background:rgba(18,22,32,0.62)!important;border:1px solid rgba(255,255,255,0.16)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}';
+                css += '#' + MENU_ID + '#' + MENU_ID + ' .m-shell{background:rgba(' + thRgb + ',0.68)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;}';
             } else if (m === 'solid') {
-                css += '#' + MENU_ID + ' .m-shell{background:rgba(18,22,32,0.78)!important;border:1px solid rgba(255,255,255,0.14)!important;-webkit-backdrop-filter:none;backdrop-filter:none;}';
+                css += '#' + MENU_ID + '#' + MENU_ID + ' .m-shell{background:rgba(' + thRgb + ',0.86)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;}';
             } else {
-                css += '#' + MENU_ID + ' .m-shell{background:rgba(16,20,28,0.90)!important;border:1px solid rgba(255,255,255,0.14)!important;-webkit-backdrop-filter:none;backdrop-filter:none;}';
+                css += '#' + MENU_ID + '#' + MENU_ID + ' .m-shell{background:rgba(' + thDark + ',0.96)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}';
             }
             if (fadeFxEnabled()) {
                 css += '#' + MENU_ID + '{opacity:0;-webkit-transition:opacity 0.22s ease;transition:opacity 0.22s ease;}';
@@ -4374,14 +4927,26 @@
 
     /* ---------- menu data ---------- */
 
+    var TAB_SVGS = {
+        block: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>',
+        play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg>',
+        karaoke: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>',
+        look: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9c0-.8-.7-1.5-1.5-1.5H17a2 2 0 0 1-2-2V7a4 4 0 0 0-3-4z"/><circle cx="7.5" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="16.5" r="1" fill="currentColor" stroke="none"/></svg>',
+        shorts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><polygon points="10,9 15,12 10,15" fill="currentColor" stroke="none"/></svg>',
+        system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+        recycle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+    };
     function menuTabs() {
         return [
-            { id: 'block', icon: '\ud83d\udee1', label: t('tabBlock') },
-            { id: 'play', icon: '\u25b6', label: t('tabPlay') },
-            { id: 'karaoke', icon: '\ud83c\udfa4', label: t('tabKaraoke') },
-            { id: 'look', icon: '\ud83c\udfa8', label: t('tabLook') },
-            { id: 'shorts', icon: '\u26a1', label: t('tabShorts') },
-            { id: 'system', icon: '\u2699', label: t('tabSystem') }
+            { id: 'block', icon: TAB_SVGS.block, label: t('tabBlock') },
+            { id: 'play', icon: TAB_SVGS.play, label: t('tabPlay') },
+            { id: 'karaoke', icon: TAB_SVGS.karaoke, label: t('tabKaraoke') },
+            { id: 'look', icon: TAB_SVGS.look, label: t('tabLook') },
+            { id: 'audio', icon: TAB_SVGS.audio, label: t('tabAudio') },
+            { id: 'shorts', icon: TAB_SVGS.shorts, label: t('tabShorts') },
+            { id: 'system', icon: TAB_SVGS.system, label: t('tabSystem') },
+            { id: 'recycle', icon: TAB_SVGS.recycle, label: t('tabRecycle') }
         ];
     }
     function activeCount() {
@@ -4408,6 +4973,7 @@
         if (pillarboxEnabled()) n++;
         if (bufferBoostEnabled()) n++;
         if (volBoostValue() > 100) n++;
+        if (dspActive()) n++;
         return n;
     }
     function tabRows(id) {
@@ -4419,6 +4985,8 @@
             rows.push({ label: t('hideShop'), sub: t('hideShopSub'), on: hideShopEnabled(), kind: 'toggle', change: function () { setHideShopEnabled(!hideShopEnabled()); } });
             rows.push({ label: t('hideWatermark'), sub: t('hideWatermarkSub'), on: hideWatermarkEnabled(), kind: 'toggle', change: function () { setHideWatermarkEnabled(!hideWatermarkEnabled()); } });
             rows.push({ label: t('hideSuper'), sub: t('hideSuperSub'), on: hideSuperEnabled(), kind: 'toggle', change: function () { setHideSuperEnabled(!hideSuperEnabled()); } });
+            rows.push({ label: t('hideEnds'), sub: t('hideEndsSub'), on: hideEndsEnabled(), kind: 'toggle', change: function () { setHideEndsEnabled(!hideEndsEnabled()); } });
+            rows.push({ label: t('hideComments'), sub: t('hideCommentsSub'), on: hideCommentsEnabled(), kind: 'toggle', change: function () { setHideCommentsEnabled(!hideCommentsEnabled()); } });
         } else if (id === 'play') {
             rows.push({ label: t('quality'), sub: t('qualitySub'), value: qualityLabel(currentQuality()), kind: 'value', change: cycleQuality });
             rows.push({ label: t('subtitles'), sub: t('subsSub'), on: subtitlesOn(), kind: 'toggle', change: function () { toggleSubtitles(); } });
@@ -4429,6 +4997,7 @@
             rows.push({ label: t('bufferBoost'), sub: t('bufferBoostSub'), on: bufferBoostEnabled(), kind: 'toggle', change: function () { setBufferBoostEnabled(!bufferBoostEnabled()); } });
             rows.push({ label: t('remoteSeek'), sub: t('remoteSeekSub'), value: remoteSeekLabel(), kind: 'value', change: cycleRemoteSeek });
             rows.push({ label: t('volBoost'), sub: t('volBoostSub'), value: volBoostLabel(), kind: 'value', change: cycleVolBoost });
+            rows.push({ label: t('pillarbox'), sub: t('pillarboxSub'), on: pillarboxEnabled(), kind: 'toggle', change: function () { setPillarboxEnabled(!pillarboxEnabled()); } });
         } else if (id === 'karaoke') {
             rows.push({ label: t('karaoke'), sub: t('karaokeSub'), on: karaokeEnabled(), kind: 'toggle', change: function () { setKaraoke(!karaokeEnabled()); } });
             rows.push({ label: t('lrcRetry'), sub: t('lrcRetrySub'), value: '1', kind: 'action', change: function () { retryKaraoke(); closeMenu(); toast(t('toastLrcReload')); } });
@@ -4444,29 +5013,28 @@
         } else if (id === 'look') {
             rows.push({ label: t('clock'), sub: t('clockSub'), on: clockEnabled(), kind: 'toggle', change: function () { setClockEnabled(!clockEnabled()); } });
             rows.push({ label: t('dim'), sub: t('dimSub'), value: dimLevel() > 0 ? dimLevel() + '%' : t('off'), kind: 'value', change: cycleDim });
+            rows.push({ label: t('cleanWatch'), sub: t('cleanWatchSub'), on: cleanWatchEnabled(), kind: 'toggle', change: function () { setCleanWatchEnabled(!cleanWatchEnabled()); } });
+            rows.push({ label: t('miniProg'), sub: t('miniProgSub'), on: miniProgEnabled(), kind: 'toggle', change: function () { setMiniProgEnabled(!miniProgEnabled()); } });
+            rows.push({ label: t('thumbQuality'), sub: t('thumbQualitySub'), value: thumbQualityLabel(thumbQuality()), kind: 'value', change: function (dir) { cycleThumbQuality(dir); reapplyThumbs(); } });
             rows.push({ label: t('language'), sub: t('langSub'), value: LANG_LABELS[lang()] || 'Indonesia', kind: 'value', change: cycleLang });
+            rows.push({ label: t('menuTheme'), sub: t('menuThemeSub'), value: menuThemeLabel(), kind: 'value', change: cycleMenuTheme });
             rows.push({ label: t('menuBg'), sub: t('menuBgSub'), value: menuBgLabel(), kind: 'value', change: cycleMenuBg });
             rows.push({ label: t('menuTextSize'), sub: t('menuTextSizeSub'), value: menuTextSizeLabel(), kind: 'value', change: cycleMenuTextSize });
             rows.push({ label: t('menuAccent'), sub: t('menuAccentSub'), value: menuAccentLabel(), kind: 'value', change: cycleMenuAccent });
-            rows.push({ label: t('miniProg'), sub: t('miniProgSub'), on: miniProgEnabled(), kind: 'toggle', change: function () { setMiniProgEnabled(!miniProgEnabled()); } });
-            rows.push({ label: t('cleanWatch'), sub: t('cleanWatchSub'), on: cleanWatchEnabled(), kind: 'toggle', change: function () { setCleanWatchEnabled(!cleanWatchEnabled()); } });
             rows.push({ label: t('fadeFx'), sub: t('fadeFxSub'), on: fadeFxEnabled(), kind: 'toggle', change: function () { setFadeFxEnabled(!fadeFxEnabled()); } });
-            rows.push({ label: t('thumbQuality'), sub: t('thumbQualitySub'), value: thumbQualityLabel(thumbQuality()), kind: 'value', change: function (dir) { cycleThumbQuality(dir); reapplyThumbs(); } });
-            rows.push({ label: t('hideEnds'), sub: t('hideEndsSub'), on: hideEndsEnabled(), kind: 'toggle', change: function () { setHideEndsEnabled(!hideEndsEnabled()); } });
-            rows.push({ label: t('hideComments'), sub: t('hideCommentsSub'), on: hideCommentsEnabled(), kind: 'toggle', change: function () { setHideCommentsEnabled(!hideCommentsEnabled()); } });
-            rows.push({ label: t('pillarbox'), sub: t('pillarboxSub'), on: pillarboxEnabled(), kind: 'toggle', change: function () { setPillarboxEnabled(!pillarboxEnabled()); } });
         } else if (id === 'shorts') {
             var sd = shortsDiagInfo();
             rows.push({ label: t('shortsShow'), sub: t('shortsShowSub'), on: shortsEnabled(), kind: 'toggle', change: function () { setShortsEnabled(!shortsEnabled()); } });
             rows.push({ label: t('shortsDiag'), sub: (sd.clientName || '-') + ' ' + (sd.clientVersion || ''), value: sd.isShorts ? 'SHORTS' : (sd.isWatch ? 'WATCH' : 'BROWSE'), kind: 'info' });
+            rows.push({ label: lang() === 'id' ? 'Status Shorts' : 'Shorts Status', value: shortsEnabled() ? (lang() === 'id' ? 'Tampil' : 'Shown') : (lang() === 'id' ? 'Disembunyikan' : 'Hidden'), kind: 'info' });
+            rows.push({ label: lang() === 'id' ? 'Bahasa / Wilayah' : 'Language / Region', value: sd.hl + ' / ' + sd.gl, kind: 'info' });
+            rows.push({ label: lang() === 'id' ? 'Alamat halaman' : 'Page hash', sub: sd.hash || '-', kind: 'info' });
+            rows.push({ label: lang() === 'id' ? 'Log terakhir' : 'Last log', sub: __ytmodLogs.length ? __ytmodLogs[__ytmodLogs.length - 1] : '-', kind: 'info' });
         } else if (id === 'system') {
             rows.push({ label: t('checkUpdate'), sub: t('checkUpdateSub'), value: 'v' + APP_VERSION, kind: 'action', change: checkForUpdates });
             rows.push({ label: t('perfMode'), sub: t('perfModeSub'), value: perfModeLabel(), kind: 'value', change: cyclePerfMode });
             rows.push({ label: t('uaMode'), sub: t('uaModeSub'), value: uaModeLabel(), kind: 'value', change: cycleUaMode });
             rows.push({ label: t('memClean'), sub: t('memCleanSub'), on: memCleanEnabled(), kind: 'toggle', change: function () { setMemCleanEnabled(!memCleanEnabled()); } });
-            rows.push({ label: t('memCleanRun'), sub: t('memCleanRunSub'), value: '\u25b8', kind: 'action', change: function () { runMemoryClean(true); } });
-            rows.push({ label: t('diagLog'), sub: t('diagLogSub'), value: __ytmodLogs.length + ' log', kind: 'action', change: function () { var txt = __ytmodLogs.length ? __ytmodLogs.slice(-3).join(' | ') : t('diagLogEmpty'); toast(txt.slice(0, 180)); } });
-            rows.push({ label: t('diagLogClear'), sub: t('diagLogClearSub'), value: 'CLR', kind: 'action', change: function () { __ytmodLogs.length = 0; toast(t('diagLogCleared')); if (menuOpen()) renderMenu(); } });
             rows.push({ label: t('coffee'), sub: t('coffeeSub'), value: 'QR', kind: 'action', change: function () { showBmcQr(); } });
             var resetArmed = Date.now() < resetConfirmUntil;
             rows.push({ label: t('reset'), sub: resetArmed ? t('resetConfirm') : t('resetSub'), value: resetArmed ? 'OK?' : '', kind: 'action', danger: true, change: function () {
@@ -4478,6 +5046,21 @@
                     toast(t('resetConfirm'));
                 }
             } });
+        } else if (id === 'audio') {
+            rows.push({ label: t('dspPreset'), sub: t('dspPresetSub'), value: dspPresetLabel(), kind: 'value', change: cycleDspPreset });
+            rows.push({ label: t('dialogBoost'), sub: t('dialogBoostSub'), on: dialogBoostEnabled(), kind: 'toggle', change: function () { setDialogBoost(!dialogBoostEnabled()); } });
+            rows.push({ label: t('bassBoost'), sub: t('bassBoostSub'), value: bassBoostLabel(), kind: 'value', change: cycleBassBoost });
+            rows.push({ label: t('compMode'), sub: t('compModeSub'), value: compModeLabel(), kind: 'value', change: cycleCompMode });
+            rows.push({ label: t('eq60'), sub: t('eq60Sub'), value: eqBandLabel('60'), kind: 'value', change: function (dir) { adjustEqBand('60', dir); } });
+            rows.push({ label: t('eq250'), sub: t('eq250Sub'), value: eqBandLabel('250'), kind: 'value', change: function (dir) { adjustEqBand('250', dir); } });
+            rows.push({ label: t('eq1k'), sub: t('eq1kSub'), value: eqBandLabel('1k'), kind: 'value', change: function (dir) { adjustEqBand('1k', dir); } });
+            rows.push({ label: t('eq4k'), sub: t('eq4kSub'), value: eqBandLabel('4k'), kind: 'value', change: function (dir) { adjustEqBand('4k', dir); } });
+            rows.push({ label: t('eq12k'), sub: t('eq12kSub'), value: eqBandLabel('12k'), kind: 'value', change: function (dir) { adjustEqBand('12k', dir); } });
+            rows.push({ label: t('dspReset'), sub: t('dspResetSub'), value: '0 dB', kind: 'action', change: function () { applyDspPreset('off'); } });
+        } else if (id === 'recycle') {
+            rows.push({ label: t('diagLog'), sub: t('diagLogSub'), value: __ytmodLogs.length + ' log', kind: 'action', change: function () { var txt = __ytmodLogs.length ? __ytmodLogs.slice(-3).join(' | ') : t('diagLogEmpty'); toast(txt.slice(0, 180)); } });
+            rows.push({ label: t('diagLogClear'), sub: t('diagLogClearSub'), value: 'CLR', kind: 'action', change: function () { __ytmodLogs.length = 0; toast(t('diagLogCleared')); if (menuOpen()) renderMenu(); } });
+            rows.push({ label: t('memCleanRun'), sub: t('memCleanRunSub'), value: '\u25b8', kind: 'action', change: function () { runMemoryClean(true); } });
         }
         return rows;
     }
@@ -4519,6 +5102,8 @@
 
     var menuHeadEl = null;
     var menuBottomEl = null;
+    var menuClockBigEl = null;
+    var menuTimeEl = null, menuActiveEl = null, menuSpeedEl = null, menuSpeedValEl = null, menuSpeedBarEl = null;
 
     var BMC_OVERLAY_ID = 'ytmod-bmc-overlay';
     var BMC_QR_URL = 'https://raw.githubusercontent.com/arifstia/youtube-mod-rust/main/assets/buy-me-a-coffee.jpg';
@@ -4637,9 +5222,11 @@
         menuCrumbEl.appendChild(crumbArr);
         menuCrumbEl.appendChild(menuCrumbTxtEl);
         menuCrumbEl.addEventListener('click', function () {
-            if (menuPage === 'categories') menuBack();
+            menuBack();
         });
         main.appendChild(menuCrumbEl);
+        menuClockBigEl = document.createElement('div');
+        menuClockBigEl.className = 'm-clock-big';
 
         var listWrap = document.createElement('div');
         listWrap.className = 'm-list-wrap';
@@ -4675,6 +5262,30 @@
         menuBottomEl.appendChild(gesture);
 
         shell.appendChild(menuHeadEl);
+        shell.appendChild(menuClockBigEl);
+        var el = function (cls, parent, text) {
+            var d = document.createElement('div');
+            d.className = cls;
+            if (text) d.textContent = text;
+            parent.appendChild(d);
+            return d;
+        };
+        var clockText = el('m-clock-text', menuClockBigEl);
+        menuTimeEl = el('m-time', clockText);
+        menuActiveEl = el('m-active', clockText);
+        el('m-x', menuClockBigEl, '\u2715').addEventListener('click', function () { closeMenu(); });
+        var notch = el('m-notch', shell);
+        var notchTxt = document.createElement('span');
+        notchTxt.className = 'm-notch-txt';
+        notchTxt.textContent = 'by: ar_sep v' + APP_VERSION;
+        notch.appendChild(notchTxt);
+        shell.insertBefore(notch, shell.firstChild);
+        menuSpeedEl = el('m-speed', shell);
+        var speedRow = el('m-speed-row', menuSpeedEl);
+        el('', speedRow, '\u23e9 Kecepatan');
+        menuSpeedValEl = el('', speedRow);
+        menuSpeedBarEl = el('m-speed-fill', el('m-speed-bar', menuSpeedEl));
+        menuSpeedEl.addEventListener('click', function () { cycleSpeed(1); renderMenu(); });
         shell.appendChild(main);
         shell.appendChild(menuBottomEl);
         menuEl.appendChild(shell);
@@ -4698,7 +5309,7 @@
             tb.className = 'mtab' + (i === menuTab ? ' sel' : '') + (menuFocus === 'side' && menuPage === 'main' && i === menuTab ? ' focus' : '');
             var icoEl = document.createElement('span');
             icoEl.className = 'mtab-ico';
-            icoEl.textContent = tabs[i].icon || '';
+            icoEl.innerHTML = tabs[i].icon || '';
             var lblEl = document.createElement('span');
             lblEl.className = 'mtab-txt';
             lblEl.textContent = tabs[i].label;
@@ -4724,6 +5335,16 @@
             } else {
                 menuCrumbEl.style.display = 'none';
             }
+        }
+        var isHome = menuFocus === 'side' && menuPage === 'main';
+        menuShellEl.className = 'm-shell' + (isHome ? ' is-home' : ' is-app');
+        menuTimeEl.textContent = 'YouTube ' + t('titleMod');
+        menuActiveEl.textContent = ac + ' ' + t('activeFeatures');
+        menuSpeedValEl.textContent = currentSpeed() + '\u00d7';
+        menuSpeedBarEl.style.width = Math.max(5, Math.min(100, (parseFloat(currentSpeed()) || 1) * 50)) + '%';
+        if (menuPage === 'main' && !isHome) {
+            menuCrumbTxtEl.innerHTML = (tabs[menuTab].icon || '') + ' ' + tabs[menuTab].label;
+            menuCrumbEl.style.display = 'flex';
         }
         var rows = currentRows();
         if (menuIndex >= rows.length) menuIndex = rows.length - 1;
@@ -4874,7 +5495,7 @@
         menuEl.style.display = 'flex';
         var curRows = currentRows();
         if (menuIndex >= curRows.length) menuIndex = Math.max(0, curRows.length - 1);
-        if (menuFocus !== 'content') menuFocus = 'side';
+        menuFocus = 'side';
         renderMenu();
         if (fadeFxEnabled()) {
             setTimeout(function () {
@@ -4909,10 +5530,7 @@
         } else {
             var len = currentRows().length;
             if (!len) return;
-            if (menuPage === 'main' && delta === 1 && menuIndex === len - 1) {
-                menuFocus = 'side';
-                menuScrollY = 0;
-            } else if (delta > 1 || delta < -1) {
+            if (delta > 1 || delta < -1) {
                 menuIndex = Math.max(0, Math.min(len - 1, menuIndex + delta));
             } else {
                 menuIndex = (menuIndex + delta + len) % len;
@@ -5021,13 +5639,9 @@
             if (code === KEY_LEFT) menuMove(-1);
             else if (code === KEY_RIGHT) menuMove(1);
             else if (code === KEY_UP) {
-                var upRows = currentRows();
-                menuFocus = 'content';
-                menuIndex = upRows.length > 0 ? upRows.length - 1 : 0;
-                menuScrollY = 0;
-                renderMenu();
+                if (menuTab >= 3) menuMove(-3);
             } else if (code === KEY_DOWN) {
-                // Already on the bottom tab bar
+                if (menuTab + 3 < menuTabs().length) menuMove(3); else if (menuTab < 6 && menuTabs().length > 6) menuMove(menuTabs().length - 1 - menuTab);
             } else if (code === KEY_ENTER) {
                 menuFocus = 'content';
                 menuIndex = 0;

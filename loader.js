@@ -172,6 +172,11 @@
         if (!d) return;
         if (d.action === 'exit') exitApp();
         else if (d.action === 'reload') launch(true);
+        else if (d.action === 'setUaMode' && (d.value === 'native' || d.value === 'cobalt')) {
+            try { localStorage.setItem('ytmod_ua_mode', d.value); } catch (_) {}
+        } else if (d.action === 'setLang' && typeof d.value === 'string' && d.value.length <= 8) {
+            try { localStorage.setItem('ytmod_lang', d.value); } catch (_) {}
+        }
     });
 
     window.addEventListener('click', function () { launch(false); });

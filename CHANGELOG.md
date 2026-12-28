@@ -2,6 +2,37 @@
 
 All notable changes to this project are listed here in plain, easy-to-understand language.
 
+## [2.5.4] - 2026-12-28
+
+A major UI redesign, audio upgrade, and reliability release built on the proven **v2.5.3** base — bringing a cleaner 8-tab phone-frame menu, full Soundbar-style Audio DSP, smart Tizen < 7 light-mode auto-detection, and a slimmer minified `.wgt` package.
+
+### What's New
+- **Phone-frame mod menu redesign (8 tabs)**: Vertically centered floating frame (`460px × 76vh`, max `86vh`) with top-aligned modern inline SVG icons inside gradient rounded-square tiles (replacing legacy emoji icons).
+- **Dynamic Island credit**: Compact `156px` Dynamic Island pill at the top displaying `by: ar_sep v2.5.4` with a smooth right-to-left marquee.
+- **5 selectable menu themes**: Switch between **Midnight**, **Ocean**, **Purple**, **Crimson**, and **Emerald** in **Appearance**.
+- **New `Recycle Bin` tab**: Dedicated home for maintenance actions — **Diagnostic Log**, **Clear Diagnostic Log**, and **Clean Memory Now**.
+- **Full Audio DSP (`Audio DSP` tab)**: Soundbar-style audio processing featuring:
+  - **Soundbar Presets**: `Off`, `Music`, `Movie`, `Dialog`, `Night`, and `Custom`.
+  - **5-Band Equalizer**: Interactive `60 Hz`, `250 Hz`, `1 kHz`, `4 kHz`, and `12 kHz` bands (`-9 dB` to `+9 dB`).
+  - **Cinema Dialog Mode** & **Bass Boost** (`0` / `+3` / `+6` / `+9 dB`).
+  - **Real-Time Compressor**: `Off`, `Soft`, and `Night` presets to tame loud spikes.
+  - **Reset Audio DSP** action and smoother **10-step Vocal Cut** (`10%`–`100%`) in **Karaoke**.
+- **Auto Light Mode on Tizen < 7**: Automatically enables lightweight mode on first install when running on Samsung Tizen 6 and older TVs.
+- **English default on first install**: Fresh installations (and **Reset**) now default to English (`en`) across both the mod menu and launcher screen.
+- **Categorized submenus**: Reorganized all menu items cleanly across **Blocking**, **Playback**, **Karaoke**, **Appearance**, **Audio DSP**, **Shorts**, **System**, and **Recycle Bin**.
+
+### Removed / Lightened
+- Removed the heavy SVG planet wallpaper and the home-screen speed bar (`1×`) for faster rendering and a cleaner layout.
+- Minified release bundle (`loader.js` & `tv_user.js`) with `terser` (`--ecma 5 --compress --mangle`), shrinking the unsigned `.wgt` package to ~`60.9 KB` while keeping the source repo readable.
+
+### Fixed
+- **Menu transparency modes (`Glass` / `Solid` / `Opaque`)**: Fixed CSS specificity (`#ytmod-tv-menu#ytmod-tv-menu .m-shell`) so switching transparency actually updates the menu background, and tuned opacity/blur for readability over bright videos (`Glass` `0.68` + `blur(12px)`, `Solid` `0.86` + `blur(8px)`, `Opaque` `0.96` + `text-shadow`).
+- **Audio DSP cleanup on Reset**: `resetSettings()` now calls `disconnectDspNodes()` so audio nodes are cleanly disconnected when resetting.
+- **Shorts diagnostic localization**: Localized the 4 Shorts diagnostic status labels for Indonesian (`id`) and English (`en`).
+- **TV Identity (`Cobalt` / `Native Tizen`) now persists on restart**: Syncs both YouTube storage and widget storage automatically via `postMessage` when changed, on startup, and on **Reset**.
+- **Loading-screen language sync**: The launcher screen now follows the language you pick in the mod menu (`setLang` synced alongside `setUaMode`).
+- **Preserved full v2.5.3 subtitle loading**: Kept `loadModule('captions')` and `createSubtitlesModuleIfNeeded` intact so turning subtitles on works reliably even on videos whose caption module has not loaded yet.
+
 ## [2.5.3] - 2026-12-27
 
 A focused update to make video playback sharper and give 4K/HDR Samsung TV owners full control over picture quality.

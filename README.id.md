@@ -4,7 +4,7 @@
 
 # YouTube Mod Rust
 
-**YouTube TV bebas iklan dengan SponsorBlock, lirik Karaoke, dan pintasan remote praktis — dibuat ringan untuk TV Samsung Tizen (5.0+).**
+**YouTube TV bebas iklan dengan SponsorBlock, DSP Audio Penuh, lirik Karaoke, dan pintasan remote praktis — dibuat ringan untuk TV Samsung Tizen (5.0+).**
 
 Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
@@ -15,7 +15,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![Menu pengaturan YouTube Mod di atas YouTube TV — panel apung gelap dengan enam tab ikon di bawah dan kredit by:ar_sep](settings-menu.png)
+![Menu pengaturan YouTube Mod di atas YouTube TV — panel apung bingkai HP dengan ikon SVG modern dan Dynamic Island by: ar_sep v2.5.4](settings-menu.png)
 
 </div>
 
@@ -23,12 +23,13 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 - **Bebas iklan (termasuk panel QR belanja)** — Memblokir iklan video, pelacak iklan, dan panel produk/belanja berkode QR berwarna ungu di video biasa maupun Shorts.
 - **Lewati sponsor otomatis (SponsorBlock)** — Otomatis melompati segmen sponsor, intro, outro, dan promosi diri menggunakan data komunitas dari [SponsorBlock](https://sponsor.ajay.app/). Tekan tombol **Hijau** di remote kapan saja untuk nyala/mati cepat.
-- **Mode Karaoke bawaan** — Menampilkan lirik sinkron (via [LRCLIB](https://lrclib.net)), pengaturan ukuran dan sinkronisasi waktu lirik, pengurang vokal, dan pantauan mikrofon opsional.
+- **DSP Audio Penuh (ala soundbar)** — Dilengkapi **Equalizer 5-Band** (`60` / `250` / `1k` / `4k` / `12k Hz`), preset soundbar (`Off` / `Music` / `Movie` / `Dialog` / `Night` / `Custom`), **Bass Boost** (`0` / `+3` / `+6` / `+9 dB`), **Mode Dialog Bioskop**, dan **Kompresor Real-Time** (`Off` / `Soft` / `Night`).
+- **Mode Karaoke bawaan** — Menampilkan lirik sinkron (via [LRCLIB](https://lrclib.net)), pengaturan ukuran dan sinkronisasi waktu lirik, **vocal cut 10 langkah lebih halus** (`10%`–`100%`), dan pantauan mikrofon opsional.
 - **Mode Audio Only (layar hitam)** — Tekan angka **0** di remote untuk mematikan layar menjadi hitam sementara suara tetap jalan — cocok untuk mendengarkan musik malam hari atau menghemat daya.
-- **Penguat Volume (Volume Booster)** — Mengangkat suara video yang terlalu pelan (`100%` / `125%` / `150%` / `200%`) dengan pembatas lembut (*soft limiter*) supaya lebih keras tanpa pecah di speaker TV.
+- **Menu bingkai HP & 5 tema** — Panel apung ringkas dengan ikon SVG modern, Dynamic Island (`by: ar_sep v2.5.4`), 5 pilihan tema (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), serta mode transparansi yang lebih jelas dibaca (**Glass**, **Solid**, **Opaque**).
 - **Pintasan remote cepat** — Gunakan **CH+ / CH-** atau tombol **Merah** untuk lompat maju/mundur (`10` / `30` / `60` detik) tanpa menekan arah kiri/kanan berkali-kali.
-- **Ringan & ramah TV** — Ditulis dalam JavaScript ES5 murni tanpa layanan latar belakang berat, sehingga tetap lancar di TV Samsung Tizen 5.0+ dengan RAM terbatas.
-- **8 bahasa lengkap** — Menu tersedia penuh dalam **Indonesia**, **English**, **Melayu**, **Español**, **日本語**, **العربية** (otomatis kanan-ke-kiri / RTL), **Tiếng Việt**, dan **ภาษาไทย**.
+- **Ringan & deteksi otomatis Tizen < 7** — JavaScript ES5 murni (~`60.9 KB` `.wgt` hasil minifikasi). Otomatis mengaktifkan **Mode Ringan** saat instalasi pertama pada TV Tizen 6 ke bawah, dan default bahasa awal **English**.
+- **8 bahasa lengkap** — Menu tersedia penuh dalam **English** (default), **Indonesia**, **Melayu**, **Español**, **日本語**, **العربية** (otomatis kanan-ke-kiri / RTL), **Tiếng Việt**, dan **ภาษาไทย**.
 
 ## Pintasan Tombol Remote
 
@@ -43,24 +44,60 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Rewind** | Batalkan lompatan SponsorBlock terakhir (dalam 8 detik) |
 | **Biru** | Muat ulang aplikasi |
 
-## Menu Pengaturan (6 Tab)
+## Menu Pengaturan (8 Tab)
 
-- **Blokir** — Pemblokir iklan, sakelar & kategori SponsorBlock, sembunyikan overlay belanja/produk QR, sembunyikan watermark channel, dan sembunyikan Super Thanks/Gift/Super Chat.
-- **Putar** — Kunci kualitas video (`Auto` / `4K` / `1440p` / `1080p` / `720p`), subtitle, putar otomatis video berikutnya, kecepatan putar (`0.75×`–`2×`), timer tidur, Mode Audio Only, Buffer agresif, Lompat jarak (`CH+`/`RED`), dan Penguat volume (`100%`–`200%`).
-- **Karaoke** — Sakelar karaoke, muat ulang lirik, sinkronisasi waktu, ukuran lirik, kecepatan gulir lirik polos, mode & kekuatan pengurang vokal, volume & gema mikrofon.
-- **Tampilan** — Jam di layar, peredup layar malam, bahasa (8 bahasa), transparansi & ukuran huruf menu, 5 warna aksen, bar progres mini, Mode Bioskop, efek pudar, kualitas thumbnail, sembunyikan end screen, sembunyikan komentar, dan pillarbox video.
-- **Shorts** — Tampilkan atau sembunyikan Shorts (kualitas video tetap tajam walau Shorts disembunyikan) dan info singkat status Shorts.
-- **Sistem** — Cek pembaruan, mode performa (`Eco` / `Fast`), identitas TV (`Cobalt` / `Tizen Asli`), pembersih memori, log diagnostik, QR Traktir Kopi, dan Reset semua pengaturan.
+- **Blocking / Blokir** — Pemblokir iklan, sakelar & kategori SponsorBlock, sembunyikan overlay belanja/produk QR, sembunyikan watermark channel, sembunyikan Super Thanks/Gift/Super Chat, sembunyikan end screen, dan sembunyikan komentar.
+- **Playback / Putar** — Kunci kualitas video (`Auto` / `4K` / `1440p` / `1080p` / `720p`), subtitle, putar otomatis video berikutnya, kecepatan putar (`0.75×`–`2×`), timer tidur, Mode Audio Only, Buffer agresif, Lompat jarak (`CH+`/`RED`), Penguat volume (`100%`–`200%`), dan Pillarbox video.
+- **Karaoke** — Sakelar karaoke, muat ulang lirik, sinkronisasi waktu, ukuran lirik, kecepatan gulir lirik polos, mode & kekuatan pengurang vokal 10 langkah (`10%`–`100%`), volume & gema mikrofon.
+- **Appearance / Tampilan** — Jam di layar, peredup layar malam, Mode Bioskop, bar progres mini, kualitas thumbnail, bahasa (8 bahasa), **5 tema menu**, transparansi (`Glass` / `Solid` / `Opaque`), ukuran huruf, warna aksen, dan efek pudar.
+- **Audio DSP** — Preset soundbar (`Off` / `Music` / `Movie` / `Dialog` / `Night` / `Custom`), Mode Dialog Bioskop, Bass Boost (`0`–`+9 dB`), Kompresor Real-Time (`Off` / `Soft` / `Night`), Equalizer 5-Band (`-9` s.d. `+9 dB`), dan Reset DSP.
+- **Shorts** — Tampilkan atau sembunyikan Shorts (kualitas video tetap tajam walau Shorts disembunyikan) dan diagnostik Shorts terlokalisasi.
+- **System / Sistem** — Cek pembaruan, mode performa (`Eco` / `Fast`), identitas TV (`Cobalt` / `Native Tizen`), pembersih memori, QR Traktir Kopi, dan Reset semua pengaturan.
+- **Recycle Bin** — Log diagnostik, hapus log diagnostik, dan bersihkan memori sekarang.
 
 ## Cara Pasang
 
-1. Unduh file `youtube-mod-rust.wgt` terbaru dari halaman [Releases](https://github.com/arifstia/youtube-mod-rust/releases/latest).
-2. File `.wgt` sengaja dibuat **unsigned** — tanda tangani (*sign*) dulu dengan sertifikat Samsung milikmu menggunakan **Apps2Samsung** (disarankan) atau Tizen Studio / CLI.
-3. Pasang file `.wgt` yang sudah di-sign ke TV Samsung Tizen (Tizen 5.0 ke atas).
+Unduh file `youtube-mod-rust.wgt` terbaru dari halaman [Releases](https://github.com/arifstia/youtube-mod-rust/releases/latest). Karena file `.wgt` sengaja dibuat **unsigned**, tanda tangani (*sign*) dulu dengan sertifikat Samsung milikmu menggunakan salah satu dari tiga cara berikut.
+
+### Opsi 1: Apps2Samsung (Disarankan — GUI)
+
+Cara paling mudah untuk *sign* dan memasang `.wgt` dari Windows, macOS, Linux, maupun Android.
+
+1. Unduh **Apps2Samsung** dari [Apps2Samsung Releases](https://github.com/Apps2Samsung/Apps2Samsung/releases) (atau kunjungi [apps2samsung.com](https://www.apps2samsung.com) / [repositori GitHub](https://github.com/Apps2Samsung/Apps2Samsung)).
+   - Instal cepat di Windows via winget:
+     ```bash
+     winget install Apps2Samsung.Apps2Samsung
+     ```
+2. Aktifkan **Developer Mode** di TV Samsung (`Apps` → tekan `1 2 3 4 5` di remote → aktifkan Developer Mode → masukkan IP PC/HP → restart TV).
+3. Buka **Apps2Samsung**, masukkan IP TV kamu, pilih `youtube-mod-rust.wgt`, lalu klik **Install** (sertifikat Samsung ditangani otomatis).
+
+### Opsi 2: CLI (`apps2samsung-cli` atau Tizen CLI)
+
+Cocok untuk pengguna terminal atau Termux di Android.
+
+- **Menggunakan `apps2samsung-cli`**:
+  1. Unduh biner `apps2samsung-cli` sesuai sistem operasi dari [Apps2Samsung Releases](https://github.com/Apps2Samsung/Apps2Samsung/releases).
+  2. Hubungkan ke TV (Developer Mode aktif) lalu jalankan CLI untuk *sign* dan mengirim `youtube-mod-rust.wgt`.
+- **Menggunakan Tizen CLI (`tizen`)**:
+  1. Unduh Tizen SDK / CLI tools dari [Tizen Tools Download](https://samsungtizenos.com/tools-download/) (atau [Tizen Studio](https://developer.samsung.com/smarttv/develop/tools/tizen-studio.html)).
+  2. Hubungkan ke TV, *re-sign* dengan profil Samsung kamu, lalu pasang:
+     ```bash
+     sdb connect <IP_TV>:26101
+     tizen package -t wgt -s <NAMA_PROFIL> -o out -- youtube-mod-rust.wgt
+     tizen install -n out/youtube-mod-rust.wgt -t <ID_PERANGKAT_TV>
+     ```
+
+### Opsi 3: Tizen Studio (Sign Manual)
+
+1. Unduh dan pasang [Tizen Studio](https://developer.samsung.com/smarttv/develop/tools/tizen-studio.html) (lihat juga [Portal Developer Samsung Tizen](https://developer.samsung.com/tizen)).
+2. Pasang **TV Extensions** dan **Samsung Certificate Extension** melalui **Package Manager**.
+3. Buka **Device Manager**, lalu sambungkan ke IP TV kamu (pastikan Developer Mode aktif).
+4. Buat profil sertifikat Samsung di **Certificate Manager**.
+5. Impor/kemas `youtube-mod-rust.wgt` (atau folder kode sumber ini) memakai profil sertifikatmu, lalu pasang lewat **Run As → Tizen Web Application** atau Device Manager.
 
 ## Build dari Kode Sumber
 
-Cukup siapkan `bash` dan Python 3 (`terser` opsional untuk memperkecil ukuran file):
+Cukup siapkan `bash` dan Python 3 (`terser` opsional, otomatis dipakai untuk meminifikasi `loader.js` dan `tv_user.js` menjadi `.wgt` ~`60.9 KB`):
 
 ```bash
 bash build.sh        # menghasilkan youtube-mod-rust.wgt (unsigned)
@@ -70,11 +107,11 @@ File utama di repositori ini:
 
 | File | Kegunaan |
 | :--- | :--- |
-| `tv_user.js` | Skrip utama: blokir iklan, SponsorBlock, Karaoke, Volume Booster, tombol remote, dan menu pengaturan |
+| `tv_user.js` | Skrip utama: blokir iklan, SponsorBlock, DSP Audio Penuh, Karaoke, tombol remote, dan menu 8 tab |
 | `loader.js` | Menjalankan YouTube TV dengan identitas perangkat yang sesuai lalu menyuntikkan `tv_user.js` |
 | `index.html` | Halaman awal aplikasi |
 | `config.xml` | Manifes aplikasi Samsung Tizen |
-| `build.sh` / `package.py` | Skrip pengemasan menjadi `youtube-mod-rust.wgt` |
+| `build.sh` / `package.py` | Skrip minifikasi (via `terser`) dan pengemasan menjadi `youtube-mod-rust.wgt` |
 | `settings-menu.png` | Screenshot menu pengaturan di layar TV |
 | `screenshot.png` | Screenshot YouTube TV saat mod aktif |
 
@@ -82,7 +119,7 @@ File utama di repositori ini:
 
 | Keterangan | Nilai |
 | :--- | :--- |
-| Versi | `2.5.3` |
+| Versi | `2.5.4` |
 | Platform | Samsung Tizen TV 5.0+ |
 | Bahasa Kode | JavaScript ES5 murni |
 | Lisensi | [MIT](LICENSE) |
