@@ -21,6 +21,7 @@
  */
 (function () {
     'use strict';
+    try { window.__ytmodAlive = true; } catch (_) {}
 
     /* ---------- Diagnostic Ring-Buffer Logger & Unified Scheduler ---------- */
     var __ytmodLogs = [];
@@ -275,8 +276,8 @@
             '.mcard.info{cursor:default;}' +
             '.m-bottom{flex:none;border-top:1px solid rgba(255,255,255,.08);background:rgba(12,15,24,.34);padding:8px 8px 6px;}' +
             '.m-tabs{display:flex;align-items:stretch;justify-content:space-between;}' +
-            '.m-clock-big{display:none}#ytmod-tv-menu .m-shell.is-home .m-clock-big{display:block;padding:14px 22px;font-size:54px;font-weight:700;color:#fff}#ytmod-tv-menu .m-shell.is-home .m-main{display:none}#ytmod-tv-menu .m-shell.is-app .m-tabs{display:none}#ytmod-tv-menu .m-shell.is-app .m-crumb{display:flex}#ytmod-tv-menu .m-shell.is-home .m-bottom{flex:1;display:flex;flex-direction:column;justify-content:space-between;border:0;background:none}#ytmod-tv-menu .m-shell.is-home .m-tabs{flex-wrap:wrap;justify-content:flex-start}#ytmod-tv-menu .m-shell.is-home .mtab{flex:0 0 33.33%;box-sizing:border-box;font-size:13px;color:#fff;padding:14px 4px 12px}#ytmod-tv-menu .m-shell.is-home .mtab-ico{width:66px;height:66px;display:flex;align-items:center;justify-content:center;border-radius:19px;margin-bottom:8px;color:#fff;background:#334155;border:2.5px solid transparent;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22)}#ytmod-tv-menu .m-shell.is-home .mtab-ico svg{width:32px;height:32px;display:block}#ytmod-tv-menu .m-shell.is-app .m-crumb svg{width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:8px;color:#fff}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(1) .mtab-ico{background:linear-gradient(135deg,#ef4444,#b91c1c)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(2) .mtab-ico{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(3) .mtab-ico{background:linear-gradient(135deg,#a855f7,#7e22ce)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(4) .mtab-ico{background:linear-gradient(135deg,#14b8a6,#0f766e)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(5) .mtab-ico{background:linear-gradient(135deg,#06b6d4,#4f46e5)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(6) .mtab-ico{background:linear-gradient(135deg,#ec4899,#be185d)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(7) .mtab-ico{background:linear-gradient(135deg,#64748b,#334155)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(8) .mtab-ico{background:linear-gradient(135deg,#f59e0b,#c2410c)}#ytmod-tv-menu .m-shell.is-home .mtab.focus .mtab-ico{border-color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.22)}' +
-            '@-webkit-keyframes ytmodMarquee{0%{-webkit-transform:translateX(156px);transform:translateX(156px);}100%{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}@keyframes ytmodMarquee{0%{-webkit-transform:translateX(156px);transform:translateX(156px);}100%{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}#ytmod-tv-menu#ytmod-tv-menu .m-shell{width:460px!important;min-width:460px!important;max-width:460px!important;height:auto!important;max-height:86vh!important;box-sizing:border-box;background:rgba(17,24,39,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:10px solid #000!important;border-radius:42px!important;overflow:hidden}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home{height:76vh!important;max-height:86vh!important;}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app{height:76vh!important;max-height:86vh!important;}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-notch{flex:none;width:156px;height:28px;border-radius:14px;background:#000;margin:10px auto 0;overflow:hidden;position:relative;display:flex;align-items:center;border:1px solid rgba(255,255,255,.10)}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-notch-txt{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:0.4px;color:#fff;padding-right:18px;-webkit-animation:ytmodMarquee 5.8s linear infinite;animation:ytmodMarquee 5.8s linear infinite}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-head{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-clock-big{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:400;padding:14px 24px 8px}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-time{font-size:20px;white-space:nowrap;font-weight:700;color:#fff}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-active{color:#e2e8f0}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-x{width:42px;height:42px;line-height:42px;text-align:center;border-radius:21px;background:rgba(31,41,55,.72);color:#fff;font-size:18px;cursor:pointer}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-bottom{order:3;flex:none;justify-content:flex-end}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-hint{font-size:9px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-row{display:flex;justify-content:space-between;margin-bottom:12px}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-bar{height:6px;border-radius:3px;background:#475569}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-fill{height:6px;border-radius:3px;background:#60a5fa}' +
+            '.m-clock-big{display:none}#ytmod-tv-menu .m-shell.is-home .m-clock-big{display:block;padding:14px 22px;font-size:54px;font-weight:700;color:#fff}#ytmod-tv-menu .m-shell.is-home .m-main{display:none}#ytmod-tv-menu .m-shell.is-app .m-tabs{display:none}#ytmod-tv-menu .m-shell.is-app .m-crumb{display:flex}#ytmod-tv-menu .m-shell.is-home .m-bottom{flex:1;display:flex;flex-direction:column;justify-content:space-between;border:0;background:none}#ytmod-tv-menu .m-shell.is-home .m-tabs{flex-wrap:wrap;justify-content:flex-start}#ytmod-tv-menu .m-shell.is-home .mtab{flex:0 0 33.33%;box-sizing:border-box;font-size:13px;color:#fff;padding:14px 4px 12px}#ytmod-tv-menu .m-shell.is-home .mtab-ico{width:66px;height:66px;display:flex;align-items:center;justify-content:center;border-radius:19px;margin-bottom:8px;color:#fff;background:#334155;border:2.5px solid transparent;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22)}#ytmod-tv-menu .m-shell.is-home .mtab-ico svg{width:32px;height:32px;display:block}#ytmod-tv-menu .m-shell.is-app .m-crumb svg{width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:8px;color:#fff}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(1) .mtab-ico{background:linear-gradient(135deg,#ef4444,#b91c1c)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(2) .mtab-ico{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(3) .mtab-ico{background:linear-gradient(135deg,#a855f7,#7e22ce)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(4) .mtab-ico{background:linear-gradient(135deg,#14b8a6,#0f766e)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(5) .mtab-ico{background:linear-gradient(135deg,#06b6d4,#4f46e5)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(6) .mtab-ico{background:linear-gradient(135deg,#ec4899,#be185d)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(7) .mtab-ico{background:linear-gradient(135deg,#64748b,#334155)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(8) .mtab-ico{background:linear-gradient(135deg,#f59e0b,#c2410c)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(9) .mtab-ico{background:linear-gradient(135deg,#0ea5e9,#0369a1)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(10) .mtab-ico{background:linear-gradient(135deg,#f43f5e,#be123c)}#ytmod-tv-menu .m-shell.is-home .mtab.focus .mtab-ico{border-color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.22)}' +
+            '@-webkit-keyframes ytmodMarquee{0%{-webkit-transform:translateX(156px);transform:translateX(156px);}100%{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}@keyframes ytmodMarquee{0%{-webkit-transform:translateX(156px);transform:translateX(156px);}100%{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}#ytmod-tv-menu#ytmod-tv-menu .m-shell{width:460px!important;min-width:460px!important;max-width:460px!important;height:auto!important;max-height:86vh!important;box-sizing:border-box;background:rgba(17,24,39,.90);-webkit-backdrop-filter:none;backdrop-filter:none;border:10px solid #000!important;border-radius:42px!important;overflow:hidden}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home{height:76vh!important;max-height:86vh!important;}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app{height:76vh!important;max-height:86vh!important;}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-notch{flex:none;width:156px;height:28px;border-radius:14px;background:#000;margin:10px auto 0;overflow:hidden;position:relative;display:flex;align-items:center;border:1px solid rgba(255,255,255,.10)}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-notch-txt{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:0.4px;color:#fff;padding-right:18px;-webkit-animation:ytmodMarquee 5.8s linear infinite;animation:ytmodMarquee 5.8s linear infinite}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-head{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-clock-big{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:400;padding:14px 24px 8px}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-time{font-size:20px;white-space:nowrap;font-weight:700;color:#fff}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-active{color:#e2e8f0}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-x{width:42px;height:42px;line-height:42px;text-align:center;border-radius:21px;background:rgba(31,41,55,.72);color:#fff;font-size:18px;cursor:pointer}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-bottom{order:3;flex:none;justify-content:flex-end}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-hint{font-size:9px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-row{display:flex;justify-content:space-between;margin-bottom:12px}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-bar{height:6px;border-radius:3px;background:#475569}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-fill{height:6px;border-radius:3px;background:#60a5fa}' +
             '#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-bottom{order:1;flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:18px 20px 10px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-hint{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-gesture{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home::after{content:"";order:4;flex:none;margin:auto auto 12px;width:140px;height:5px;border-radius:3px;background:rgba(255,255,255,.85)}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-credit{display:none!important}' +
             '#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .m-head{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .m-crumb{background:none;border:0;padding:8px 4px;font-size:24px;font-weight:700}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .m-crumb-arr{font-size:30px;margin-right:14px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .mcard.info{margin:0;border:0;border-radius:0;background:rgba(31,41,55,.82);padding-top:8px;padding-bottom:8px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .mcard:not(.info)+.mcard.info{margin-top:10px;border-radius:20px 20px 0 0;padding-top:16px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .mcard.info:last-child{border-radius:0 0 20px 20px;padding-bottom:16px}' +
             '#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-bottom{background:none}#ytmod-tv-menu .mtitle,#ytmod-tv-menu .msub,#ytmod-tv-menu .m-time,#ytmod-tv-menu .m-active,#ytmod-tv-menu .mtab-txt{text-shadow:0 1px 3px rgba(0,0,0,.65)}' +
@@ -2220,6 +2221,8 @@
             tabSystem: 'Sistem',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
+            tabBug: 'Bug Report & Saran',
+            tabAbout: 'Tentang',
             dspPreset: 'Preset Soundbar',
             dspPresetSub: 'Pilih profil suara Musik / Film / Dialog / Malam',
             dspMusic: 'Musik',
@@ -2296,6 +2299,7 @@
             uaMode: 'Identitas TV (User-Agent)',
             uaModeSub: 'Pilih Tizen Asli jika kualitas 4K/HDR terasa kurang tajam',
             uaCobalt: 'Cobalt',
+            uaSamsung: 'Samsung Cobalt 25',
             uaNative: 'Tizen Asli',
             uaRestartHint: 'Tutup & buka ulang aplikasi agar perubahan UA berlaku',
             perfEco: 'Hemat Daya',
@@ -2310,6 +2314,8 @@
             diagLogClear: 'Hapus Log Diagnostik',
             diagLogClearSub: 'Kosongkan memori log error',
             diagLogCleared: 'Log diagnostik dikosongkan.',
+            bugReport: 'Lapor Bug',
+            bugReportSub: 'Kirim laporan via QR GitHub atau Telegram',
             coffee: 'Traktir Kopi',
             coffeeSub: 'Tampilkan QR dukungan Buy Me a Coffee',
             coffeeHint: 'Scan QR dengan ponsel • Tekan OK / Kembali untuk menutup',
@@ -2446,6 +2452,8 @@
             tabSystem: 'System',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
+            tabBug: 'Bug Report & Ideas',
+            tabAbout: 'About',
             dspPreset: 'Soundbar Preset',
             dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
             dspMusic: 'Music',
@@ -2522,6 +2530,7 @@
             uaMode: 'TV Identity (User-Agent)',
             uaModeSub: 'Switch to Native Tizen if 4K/HDR looks soft',
             uaCobalt: 'Cobalt',
+            uaSamsung: 'Samsung Cobalt 25',
             uaNative: 'Native Tizen',
             uaRestartHint: 'Restart the app for the UA change to take effect',
             perfEco: 'Eco Power',
@@ -2536,6 +2545,8 @@
             diagLogClear: 'Clear Diagnostic Log',
             diagLogClearSub: 'Reset in-memory error buffer',
             diagLogCleared: 'Diagnostic log cleared.',
+            bugReport: 'Bug Report',
+            bugReportSub: 'Send report via GitHub QR or Telegram',
             coffee: 'Buy Me a Coffee',
             coffeeSub: 'Show support QR code on screen',
             coffeeHint: 'Scan QR with phone • Press OK / Back to close',
@@ -2672,6 +2683,8 @@
             tabSystem: 'Sistem',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
+            tabBug: 'Bug Report & Saran',
+            tabAbout: 'Tentang',
             dspPreset: 'Soundbar Preset',
             dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
             dspMusic: 'Music',
@@ -2748,6 +2761,7 @@
             uaMode: 'Identiti TV (User-Agent)',
             uaModeSub: 'Pilih Tizen Asal jika kualiti 4K/HDR kurang tajam',
             uaCobalt: 'Cobalt',
+            uaSamsung: 'Samsung Cobalt 25',
             uaNative: 'Tizen Asal',
             uaRestartHint: 'Mulakan semula aplikasi untuk menggunakan UA baharu',
             perfEco: 'Jimat Kuasa',
@@ -2762,6 +2776,8 @@
             diagLogClear: 'Padam Log Diagnostik',
             diagLogClearSub: 'Kosongkan memori log ralat',
             diagLogCleared: 'Log diagnostik dikosongkan.',
+            bugReport: 'Lapor Bug',
+            bugReportSub: 'Hantar laporan melalui QR GitHub atau Telegram',
             coffee: 'Traktir Kopi',
             coffeeSub: 'Papar kod QR sokongan Buy Me a Coffee',
             coffeeHint: 'Imbas QR dengan telefon • Tekan OK / Kembali untuk tutup',
@@ -2898,6 +2914,8 @@
             tabSystem: 'Sistema',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
+            tabBug: 'Errores e Ideas',
+            tabAbout: 'Acerca de',
             dspPreset: 'Soundbar Preset',
             dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
             dspMusic: 'Music',
@@ -2974,6 +2992,7 @@
             uaMode: 'Identidad del TV (User-Agent)',
             uaModeSub: 'Cambia a Tizen nativo si 4K/HDR se ve borroso',
             uaCobalt: 'Cobalt',
+            uaSamsung: 'Samsung Cobalt 25',
             uaNative: 'Tizen nativo',
             uaRestartHint: 'Reinicia la app para aplicar el cambio de UA',
             perfEco: 'Ahorro de energía',
@@ -2988,6 +3007,8 @@
             diagLogClear: 'Borrar registro de diagnóstico',
             diagLogClearSub: 'Vaciar el búfer de errores en memoria',
             diagLogCleared: 'Registro de diagnóstico borrado.',
+            bugReport: 'Reportar Error',
+            bugReportSub: 'Enviar informe por QR de GitHub o Telegram',
             coffee: 'Invítame un café',
             coffeeSub: 'Mostrar código QR de apoyo Buy Me a Coffee',
             coffeeHint: 'Escanea el QR con el móvil • Pulsa OK / Atrás para cerrar',
@@ -3124,6 +3145,8 @@
             tabSystem: 'システム',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
+            tabBug: 'バグ報告と提案',
+            tabAbout: '情報',
             dspPreset: 'Soundbar Preset',
             dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
             dspMusic: 'Music',
@@ -3200,6 +3223,7 @@
             uaMode: 'TV識別 (User-Agent)',
             uaModeSub: '4K/HDRがぼやける場合はTizen標準に変更',
             uaCobalt: 'Cobalt',
+            uaSamsung: 'Samsung Cobalt 25',
             uaNative: 'Tizen標準',
             uaRestartHint: 'UA変更を反映するためアプリを再起動してください',
             perfEco: '省電力',
@@ -3214,6 +3238,8 @@
             diagLogClear: '診断ログを消去',
             diagLogClearSub: 'メモリ内のエラーバッファを消去',
             diagLogCleared: '診断ログを消去しました。',
+            bugReport: 'バグ報告',
+            bugReportSub: 'GitHub QR または Telegram で報告を送信',
             coffee: 'コーヒーを奢る',
             coffeeSub: 'Buy Me a Coffee の支援 QR を表示',
             coffeeHint: 'スマホで QR をスキャン • OK / 戻る で閉じる',
@@ -3350,6 +3376,8 @@
             tabSystem: 'النظام',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
+            tabBug: 'الأخطاء والاقتراحات',
+            tabAbout: 'حول',
             dspPreset: 'Soundbar Preset',
             dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
             dspMusic: 'Music',
@@ -3426,6 +3454,7 @@
             uaMode: 'هوية التلفاز (User-Agent)',
             uaModeSub: 'اختر Tizen الأصلي إذا بدت دقة 4K/HDR غير واضحة',
             uaCobalt: 'Cobalt',
+            uaSamsung: 'Samsung Cobalt 25',
             uaNative: 'Tizen الأصلي',
             uaRestartHint: 'أعد تشغيل التطبيق لتطبيق تغيير الهوية',
             perfEco: 'توفير الطاقة',
@@ -3440,6 +3469,8 @@
             diagLogClear: 'مسح سجل التشخيص',
             diagLogClearSub: 'تفريغ مخزن الأخطاء في الذاكرة',
             diagLogCleared: 'تم مسح سجل التشخيص.',
+            bugReport: 'الإبلاغ عن خطأ',
+            bugReportSub: 'إرسال التقرير عبر QR GitHub أو Telegram',
             coffee: 'ادعم المشروع',
             coffeeSub: 'عرض رمز QR للدعم Buy Me a Coffee',
             coffeeHint: 'امسح الرمز بالهاتف • اضغط OK / رجوع للإغلاق',
@@ -3576,6 +3607,8 @@
             tabSystem: 'Hệ thống',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
+            tabBug: 'Báo lỗi & Góp ý',
+            tabAbout: 'Giới thiệu',
             dspPreset: 'Soundbar Preset',
             dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
             dspMusic: 'Music',
@@ -3652,6 +3685,7 @@
             uaMode: 'Định danh TV (User-Agent)',
             uaModeSub: 'Chọn Tizen gốc nếu 4K/HDR trông mờ',
             uaCobalt: 'Cobalt',
+            uaSamsung: 'Samsung Cobalt 25',
             uaNative: 'Tizen gốc',
             uaRestartHint: 'Mở lại ứng dụng để áp dụng thay đổi UA',
             perfEco: 'Tiết kiệm điện',
@@ -3666,6 +3700,8 @@
             diagLogClear: 'Xóa nhật ký chẩn đoán',
             diagLogClearSub: 'Làm trống bộ đệm lỗi trong bộ nhớ',
             diagLogCleared: 'Đã xóa nhật ký chẩn đoán.',
+            bugReport: 'Báo lỗi',
+            bugReportSub: 'Gửi báo cáo qua QR GitHub hoặc Telegram',
             coffee: 'Mời cà phê',
             coffeeSub: 'Hiển thị mã QR ủng hộ Buy Me a Coffee',
             coffeeHint: 'Quét QR bằng điện thoại • Nhấn OK / Lùi để đóng',
@@ -3802,6 +3838,8 @@
             tabSystem: 'ระบบ',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
+            tabBug: 'แจ้งบั๊กและข้อเสนอแนะ',
+            tabAbout: 'เกี่ยวกับ',
             dspPreset: 'Soundbar Preset',
             dspPresetSub: 'Choose Music / Movie / Dialog / Night profile',
             dspMusic: 'Music',
@@ -3878,6 +3916,7 @@
             uaMode: 'ข้อมูลตัวตนทีวี (User-Agent)',
             uaModeSub: 'เปลี่ยนเป็น Tizen ดั้งเดิมหาก 4K/HDR ดูไม่คม',
             uaCobalt: 'Cobalt',
+            uaSamsung: 'Samsung Cobalt 25',
             uaNative: 'Tizen ดั้งเดิม',
             uaRestartHint: 'เปิดแอปใหม่เพื่อให้การเปลี่ยน UA มีผล',
             perfEco: 'ประหยัดไฟ',
@@ -3892,6 +3931,8 @@
             diagLogClear: 'ล้างบันทึกวินิจฉัย',
             diagLogClearSub: 'ล้างบัฟเฟอร์ข้อผิดพลาดในหน่วยความจำ',
             diagLogCleared: 'ล้างบันทึกวินิจฉัยแล้ว',
+            bugReport: 'รายงานปัญหา',
+            bugReportSub: 'ส่งรายงานผ่าน GitHub QR หรือ Telegram',
             coffee: 'เลี้ยงกาแฟ',
             coffeeSub: 'แสดง QR สนับสนุน Buy Me a Coffee',
             coffeeHint: 'สแกน QR ด้วยมือถือ • กด OK / ย้อนกลับ เพื่อปิด',
@@ -4238,13 +4279,19 @@
         }, 4000);
     }
     function uaMode() {
-        return storageGet(UA_MODE_KEY) === 'native' ? 'native' : 'cobalt';
+        var m = storageGet(UA_MODE_KEY);
+        if (m === 'native' || m === 'samsung') return m;
+        return 'cobalt';
     }
     function uaModeLabel() {
-        return uaMode() === 'native' ? t('uaNative') : t('uaCobalt');
+        var m = uaMode();
+        if (m === 'native') return t('uaNative');
+        if (m === 'samsung') return t('uaSamsung');
+        return t('uaCobalt');
     }
     function cycleUaMode() {
-        var next = uaMode() === 'native' ? 'cobalt' : 'native';
+        var m = uaMode();
+        var next = m === 'cobalt' ? 'samsung' : (m === 'samsung' ? 'native' : 'cobalt');
         storageSet(UA_MODE_KEY, next);
         syncLoaderPref('setUaMode', next);
         toast(t('uaRestartHint'));
@@ -4482,7 +4529,7 @@
 
     /* ---------- v2.5.1 mod helpers ---------- */
 
-    var APP_VERSION = '2.5.4';
+    var APP_VERSION = '2.5.5';
     setTimeout(function () { syncLoaderPref('setUaMode', uaMode()); syncLoaderPref('setLang', lang()); }, 1500);
     var AUDIO_ONLY_KEY = 'ytmod_audio_only';
     var MINI_PROG_KEY = 'ytmod_mini_progress';
@@ -4781,7 +4828,7 @@
             if (m === 'glass') {
                 css += '#' + MENU_ID + '#' + MENU_ID + ' .m-shell{background:rgba(' + thRgb + ',0.68)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;}';
             } else if (m === 'solid') {
-                css += '#' + MENU_ID + '#' + MENU_ID + ' .m-shell{background:rgba(' + thRgb + ',0.86)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;}';
+                css += '#' + MENU_ID + '#' + MENU_ID + ' .m-shell{background:rgba(' + thRgb + ',0.90)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}';
             } else {
                 css += '#' + MENU_ID + '#' + MENU_ID + ' .m-shell{background:rgba(' + thDark + ',0.96)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}';
             }
@@ -4935,7 +4982,9 @@
         shorts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><polygon points="10,9 15,12 10,15" fill="currentColor" stroke="none"/></svg>',
         system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
         audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
-        recycle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+        recycle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+        about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8.2" r="0.9" fill="currentColor" stroke="none"/></svg>',
+        bug: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="15" r="0.8" fill="currentColor" stroke="none"/></svg>'
     };
     function menuTabs() {
         return [
@@ -4946,7 +4995,9 @@
             { id: 'audio', icon: TAB_SVGS.audio, label: t('tabAudio') },
             { id: 'shorts', icon: TAB_SVGS.shorts, label: t('tabShorts') },
             { id: 'system', icon: TAB_SVGS.system, label: t('tabSystem') },
-            { id: 'recycle', icon: TAB_SVGS.recycle, label: t('tabRecycle') }
+            { id: 'recycle', icon: TAB_SVGS.recycle, label: t('tabRecycle') },
+            { id: 'about', icon: TAB_SVGS.about, label: t('tabAbout') },
+            { id: 'bug', icon: TAB_SVGS.bug, label: t('tabBug') }
         ];
     }
     function activeCount() {
@@ -4996,8 +5047,6 @@
             rows.push({ label: t('audioOnly'), sub: t('audioOnlySub'), on: audioOnlyEnabled(), kind: 'toggle', change: function () { setAudioOnlyEnabled(!audioOnlyEnabled()); } });
             rows.push({ label: t('bufferBoost'), sub: t('bufferBoostSub'), on: bufferBoostEnabled(), kind: 'toggle', change: function () { setBufferBoostEnabled(!bufferBoostEnabled()); } });
             rows.push({ label: t('remoteSeek'), sub: t('remoteSeekSub'), value: remoteSeekLabel(), kind: 'value', change: cycleRemoteSeek });
-            rows.push({ label: t('volBoost'), sub: t('volBoostSub'), value: volBoostLabel(), kind: 'value', change: cycleVolBoost });
-            rows.push({ label: t('pillarbox'), sub: t('pillarboxSub'), on: pillarboxEnabled(), kind: 'toggle', change: function () { setPillarboxEnabled(!pillarboxEnabled()); } });
         } else if (id === 'karaoke') {
             rows.push({ label: t('karaoke'), sub: t('karaokeSub'), on: karaokeEnabled(), kind: 'toggle', change: function () { setKaraoke(!karaokeEnabled()); } });
             rows.push({ label: t('lrcRetry'), sub: t('lrcRetrySub'), value: '1', kind: 'action', change: function () { retryKaraoke(); closeMenu(); toast(t('toastLrcReload')); } });
@@ -5015,6 +5064,7 @@
             rows.push({ label: t('dim'), sub: t('dimSub'), value: dimLevel() > 0 ? dimLevel() + '%' : t('off'), kind: 'value', change: cycleDim });
             rows.push({ label: t('cleanWatch'), sub: t('cleanWatchSub'), on: cleanWatchEnabled(), kind: 'toggle', change: function () { setCleanWatchEnabled(!cleanWatchEnabled()); } });
             rows.push({ label: t('miniProg'), sub: t('miniProgSub'), on: miniProgEnabled(), kind: 'toggle', change: function () { setMiniProgEnabled(!miniProgEnabled()); } });
+            rows.push({ label: t('pillarbox'), sub: t('pillarboxSub'), on: pillarboxEnabled(), kind: 'toggle', change: function () { setPillarboxEnabled(!pillarboxEnabled()); } });
             rows.push({ label: t('thumbQuality'), sub: t('thumbQualitySub'), value: thumbQualityLabel(thumbQuality()), kind: 'value', change: function (dir) { cycleThumbQuality(dir); reapplyThumbs(); } });
             rows.push({ label: t('language'), sub: t('langSub'), value: LANG_LABELS[lang()] || 'Indonesia', kind: 'value', change: cycleLang });
             rows.push({ label: t('menuTheme'), sub: t('menuThemeSub'), value: menuThemeLabel(), kind: 'value', change: cycleMenuTheme });
@@ -5031,11 +5081,9 @@
             rows.push({ label: lang() === 'id' ? 'Alamat halaman' : 'Page hash', sub: sd.hash || '-', kind: 'info' });
             rows.push({ label: lang() === 'id' ? 'Log terakhir' : 'Last log', sub: __ytmodLogs.length ? __ytmodLogs[__ytmodLogs.length - 1] : '-', kind: 'info' });
         } else if (id === 'system') {
-            rows.push({ label: t('checkUpdate'), sub: t('checkUpdateSub'), value: 'v' + APP_VERSION, kind: 'action', change: checkForUpdates });
             rows.push({ label: t('perfMode'), sub: t('perfModeSub'), value: perfModeLabel(), kind: 'value', change: cyclePerfMode });
             rows.push({ label: t('uaMode'), sub: t('uaModeSub'), value: uaModeLabel(), kind: 'value', change: cycleUaMode });
             rows.push({ label: t('memClean'), sub: t('memCleanSub'), on: memCleanEnabled(), kind: 'toggle', change: function () { setMemCleanEnabled(!memCleanEnabled()); } });
-            rows.push({ label: t('coffee'), sub: t('coffeeSub'), value: 'QR', kind: 'action', change: function () { showBmcQr(); } });
             var resetArmed = Date.now() < resetConfirmUntil;
             rows.push({ label: t('reset'), sub: resetArmed ? t('resetConfirm') : t('resetSub'), value: resetArmed ? 'OK?' : '', kind: 'action', danger: true, change: function () {
                 if (Date.now() < resetConfirmUntil) {
@@ -5048,6 +5096,7 @@
             } });
         } else if (id === 'audio') {
             rows.push({ label: t('dspPreset'), sub: t('dspPresetSub'), value: dspPresetLabel(), kind: 'value', change: cycleDspPreset });
+            rows.push({ label: t('volBoost'), sub: t('volBoostSub'), value: volBoostLabel(), kind: 'value', change: cycleVolBoost });
             rows.push({ label: t('dialogBoost'), sub: t('dialogBoostSub'), on: dialogBoostEnabled(), kind: 'toggle', change: function () { setDialogBoost(!dialogBoostEnabled()); } });
             rows.push({ label: t('bassBoost'), sub: t('bassBoostSub'), value: bassBoostLabel(), kind: 'value', change: cycleBassBoost });
             rows.push({ label: t('compMode'), sub: t('compModeSub'), value: compModeLabel(), kind: 'value', change: cycleCompMode });
@@ -5061,6 +5110,19 @@
             rows.push({ label: t('diagLog'), sub: t('diagLogSub'), value: __ytmodLogs.length + ' log', kind: 'action', change: function () { var txt = __ytmodLogs.length ? __ytmodLogs.slice(-3).join(' | ') : t('diagLogEmpty'); toast(txt.slice(0, 180)); } });
             rows.push({ label: t('diagLogClear'), sub: t('diagLogClearSub'), value: 'CLR', kind: 'action', change: function () { __ytmodLogs.length = 0; toast(t('diagLogCleared')); if (menuOpen()) renderMenu(); } });
             rows.push({ label: t('memCleanRun'), sub: t('memCleanRunSub'), value: '\u25b8', kind: 'action', change: function () { runMemoryClean(true); } });
+        } else if (id === 'about') {
+            var ad = shortsDiagInfo();
+            rows.push({ label: 'YouTube Mod Rust', sub: 'by: ar_sep', value: 'v' + APP_VERSION, kind: 'info' });
+            rows.push({ label: t('checkUpdate'), sub: t('checkUpdateSub'), value: 'v' + APP_VERSION, kind: 'action', change: checkForUpdates });
+            rows.push({ label: t('uaMode'), sub: uaModeLabel(), value: uaMode(), kind: 'info' });
+            rows.push({ label: lang() === 'id' ? 'Klien YouTube' : 'YouTube Client', sub: (ad.clientName || '-') + ' ' + (ad.clientVersion || ''), value: ad.hl + '/' + ad.gl, kind: 'info' });
+            rows.push({ label: t('coffee'), sub: t('coffeeSub'), value: 'QR', kind: 'action', change: function () { showBmcQr(); } });
+        } else if (id === 'bug') {
+            var bm = bugReportMeta();
+            rows.push({ label: lang() === 'id' ? 'Info Sistem' : 'System Info', sub: bm.ytClient + ' · ' + bm.uaMode + ' · Tizen ' + bm.tizen, value: bm.modVersion, kind: 'info' });
+            rows.push({ label: 'GitHub Issue (QR)', sub: lang() === 'id' ? 'Scan pakai HP → Submit di GitHub' : 'Scan with phone → Submit on GitHub', value: 'QR', kind: 'action', change: function () { showBugReport('github'); } });
+            rows.push({ label: 'Telegram @Bian_Sep (QR)', sub: lang() === 'id' ? 'Scan pakai HP → Kirim langsung via Telegram' : 'Scan with phone → Send via Telegram', value: 'QR', kind: 'action', change: function () { showBugReport('telegram'); } });
+            rows.push({ label: t('bugReport'), sub: t('bugReportSub'), value: 'OPEN', kind: 'action', change: function () { showBugReport(); } });
         }
         return rows;
     }
@@ -5107,6 +5169,181 @@
 
     var BMC_OVERLAY_ID = 'ytmod-bmc-overlay';
     var BMC_QR_URL = 'https://raw.githubusercontent.com/arifstia/youtube-mod-rust/main/assets/buy-me-a-coffee.jpg';
+    var BUG_OVERLAY_ID = 'ytmod-bug-overlay';
+    var BUG_REPORT_REPO_URL = 'https://github.com/arifstia/youtube-mod-rust/issues/new';
+    // Set your Cloudflare Worker / Google Apps Script URL here to enable direct Telegram reporting (never put bot tokens in tv_user.js).
+    var BUG_REPORT_TELEGRAM_URL = 'https://t.me/Bian_Sep';
+    var BUG_REPORT_ENDPOINT = '';
+    var bugFocusItems = [];
+    var bugFocusIdx = 0;
+    function bugApplyFocus() {
+        for (var i = 0; i < bugFocusItems.length; i++) {
+            var el = bugFocusItems[i];
+            if (!el) continue;
+            if (i === bugFocusIdx) {
+                el.style.outline = '3px solid #ffffff';
+                el.style.boxShadow = '0 0 0 5px rgba(59,130,246,0.45)';
+            } else {
+                el.style.outline = 'none';
+                el.style.boxShadow = 'none';
+            }
+        }
+        try {
+            var cur = bugFocusItems[bugFocusIdx];
+            if (cur && cur.tagName === 'BUTTON') cur.focus();
+        } catch (_) {}
+    }
+    function bugMoveFocus(dir) {
+        if (!bugFocusItems.length) return;
+        if (dir === 'left' || dir === 'up') {
+            bugFocusIdx = (bugFocusIdx - 1 + bugFocusItems.length) % bugFocusItems.length;
+        } else if (dir === 'right' || dir === 'down') {
+            bugFocusIdx = (bugFocusIdx + 1) % bugFocusItems.length;
+        }
+        var ov = document.getElementById(BUG_OVERLAY_ID);
+        if (ov) {
+            var q = ov.querySelector('[data-ytmod-qr="1"]');
+            if (q && q.style.display !== 'none') {
+                q.style.display = 'none';
+                q.textContent = '';
+            }
+            var st = ov.querySelector('[data-ytmod-qr-st="1"]');
+            if (st) st.textContent = lang() === 'id' ? 'Tekan OK untuk menampilkan QR.' : 'Press OK to show QR.';
+        }
+        bugApplyFocus();
+    }
+    function bugActivateFocus() {
+        var cur = bugFocusItems[bugFocusIdx];
+        if (!cur) return;
+        try { cur.click(); } catch (_) {}
+    }
+    function bugReportOpen() {
+        return !!document.getElementById(BUG_OVERLAY_ID);
+    }
+    function closeBugReport() {
+        bugFocusItems = [];
+        var el = document.getElementById(BUG_OVERLAY_ID);
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+    function bugReportMeta() {
+        var sd = shortsDiagInfo();
+        var tvVer = 'unknown';
+        try {
+            var tvv = detectTizenVersion();
+            if (tvv && !isNaN(tvv)) tvVer = String(tvv);
+        } catch (_) {}
+        var logs = (__ytmodLogs && __ytmodLogs.length) ? __ytmodLogs.slice(-3).join(' | ') : '-';
+        return {
+            modVersion: 'v' + APP_VERSION,
+            ytClient: (sd.clientName || '-') + ' ' + (sd.clientVersion || ''),
+            uaMode: uaMode() + ' (' + uaModeLabel() + ')',
+            tizen: tvVer,
+            hlgl: (sd.hl || '-') + '/' + (sd.gl || '-'),
+            logs: logs
+        };
+    }
+    function showBugReport() {
+        closeBugReport();
+        var isId = lang() === 'id';
+        var meta = bugReportMeta();
+        var ov = document.createElement('div');
+        ov.id = BUG_OVERLAY_ID;
+        ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;' +
+            'display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.78);' +
+            'font-family:SamsungOne,Roboto,Arial,Helvetica,sans-serif;';
+        var card = document.createElement('div');
+        card.setAttribute('dir', lang() === 'ar' ? 'rtl' : 'ltr');
+        card.style.cssText = 'display:flex;flex-direction:column;align-items:center;text-align:center;' +
+            'background:rgba(18,22,32,0.97);border:1px solid rgba(255,255,255,0.18);border-radius:22px;' +
+            'padding:22px 26px;width:440px;max-width:90vw;max-height:88vh;overflow:auto;color:#fff;' +
+            'box-shadow:0 20px 60px rgba(0,0,0,0.6);box-sizing:border-box;';
+        var title = document.createElement('div');
+        title.textContent = t('bugReport');
+        title.style.cssText = 'font-size:21px;font-weight:700;margin-bottom:6px;';
+        var info = document.createElement('div');
+        info.textContent = meta.modVersion + ' • ' + meta.ytClient + ' • ' + meta.uaMode + ' • Tizen ' + meta.tizen;
+        info.style.cssText = 'font-size:12px;color:#93c5fd;margin-bottom:14px;line-height:1.35;';
+        var qrBox = document.createElement('div');
+        qrBox.setAttribute('data-ytmod-qr', '1');
+        qrBox.style.cssText = 'display:none;flex-direction:column;align-items:center;margin:0 0 12px;' +
+            'padding:12px;border-radius:14px;background:#fff;color:#111;text-align:center;';
+        var statusEl = document.createElement('div');
+        statusEl.setAttribute('data-ytmod-qr-st', '1');
+        statusEl.textContent = isId ? 'Pilih QR lalu pindai dengan HP.' : 'Choose a QR and scan with your phone.';
+        statusEl.style.cssText = 'font-size:12px;color:#cbd5e1;margin-bottom:12px;min-height:16px;';
+        var btnRow = document.createElement('div');
+        btnRow.style.cssText = 'display:flex;gap:10px;width:100%;justify-content:space-between;';
+        function mkBtn(text, bg) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = text;
+            b.style.cssText = 'flex:1;padding:11px 12px;border:0;border-radius:12px;' +
+                'background:' + bg + ';color:#fff;font-size:14px;font-weight:600;cursor:pointer;';
+            return b;
+        }
+        function renderQr(url, caption, capColor) {
+            qrBox.textContent = '';
+            qrBox.style.background = '#fff';
+            var img = document.createElement('img');
+            img.alt = caption;
+            img.width = 220;
+            img.height = 220;
+            img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(url);
+            img.onerror = function () {
+                qrBox.style.background = 'rgba(255,255,255,0.1)';
+                qrBox.style.color = '#fecaca';
+                qrBox.textContent = isId ? 'Gagal memuat QR. Periksa internet.' : 'Failed to load QR. Check internet.';
+            };
+            var cap = document.createElement('div');
+            cap.textContent = caption;
+            cap.style.cssText = 'font-size:12px;margin-top:8px;color:' + capColor + ';font-weight:600;';
+            qrBox.appendChild(img);
+            qrBox.appendChild(cap);
+            qrBox.style.display = 'flex';
+        }
+        var btnQr = mkBtn('QR GitHub', '#2563eb');
+        var btnTg = mkBtn('Telegram', '#0284c7');
+        var btnClose = mkBtn(isId ? 'Tutup' : 'Close', 'rgba(255,255,255,0.16)');
+        btnQr.addEventListener('click', function () {
+            var issueTitle = '[Bug ' + meta.modVersion + '] ' + (isId ? 'Laporan Bug TV' : 'TV Bug Report');
+            var body = '**Mod Version:** ' + meta.modVersion + '\n' +
+                '**YouTube Client:** ' + meta.ytClient + '\n' +
+                '**TV Identity:** ' + meta.uaMode + '\n' +
+                '**Tizen:** ' + meta.tizen + '\n' +
+                '**Lang/Region:** ' + meta.hlgl + '\n\n' +
+                '**Description:**\n(Describe the issue here)\n\n' +
+                '**Last Logs:** `' + meta.logs + '`';
+            var ghUrl = BUG_REPORT_REPO_URL + '?title=' + encodeURIComponent(issueTitle) + '&body=' + encodeURIComponent(body);
+            renderQr(ghUrl, isId ? 'Scan pakai HP \u2192 Submit di GitHub' : 'Scan with phone \u2192 Submit on GitHub', '#1e293b');
+            statusEl.textContent = isId ? 'QR GitHub siap dipindai dengan HP.' : 'GitHub QR ready to scan with your phone.';
+        });
+        btnTg.addEventListener('click', function () {
+            var tgText = 'Bug Report ' + meta.modVersion + '\n' +
+                'YouTube: ' + meta.ytClient + '\n' +
+                'Identity: ' + meta.uaMode + '\n' +
+                'Tizen: ' + meta.tizen + ' (' + meta.hlgl + ')\n' +
+                'Issue: ';
+            var tgUrl = BUG_REPORT_TELEGRAM_URL + '?text=' + encodeURIComponent(tgText);
+            renderQr(tgUrl, isId ? 'Scan pakai HP \u2192 Kirim ke @Bian_Sep' : 'Scan with phone \u2192 Send to @Bian_Sep', '#0369a1');
+            statusEl.textContent = isId ? 'QR Telegram siap dipindai (@Bian_Sep).' : 'Telegram QR ready to scan (@Bian_Sep).';
+        });
+        btnClose.addEventListener('click', function () { closeBugReport(); });
+        btnRow.appendChild(btnQr);
+        btnRow.appendChild(btnTg);
+        btnRow.appendChild(btnClose);
+        card.appendChild(title);
+        card.appendChild(info);
+        card.appendChild(qrBox);
+        card.appendChild(statusEl);
+        card.appendChild(btnRow);
+        card.addEventListener('click', function (e) { if (e && e.stopPropagation) e.stopPropagation(); });
+        ov.appendChild(card);
+        bugFocusItems = [btnQr, btnTg, btnClose];
+        bugFocusIdx = 0;
+        ov.addEventListener('click', function () { closeBugReport(); });
+        (document.body || document.documentElement).appendChild(ov);
+        bugApplyFocus();
+    }
     function bmcOpen() {
         return !!document.getElementById(BMC_OVERLAY_ID);
     }
@@ -5322,6 +5559,10 @@
                     menuTab = tabIdx;
                     menuIndex = 0;
                     menuScrollY = 0;
+                    if (menuTabs()[tabIdx] && menuTabs()[tabIdx].id === 'bug') {
+                        showBugReport();
+                        return;
+                    }
                     menuFocus = 'content';
                     renderMenu();
                 });
@@ -5541,6 +5782,10 @@
     function menuChange(dir, isEnter) {
         if (menuFocus === 'side') {
             resetConfirmUntil = 0;
+            if (menuTabs()[menuTab] && menuTabs()[menuTab].id === 'bug') {
+                showBugReport();
+                return;
+            }
             menuFocus = 'content';
             menuIndex = 0;
             renderMenu();
@@ -5614,6 +5859,19 @@
             consume(evt);
             return;
         }
+        if (bugReportOpen()) {
+            if (code === KEY_BACK || code === KEY_ESC || code === KEY_YELLOW) {
+                closeBugReport();
+                consume(evt);
+                return;
+            }
+            if (code === KEY_UP) { bugMoveFocus('up'); consume(evt); return; }
+            if (code === KEY_DOWN) { bugMoveFocus('down'); consume(evt); return; }
+            if (code === KEY_LEFT) { bugMoveFocus('left'); consume(evt); return; }
+            if (code === KEY_RIGHT) { bugMoveFocus('right'); consume(evt); return; }
+            if (code === KEY_ENTER) { bugActivateFocus(); consume(evt); return; }
+            return;
+        }
         if (code === KEY_YELLOW) {
             if (!once(KEY_YELLOW)) {
                 consume(evt);
@@ -5643,6 +5901,10 @@
             } else if (code === KEY_DOWN) {
                 if (menuTab + 3 < menuTabs().length) menuMove(3); else if (menuTab < 6 && menuTabs().length > 6) menuMove(menuTabs().length - 1 - menuTab);
             } else if (code === KEY_ENTER) {
+                if (menuTabs()[menuTab] && menuTabs()[menuTab].id === 'bug') {
+                    showBugReport();
+                    return;
+                }
                 menuFocus = 'content';
                 menuIndex = 0;
                 menuScrollY = 0;
@@ -5891,6 +6153,30 @@
             if (node.appendContinuationItemsAction) stripShortsAndAds(node.appendContinuationItemsAction, depth + 1);
             if (node.reloadContinuationItemsCommand) stripShortsAndAds(node.reloadContinuationItemsCommand, depth + 1);
         }
+        function stripYouThere(node, depth) {
+            if (!node || typeof node !== 'object' || depth > 3) return;
+            try {
+                if (node.youThereData) delete node.youThereData;
+                if (node.youThereRenderer) delete node.youThereRenderer;
+                if (Array.isArray(node.messages)) {
+                    node.messages = node.messages.filter(function (m) {
+                        return !(m && (m.youThereRenderer || m.youThereData));
+                    });
+                }
+                if (node.playabilityStatus && node.playabilityStatus.youThere) {
+                    delete node.playabilityStatus.youThere;
+                }
+                if (node.playerResponse) stripYouThere(node.playerResponse, depth + 1);
+                if (node.response) stripYouThere(node.response, depth + 1);
+                if (Array.isArray(node.onResponseReceivedActions)) {
+                    node.onResponseReceivedActions = node.onResponseReceivedActions.filter(function (a) {
+                        var pop = a && a.openPopupAction && a.openPopupAction.popup;
+                        if (pop && (pop.youThereRenderer || pop.youThereData)) return false;
+                        return true;
+                    });
+                }
+            } catch (_) {}
+        }
         var parseWrap = function () {
             var res = prevParse.apply(this, arguments);
             if (!res || typeof res !== 'object') return res;
@@ -5904,6 +6190,7 @@
                 }
             } catch (_) {}
             try { patchSettings(res); } catch (_) {}
+            try { stripYouThere(res, 0); } catch (_) {}
             try { stripShortsAndAds(res, 0); } catch (_) {}
             if (adBlockEnabled() || hideShopEnabled()) { try { purgeAdKeys(res, 0); } catch (_) {} }
             return res;
@@ -5911,6 +6198,7 @@
         parseWrap.__ytmodSettings = true;
         registerCleaner(function (res) {
             try { patchSettings(res); } catch (_) {}
+            try { stripYouThere(res, 0); } catch (_) {}
             try { stripShortsAndAds(res, 0); } catch (_) {}
             if (adBlockEnabled() || hideShopEnabled()) { try { purgeAdKeys(res, 0); } catch (_) {} }
         });

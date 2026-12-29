@@ -15,7 +15,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![Menu pengaturan YouTube Mod di atas YouTube TV — panel apung bingkai HP dengan ikon SVG modern dan Dynamic Island by: ar_sep v2.5.4](settings-menu.png)
+![Menu pengaturan YouTube Mod di atas YouTube TV — panel apung bingkai HP dengan ikon SVG modern dan Dynamic Island by: ar_sep v2.5.5](settings-menu.png)
 
 </div>
 
@@ -26,7 +26,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 - **DSP Audio Penuh (ala soundbar)** — Dilengkapi **Equalizer 5-Band** (`60` / `250` / `1k` / `4k` / `12k Hz`), preset soundbar (`Off` / `Music` / `Movie` / `Dialog` / `Night` / `Custom`), **Bass Boost** (`0` / `+3` / `+6` / `+9 dB`), **Mode Dialog Bioskop**, dan **Kompresor Real-Time** (`Off` / `Soft` / `Night`).
 - **Mode Karaoke bawaan** — Menampilkan lirik sinkron (via [LRCLIB](https://lrclib.net)), pengaturan ukuran dan sinkronisasi waktu lirik, **vocal cut 10 langkah lebih halus** (`10%`–`100%`), dan pantauan mikrofon opsional.
 - **Mode Audio Only (layar hitam)** — Tekan angka **0** di remote untuk mematikan layar menjadi hitam sementara suara tetap jalan — cocok untuk mendengarkan musik malam hari atau menghemat daya.
-- **Menu bingkai HP & 5 tema** — Panel apung ringkas dengan ikon SVG modern, Dynamic Island (`by: ar_sep v2.5.4`), 5 pilihan tema (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), serta mode transparansi yang lebih jelas dibaca (**Glass**, **Solid**, **Opaque**).
+- **Menu bingkai HP & 5 tema** — Panel apung ringkas dengan ikon SVG modern, Dynamic Island (`by: ar_sep v2.5.5`), 5 pilihan tema (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), serta mode transparansi yang lebih jelas dibaca (**Glass**, **Solid**, **Opaque**).
 - **Pintasan remote cepat** — Gunakan **CH+ / CH-** atau tombol **Merah** untuk lompat maju/mundur (`10` / `30` / `60` detik) tanpa menekan arah kiri/kanan berkali-kali.
 - **Ringan & deteksi otomatis Tizen < 7** — JavaScript ES5 murni (~`60.9 KB` `.wgt` hasil minifikasi). Otomatis mengaktifkan **Mode Ringan** saat instalasi pertama pada TV Tizen 6 ke bawah, dan default bahasa awal **English**.
 - **8 bahasa lengkap** — Menu tersedia penuh dalam **English** (default), **Indonesia**, **Melayu**, **Español**, **日本語**, **العربية** (otomatis kanan-ke-kiri / RTL), **Tiếng Việt**, dan **ภาษาไทย**.
@@ -44,7 +44,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Rewind** | Batalkan lompatan SponsorBlock terakhir (dalam 8 detik) |
 | **Biru** | Muat ulang aplikasi |
 
-## Menu Pengaturan (8 Tab)
+## Menu Pengaturan (10 Tab)
 
 - **Blocking / Blokir** — Pemblokir iklan, sakelar & kategori SponsorBlock, sembunyikan overlay belanja/produk QR, sembunyikan watermark channel, sembunyikan Super Thanks/Gift/Super Chat, sembunyikan end screen, dan sembunyikan komentar.
 - **Playback / Putar** — Kunci kualitas video (`Auto` / `4K` / `1440p` / `1080p` / `720p`), subtitle, putar otomatis video berikutnya, kecepatan putar (`0.75×`–`2×`), timer tidur, Mode Audio Only, Buffer agresif, Lompat jarak (`CH+`/`RED`), Penguat volume (`100%`–`200%`), dan Pillarbox video.
@@ -52,8 +52,10 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · MIT © 2026
 - **Appearance / Tampilan** — Jam di layar, peredup layar malam, Mode Bioskop, bar progres mini, kualitas thumbnail, bahasa (8 bahasa), **5 tema menu**, transparansi (`Glass` / `Solid` / `Opaque`), ukuran huruf, warna aksen, dan efek pudar.
 - **Audio DSP** — Preset soundbar (`Off` / `Music` / `Movie` / `Dialog` / `Night` / `Custom`), Mode Dialog Bioskop, Bass Boost (`0`–`+9 dB`), Kompresor Real-Time (`Off` / `Soft` / `Night`), Equalizer 5-Band (`-9` s.d. `+9 dB`), dan Reset DSP.
 - **Shorts** — Tampilkan atau sembunyikan Shorts (kualitas video tetap tajam walau Shorts disembunyikan) dan diagnostik Shorts terlokalisasi.
-- **System / Sistem** — Cek pembaruan, mode performa (`Eco` / `Fast`), identitas TV (`Cobalt` / `Native Tizen`), pembersih memori, QR Traktir Kopi, dan Reset semua pengaturan.
+- **System / Sistem** — Cek pembaruan, mode performa (`Eco` / `Fast`), identitas TV (`Cobalt` / `Samsung Cobalt 25` / `Native Tizen`), pembersih memori, QR Traktir Kopi, dan Reset semua pengaturan.
 - **Recycle Bin** — Log diagnostik, hapus log diagnostik, dan bersihkan memori sekarang.
+- **About / Tentang** — Info versi (`v2.5.5`), Cek Pembaruan, status Identitas TV, info Klien YouTube, dan QR Traktir Kopi.
+- **Bug Report & Saran** — Membuka langsung modal 3 tombol QR (`QR GitHub`, `Telegram @Bian_Sep`, `Tutup`) yang sudah terisi otomatis dengan versi mod, klien YouTube, Identitas TV, dan versi Tizen.
 
 ## Cara Pasang
 
@@ -107,7 +109,7 @@ File utama di repositori ini:
 
 | File | Kegunaan |
 | :--- | :--- |
-| `tv_user.js` | Skrip utama: blokir iklan, SponsorBlock, DSP Audio Penuh, Karaoke, tombol remote, dan menu 8 tab |
+| `tv_user.js` | Skrip utama: blokir iklan, SponsorBlock, DSP Audio Penuh, Karaoke, tombol remote, dan menu 10 tab |
 | `loader.js` | Menjalankan YouTube TV dengan identitas perangkat yang sesuai lalu menyuntikkan `tv_user.js` |
 | `index.html` | Halaman awal aplikasi |
 | `config.xml` | Manifes aplikasi Samsung Tizen |
@@ -119,7 +121,7 @@ File utama di repositori ini:
 
 | Keterangan | Nilai |
 | :--- | :--- |
-| Versi | `2.5.4` |
+| Versi | `2.5.5` |
 | Platform | Samsung Tizen TV 5.0+ |
 | Bahasa Kode | JavaScript ES5 murni |
 | Lisensi | [MIT](LICENSE) |

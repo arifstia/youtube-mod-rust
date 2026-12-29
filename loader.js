@@ -3,6 +3,7 @@
 
     var YT_TV_URL = 'https://www.youtube.com/tv';
     var COBALT_UA = 'Mozilla/5.0 (Linux arm64-v8a; Android 10) Cobalt/26.android.1.1036487-gold (unlike Gecko) v8/11.4.183.40-jit gles Starboard/17, Sony_ATV_sdm845_13140765/52.1.C.0.268 (KDDI, SOV38) com.google.android.youtube.tv/6.52.303';
+    var SAMSUNG_COBALT_UA = 'Mozilla/5.0 (SMART-TV; LINUX; Tizen 9.0) Cobalt/25.lts.60.1035053-gold (unlike Gecko) v8/8.8.278.8-jit gles Starboard/15, Samsung_TV_KANTSU2E_2025/KANTSU2E (2103.1) (Samsung, UA50UE100FKXXD, Wired)';
     var WINDOW_FEATURES = 'scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no';
     var appWin = null;
     var cachedMod = null;
@@ -24,18 +25,47 @@
      * from the client the UA advertises. Gating this on the Shorts toggle
      * meant a user who hid Shorts silently got the default Tizen UA and the
      * low-resolution profile. Fire-and-forget, then open the window. */
+    var NATIVE_UA_KEY = 'ytmod_native_ua';
+
+    function isSpoofedUa(ua) {
+        if (!ua) return true;
+        return ua.indexOf('Cobalt/') !== -1 || ua.indexOf('SOV38') !== -1 || ua.indexOf('Sony_ATV_sdm845') !== -1 || ua.indexOf('KANTSU2E') !== -1;
+    }
+
+    function captureNativeUa() {
+        try {
+            var current = String((navigator && navigator.userAgent) || '');
+            if (current && !isSpoofedUa(current)) {
+                localStorage.setItem(NATIVE_UA_KEY, current);
+            }
+        } catch (_) {}
+    }
+
+    function getSavedNativeUa() {
+        try {
+            var saved = localStorage.getItem(NATIVE_UA_KEY) || '';
+            return saved && !isSpoofedUa(saved) ? saved : '';
+        } catch (_) {
+            return '';
+        }
+    }
+
     function ensureUserAgent(done) {
         var called = false;
         var fire = function () { if (!called) { called = true; done(); } };
         var uaMode = 'cobalt';
         try { uaMode = localStorage.getItem('ytmod_ua_mode') || 'cobalt'; } catch (_) {}
-        if (uaMode === 'native') {
-            fire();
-            return;
-        }
+        captureNativeUa();
         try {
             if (window.tizen && tizen.websetting && typeof tizen.websetting.setUserAgentString === 'function') {
-                tizen.websetting.setUserAgentString(COBALT_UA, fire, fire);
+                if (uaMode === 'native') {
+                    var nativeUa = getSavedNativeUa();
+                    tizen.websetting.setUserAgentString(nativeUa, fire, fire);
+                } else if (uaMode === 'samsung') {
+                    tizen.websetting.setUserAgentString(SAMSUNG_COBALT_UA, fire, fire);
+                } else {
+                    tizen.websetting.setUserAgentString(COBALT_UA, fire, fire);
+                }
                 setTimeout(fire, 1500);
                 return;
             }
@@ -172,7 +202,7 @@
         if (!d) return;
         if (d.action === 'exit') exitApp();
         else if (d.action === 'reload') launch(true);
-        else if (d.action === 'setUaMode' && (d.value === 'native' || d.value === 'cobalt')) {
+        else if (d.action === 'setUaMode' && (d.value === 'native' || d.value === 'cobalt' || d.value === 'samsung')) {
             try { localStorage.setItem('ytmod_ua_mode', d.value); } catch (_) {}
         } else if (d.action === 'setLang' && typeof d.value === 'string' && d.value.length <= 8) {
             try { localStorage.setItem('ytmod_lang', d.value); } catch (_) {}
@@ -196,6 +226,17 @@
             }
             if (typeof appWin.tizen === 'undefined') {
                 launch(true);
+                return;
+            }
+            if (cachedMod && appWin.__ytmodAlive !== true && appWin.document) {
+                var head = appWin.document.head || appWin.document.documentElement;
+                if (head) {
+                    appWin.__ytmodAlive = true;
+                    var sc = appWin.document.createElement('script');
+                    sc.textContent = cachedMod;
+                    head.appendChild(sc);
+                    try { appWin.focus(); } catch (_) {}
+                }
             }
         } catch (_) {}
     }, 3000);

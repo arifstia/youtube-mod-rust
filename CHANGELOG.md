@@ -2,6 +2,31 @@
 
 All notable changes to this project are listed here in plain, easy-to-understand language.
 
+## [2.5.5] - 2026-12-29
+
+A focused polish, reliability, and usability update — fixing **Native Tizen** User-Agent restoration, adding the **Samsung Cobalt 25** preset, removing the **"Are you still watching?"** idle pause prompt, upgrading the mod menu to a clean **10-tab** layout with **About** and **Bug Report & Ideas**, and making **`Solid`** mode lighter on Tizen TVs.
+
+### What's New
+- **New `Bug Report & Ideas` tab (10th main menu tile)**: Clicking it opens a clean, remote-friendly **3-button QR modal** (`QR GitHub`, `Telegram`, `Close`) pre-filled with mod version (`v2.5.5`), YouTube client/version, active TV Identity, Tizen version, region, and recent logs.
+  - **`QR GitHub`**: links to a pre-filled new issue in `github.com/arifstia/youtube-mod-rust/issues/new`.
+  - **`Telegram`**: links directly to `https://t.me/Bian_Sep` with pre-filled report details.
+  - Waits for **OK** before rendering a QR, automatically clears any previous QR when moving focus between buttons so you never scan the wrong one, and supports full D-pad + **Back/Esc** navigation.
+- **New `About` tab**: Groups version info (`v2.5.5`), **Check for Updates**, active **TV Identity** status, **YouTube Client** info, and **Buy Me a Coffee** QR in one place.
+- **Added `Samsung Cobalt 25` TV Identity**: Now cycles `Cobalt` → `Samsung Cobalt 25` → `Native Tizen`, matching the official Samsung Store 2025 TV profile (`Samsung/UA50UE100FKXXD/KANTSU2E/2025`, `Cobalt/25.lts.60.1035053-gold`) across all 8 languages.
+- **Removed "Are you still watching?" idle pause prompt**: Automatically strips `youThereRenderer`, `youThereData`, `messages` idle-pause entries, `playabilityStatus.youThere`, and `youThere` popups in both `JSON.parse` and `fetch().json()` with zero extra DOM polling or observers.
+- **Refreshed `index.html` splash screen**: Switched default text to English (`Loading YouTube...`), added `preconnect`/`dns-prefetch` to `youtube.com`, a lightweight CSS red loading bar, and `v2.5.5 • OK: Retry • Back: Exit`.
+- **Safe official Samsung TV metadata in `config.xml`**: Added `use.accelerator=true`, `disable.webgl=true`, `compiled_cache_policy`, `app_support_continue_watching=true`, and `touch.device.support=enable`, plus updated description for **v2.5.5**.
+
+### Changed & Improved
+- **Reorganized submenu items**: Moved **Volume Booster** from **Playback** → **Audio DSP**, moved **Pillarbox** from **Playback** → **Appearance**, and moved **Check for Updates** / **Buy Me a Coffee** from **System** → **About**.
+- **Lighter `Solid` transparency mode**: Removed `backdrop-filter: blur()` from base `.m-shell` and **`Solid`** mode (`rgba(..., 0.90)` without blur; blur is now kept only in **`Glass`** mode) for smoother menu navigation on TVs.
+- **Complete 8-language translations**: Added `tabAbout`, `tabBug`, `uaSamsung`, `bugReport`, and `bugReportSub` across all 8 languages (`220/220` keys verified, zero missing).
+
+### Fixed
+- **Native Tizen User-Agent restoration (`loader.js`)**: Saves the TV's genuine `navigator.userAgent` (`ytmod_native_ua`) whenever not spoofed with `Cobalt/`, `SOV38`, `Sony_ATV_sdm845`, or `KANTSU2E`, and restores it (or clears to `''`) when switching back to **Native Tizen**.
+- **Remote-control watchdog after account switch (`loader.js` & `tv_user.js`)**: Tracks `window.__ytmodAlive` and safely re-injects `tv_user.js` plus restores `appWin.focus()` if YouTube TV reloads on the same origin inside the popup, without interrupting cross-origin Google sign-in pages.
+- **Full ES5 compatibility preserved**: Safe `try/catch` and `1500ms` timeout guards keep Samsung Tizen 5.0–6.5 TVs fully supported.
+
 ## [2.5.4] - 2026-12-28
 
 A major UI redesign, audio upgrade, and reliability release built on the proven **v2.5.3** base — bringing a cleaner 8-tab phone-frame menu, full Soundbar-style Audio DSP, smart Tizen < 7 light-mode auto-detection, and a slimmer minified `.wgt` package.

@@ -15,7 +15,7 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![YouTube Mod settings menu over YouTube TV — phone-frame floating panel with modern SVG icons and Dynamic Island credit by: ar_sep v2.5.4](settings-menu.png)
+![YouTube Mod settings menu over YouTube TV — phone-frame floating panel with modern SVG icons and Dynamic Island credit by: ar_sep v2.5.5](settings-menu.png)
 
 </div>
 
@@ -26,7 +26,7 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 - **Full Audio DSP (Soundbar-style)** — Built-in **5-band Equalizer** (`60` / `250` / `1k` / `4k` / `12k Hz`), soundbar presets (`Off` / `Music` / `Movie` / `Dialog` / `Night` / `Custom`), **Bass Boost** (`0` / `+3` / `+6` / `+9 dB`), **Cinema Dialog Mode**, and a **Real-Time Compressor** (`Off` / `Soft` / `Night`).
 - **Built-in Karaoke mode** — Displays synced lyrics (via [LRCLIB](https://lrclib.net)), adjustable lyric timing and size, smoother **10-step vocal cut** (`10%`–`100%`), and optional microphone monitoring.
 - **Audio Only mode (black screen)** — Press **0** on your remote to turn the screen black while music keeps playing — great for listening at night or saving power.
-- **Phone-frame menu with 5 themes** — Compact floating menu with modern SVG icons, a Dynamic Island pill (`by: ar_sep v2.5.4`), 5 selectable themes (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), and readable transparency modes (**Glass**, **Solid**, **Opaque**).
+- **Phone-frame menu with 5 themes** — Compact floating menu with modern SVG icons, a Dynamic Island pill (`by: ar_sep v2.5.5`), 5 selectable themes (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), and readable transparency modes (**Glass**, **Solid**, **Opaque**).
 - **Fast remote controls** — Use **CH+ / CH-** or **Red** to jump forward/backward (`10s` / `30s` / `60s`) without pressing arrow keys repeatedly.
 - **Lightweight & Tizen < 7 auto-detect** — Pure ES5 JavaScript (~`60.9 KB` minified `.wgt`). Automatically turns on **Light Mode** on first install for Tizen 6 and older TVs, and defaults to **English**.
 - **8 languages included** — Full menus in **English** (default), **Indonesia**, **Melayu**, **Español**, **日本語**, **العربية** (automatic right-to-left layout), **Tiếng Việt**, and **ภาษาไทย**.
@@ -44,7 +44,7 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 | **Rewind** | Undo the last SponsorBlock skip (within 8 seconds) |
 | **Blue** | Reload the app |
 
-## Settings Menu (8 Tabs)
+## Settings Menu (10 Tabs)
 
 - **Blocking** — Ad blocker, SponsorBlock toggle & categories, hide shopping/product QR overlays, hide channel watermark, hide Super Thanks/Gift/Super Chat, hide end screens, and hide comments.
 - **Playback** — Lock video quality (`Auto` / `4K` / `1440p` / `1080p` / `720p`), subtitles, autoplay next, playback speed (`0.75×`–`2×`), sleep timer, Audio Only mode, Aggressive buffering, Remote seek step (`CH+`/`RED`), Volume Booster (`100%`–`200%`), and Pillarbox video.
@@ -52,8 +52,10 @@ Made by [arifstia](https://github.com/arifstia) · MIT © 2026
 - **Appearance** — On-screen clock, night screen dimmer, Cinema mode, mini progress bar, thumbnail quality, language (8 languages), **5 menu themes**, menu transparency (`Glass` / `Solid` / `Opaque`), font size, accent color, and fade effects.
 - **Audio DSP** — Soundbar preset (`Off` / `Music` / `Movie` / `Dialog` / `Night` / `Custom`), Cinema Dialog mode, Bass Boost (`0`–`+9 dB`), Real-Time Compressor (`Off` / `Soft` / `Night`), 5-band Equalizer (`-9` to `+9 dB`), and Reset DSP.
 - **Shorts** — Show or hide Shorts (keeps video quality sharp even when Shorts are hidden) and view localized Shorts diagnostics.
-- **System** — Check for updates, performance mode (`Eco` / `Fast`), TV identity (`Cobalt` / `Native Tizen`), memory cleaner, Buy Me a Coffee QR, and Reset all settings.
+- **System** — Check for updates, performance mode (`Eco` / `Fast`), TV identity (`Cobalt` / `Samsung Cobalt 25` / `Native Tizen`), memory cleaner, Buy Me a Coffee QR, and Reset all settings.
 - **Recycle Bin** — Diagnostic log viewer, clear diagnostic log, and clean memory now.
+- **About** — Version info (`v2.5.5`), Check for Updates, active TV Identity, YouTube Client info, and Buy Me a Coffee QR.
+- **Bug Report & Ideas** — Opens a direct 3-button QR modal (`QR GitHub`, `Telegram @Bian_Sep`, `Close`) pre-filled with mod version, YouTube client, TV Identity, and Tizen version.
 
 ## Installation
 
@@ -107,7 +109,7 @@ Files included in this repo:
 
 | File | Purpose |
 | :--- | :--- |
-| `tv_user.js` | Main script: ad blocking, SponsorBlock, Full Audio DSP, Karaoke, remote keys, and 8-tab mod menu |
+| `tv_user.js` | Main script: ad blocking, SponsorBlock, Full Audio DSP, Karaoke, remote keys, and 10-tab mod menu |
 | `loader.js` | Starts YouTube TV with the right device identity and injects `tv_user.js` |
 | `index.html` | App entry page |
 | `config.xml` | Samsung Tizen app manifest |
@@ -119,7 +121,7 @@ Files included in this repo:
 
 | Item | Value |
 | :--- | :--- |
-| Version | `2.5.4` |
+| Version | `2.5.5` |
 | Platform | Samsung Tizen TV 5.0+ |
 | Language | Pure ES5 JavaScript |
 | License | [MIT](LICENSE) |

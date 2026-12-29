@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/arifstia/youtube-mod-rust" version="2.5.4" viewmodes="maximized">
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/arifstia/youtube-mod-rust" version="2.5.5" viewmodes="maximized">
     <access origin="*" subdomains="true"></access>
     <tizen:app-control>
         <tizen:src name="index.html" reload="disable"/>
@@ -9,7 +9,7 @@
     </tizen:app-control>
     <tizen:application id="AyYTRust01.YouTubeModRust" package="AyYTRust01" required_version="5.0" launch_mode="single"/>
     <author href="https://github.com/arifstia" email="arifstia@users.noreply.github.com">arifstia</author>
-    <description>YouTube Mod Rust untuk Samsung Tizen (5.0+ hingga 10.0): dukungan Shorts (Cobalt UA), tanpa iklan, SponsorBlock, Karaoke lirik akurat, jam digital, tombol Exit remote (tanpa auto-scroll Shorts).</description>
+    <description>YouTube Mod Rust v2.5.5 for Samsung Tizen TV (5.0+): ad-free YouTube TV with SponsorBlock, 5-band Audio DSP, Karaoke lyrics, 8-tab phone-frame menu, 5 themes, and auto light mode for Tizen &lt; 7.</description>
     <content src="index.html"/>
     <feature name="http://tizen.org/feature/screen.size.all"/>
     <icon src="icon.png"/>
@@ -20,6 +20,9 @@
     <tizen:metadata key="multiview_support" value="true"/>
     <tizen:metadata key="multiview_min_resource" value="FHD+"/>
     <tizen:metadata key="http://samsung.com/tv/metadata/html5.4k.support" value="true"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/use.accelerator" value="true"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/disable.webgl" value="true"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/compiled_cache_policy" value="{&quot;scheme&quot;: &quot;https&quot;, &quot;min&quot;: 64, &quot;limit&quot;: 8192, &quot;timeout&quot;: 300}"/>
     <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="NotSupportSuspendDelay"/>
     <tizen:metadata key="http://samsung.com/tv/metadata/microphone.support" value="1"/>
     <tizen:metadata key="http://samsung.com/tv/metadata/microphone.area" value="open"/>
@@ -31,6 +34,8 @@
     <tizen:metadata key="http://tizen.org/metadata/app_ui_type/base_screen_resolution" value="max,hd"/>
     <tizen:metadata key="http://samsung.com/tv/metadata/application/watchdog.set" value="disable"/>
     <tizen:metadata key="http://samsung.com/tv/metadata/category" value="media"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/app_support_continue_watching" value="true"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/touch.device.support" value="enable"/>
     <tizen:metadata key="http://tizen.org/metadata/support-mode/standalone" value="true"/>
     <name>YouTube Mod Rust</name>
     <tizen:privilege name="http://tizen.org/privilege/internet"/>
