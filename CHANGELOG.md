@@ -1,6 +1,30 @@
 # Changelog
 
-All notable changes to this project are listed here in plain, easy-to-understand language.
+## [2.5.6] - 2026-12-30
+
+A targeted **Cobalt / Samsung Cobalt 25** compatibility, cleanup, and performance update — removing leftover Shorts sidebar gaps and feed shelves, stripping **Shopping**, **Super Thanks / Gift**, and **Comments** directly at the JSON layer (using verified live Samsung TV payload shapes), adding lightweight performance controls, a built-in Changelog viewer, an optional developer inspector, and polishing the **About** tab.
+
+### What's New
+- **Lighter animations (`Performance mode`)** *(System tab)*: Disables heavy transitions, animations, and box-shadows using **scoped selectors** (`.m-shell`, `.mcard`, `.mtab`, `.msw`, `.mknob`, `.m-notch-txt`, `ytlr-tile-renderer`, `ytlr-guide-entry-renderer`, `ytlr-shelf-renderer`) instead of a global `*` rule so navigation stays genuinely fast on low-RAM TVs and older Tizen versions.
+  - Automatically centers **`by: ar_sep v2.5.6`** inside the Dynamic Island pill when **Lighter animations** is enabled.
+- **Built-in Changelog viewer** *(About tab)*: Compact bilingual (**ID / EN**) modal showing recent release notes directly on the TV screen (`Close`, outside click, **OK**, **Back**, or **Esc**).
+- **Active element inspector (`Debug mini`)** *(System tab)*: Optional floating green overlay (zero CPU cost when OFF) showing the currently focused DOM element (`tag`, `aria-label`, `class`) and the latest 8 matched JSON key paths (`shopping`, `belanja`, `storefront`, `super thanks`, `comment`, `timelyActionRenderer`) with no account or token data.
+- **Full 8-language translations**: Added `liteAnim`, `liteAnimSub`, `devInspect`, `devInspectSub`, `changelog`, and `changelogSub` across all 8 languages.
+
+### Fixed
+- **Shorts OFF on Cobalt & Samsung Cobalt 25**: Fixed the empty still-focusable sidebar gap between **Home** (`Beranda`) and **Library** (`Koleksi`) and the Home feed **Shorts** shelf that stayed visible.
+  - Updated `stripShortsAndAds()` to traverse `guideRenderer`, `guideSectionRenderer`, `guideCollapsibleSectionEntryRenderer`, `pivotBarRenderer`, `browseResponse`, `response`, and arrays `guideEntries` / `guideItems` / `pivotBarItems` (depth raised from `7` to `10`).
+  - Expanded `isShortsObject()` to catch `shelfRenderer` (`TVHTML5_SHELF_RENDERER_TYPE_SHORTS`, Shorts headers/icons/endpoints, `reelWatchEndpoint` / `TILE_CONTENT_TYPE_SHORTS` tile shelves), `richSectionRenderer`, and Cobalt 25/26 guide/pivot entries.
+  - Hardened CSS fallback with `visibility:hidden`, `pointer-events:none`, `max-height:0`, `aria-hidden="true"`, and `tabindex="-1"` (cleanly restored when Shorts is turned back ON).
+- **Hide Shopping / Products & Super Thanks / Gift**: Eliminated both visible icons and still-focusable text labels (`Belanja`, `Super Thanks`) at the JSON layer before YouTube TV builds its spatial-navigation focus map.
+  - Fixed real Cobalt 25/26 payload parsing from live Samsung TV capture: `showEngagementPanelEndpoint.identifier` is an object `{ surface, tag }` (e.g. `tag: "shopping_panel_for_entry_point_9"`), not a string.
+  - Added linear $O(N)$ `stripShopSuperDeep()` pass to remove `timelyActionRenderer` (`TIMELY_ACTION_TYPE_SHOPPING` and Super Thanks/Gift/PDG variants), `FEstorefront` store tiles, and matching `engagementPanels` entries.
+  - Switched `collectBtnMeta()` to per-field label matching (`labels` array) with strict false-positive guards so normal videos and comments mentioning *"belanja"*, *"hadiah"*, or *"gift"* are never hidden.
+- **Hide Comments**: Added `isCommentObject()` and JSON removal (`COMMENT` icons, `engagement-panel-comments` / `identifier.tag`, `commentsEntryPointHeaderRenderer`, `commentThreadRenderer`, `Comments` / `Komentar` buttons) plus stronger CSS fallbacks.
+
+### Changed & Improved
+- **Reorganized `About` (`Tentang`) tab**: Grouped the 3 action rows (**Check for Updates**, **Changelog**, **Buy Me a Coffee**) at the top and the 3 read-only system info rows (**YouTube Mod Rust**, **TV Identity**, **YouTube Client**) into one cleanly rounded card block at the bottom.
+- **Updated `settings-menu.png`**: Included the refreshed menu screenshot in the source package.
 
 ## [2.5.5] - 2026-12-29
 

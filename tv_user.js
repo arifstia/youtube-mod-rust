@@ -167,9 +167,10 @@
             'ytlr-reel-shelf-renderer,ytlr-shorts-shelf-renderer,' +
             'ytlr-guide-entry-renderer[aria-label*="Shorts" i],' +
             'ytlr-pivot-bar-item-renderer[aria-label*="Shorts" i],' +
+            '[data-browse-id="FEshorts"],[pivot-identifier="FEshorts"],[guide-entry-id="FEshorts"],' +
             'ytd-reel-shelf-renderer,ytd-rich-shelf-renderer[is-shorts]{' +
-            'display:none !important;height:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important;}' +
-            '.ytmod-shorts-collapsed{display:none !important;height:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important;}';
+            'display:none !important;visibility:hidden !important;pointer-events:none !important;height:0 !important;min-height:0 !important;max-height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important;}' +
+            '.ytmod-shorts-collapsed{display:none !important;visibility:hidden !important;pointer-events:none !important;height:0 !important;min-height:0 !important;max-height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important;}';
         (document.head || document.documentElement).appendChild(st);
     }
     function setShortsEnabled(v) {
@@ -2296,6 +2297,12 @@
             spdFast: 'Cepat',
             perfMode: 'Mode performa',
             perfModeSub: 'Interval pengecekan untuk TV lama vs baru',
+            liteAnim: 'Animasi ringan (Mode performa)',
+            liteAnimSub: 'Matikan transition, animasi & box-shadow berat',
+            devInspect: 'Inspek elemen aktif (Debug)',
+            devInspectSub: 'Tampilkan kotak hijau fokus DOM & jalur JSON',
+            changelog: 'Changelog / Catatan rilis',
+            changelogSub: 'Lihat perubahan terbaru di dalam aplikasi',
             uaMode: 'Identitas TV (User-Agent)',
             uaModeSub: 'Pilih Tizen Asli jika kualitas 4K/HDR terasa kurang tajam',
             uaCobalt: 'Cobalt',
@@ -2527,6 +2534,12 @@
             spdFast: 'Fast',
             perfMode: 'Performance mode',
             perfModeSub: 'Polling interval for older vs newer TVs',
+            liteAnim: 'Lighter animations (Performance)',
+            liteAnimSub: 'Disable heavy transitions, animations & shadows',
+            devInspect: 'Inspect active element (Debug)',
+            devInspectSub: 'Show mini green overlay of DOM focus & JSON keys',
+            changelog: 'Changelog / Release notes',
+            changelogSub: 'View recent changes inside the app',
             uaMode: 'TV Identity (User-Agent)',
             uaModeSub: 'Switch to Native Tizen if 4K/HDR looks soft',
             uaCobalt: 'Cobalt',
@@ -2758,6 +2771,12 @@
             spdFast: 'Laju',
             perfMode: 'Mod prestasi',
             perfModeSub: 'Selang semakan untuk TV lama vs baru',
+            liteAnim: 'Animasi ringan (Mod prestasi)',
+            liteAnimSub: 'Matikan transition, animasi & bayang berat',
+            devInspect: 'Periksa elemen aktif (Debug)',
+            devInspectSub: 'Papar kotak hijau fokus DOM & laluan JSON',
+            changelog: 'Changelog / Nota keluaran',
+            changelogSub: 'Lihat perubahan terkini dalam aplikasi',
             uaMode: 'Identiti TV (User-Agent)',
             uaModeSub: 'Pilih Tizen Asal jika kualiti 4K/HDR kurang tajam',
             uaCobalt: 'Cobalt',
@@ -2989,6 +3008,12 @@
             spdFast: 'Rápido',
             perfMode: 'Modo rendimiento',
             perfModeSub: 'Intervalo de sondeo para TVs antiguos o nuevos',
+            liteAnim: 'Animaciones ligeras (Rendimiento)',
+            liteAnimSub: 'Desactivar transiciones, animaciones y sombras',
+            devInspect: 'Inspeccionar elemento activo (Debug)',
+            devInspectSub: 'Mostrar foco DOM y rutas JSON en pantalla',
+            changelog: 'Changelog / Notas de versión',
+            changelogSub: 'Ver cambios recientes dentro de la app',
             uaMode: 'Identidad del TV (User-Agent)',
             uaModeSub: 'Cambia a Tizen nativo si 4K/HDR se ve borroso',
             uaCobalt: 'Cobalt',
@@ -3220,6 +3245,12 @@
             spdFast: '速い',
             perfMode: 'パフォーマンスモード',
             perfModeSub: '旧型/新型 TV のポーリング間隔',
+            liteAnim: '軽量アニメーション (パフォーマンス)',
+            liteAnimSub: '重い transition / アニメーション / 影を無効化',
+            devInspect: 'アクティブ要素を検査 (Debug)',
+            devInspectSub: 'DOM フォーカスと JSON キーを緑枠表示',
+            changelog: '更新履歴 (Changelog)',
+            changelogSub: 'アプリ内で最近の変更を確認',
             uaMode: 'TV識別 (User-Agent)',
             uaModeSub: '4K/HDRがぼやける場合はTizen標準に変更',
             uaCobalt: 'Cobalt',
@@ -3451,6 +3482,12 @@
             spdFast: 'سريع',
             perfMode: 'وضع الأداء',
             perfModeSub: 'فترة الفحص لأجهزة TV القديمة مقابل الحديثة',
+            liteAnim: 'رسوم متحركة أخف (الأداء)',
+            liteAnimSub: 'تعطيل الانتقالات والظلال الثقيلة',
+            devInspect: 'فحص العنصر النشط (Debug)',
+            devInspectSub: 'عرض تركيز DOM ومسارات JSON',
+            changelog: 'سجل التغييرات',
+            changelogSub: 'عرض التغييرات الأخيرة داخل التطبيق',
             uaMode: 'هوية التلفاز (User-Agent)',
             uaModeSub: 'اختر Tizen الأصلي إذا بدت دقة 4K/HDR غير واضحة',
             uaCobalt: 'Cobalt',
@@ -3682,6 +3719,12 @@
             spdFast: 'Nhanh',
             perfMode: 'Chế độ hiệu năng',
             perfModeSub: 'Khoảng kiểm tra cho TV cũ / mới',
+            liteAnim: 'Hiệu ứng nhẹ (Hiệu năng)',
+            liteAnimSub: 'Tắt transition, animation & bóng đổ nặng',
+            devInspect: 'Kiểm tra phần tử đang chọn (Debug)',
+            devInspectSub: 'Hiện khung xanh DOM focus & đường dẫn JSON',
+            changelog: 'Nhật ký thay đổi (Changelog)',
+            changelogSub: 'Xem các thay đổi gần đây trong ứng dụng',
             uaMode: 'Định danh TV (User-Agent)',
             uaModeSub: 'Chọn Tizen gốc nếu 4K/HDR trông mờ',
             uaCobalt: 'Cobalt',
@@ -3913,6 +3956,12 @@
             spdFast: 'เร็ว',
             perfMode: 'โหมดประสิทธิภาพ',
             perfModeSub: 'ช่วงตรวจสอบสำหรับทีวีเก่า/ใหม่',
+            liteAnim: 'แอนิเมชันเบา (ประสิทธิภาพ)',
+            liteAnimSub: 'ปิด transition แอนิเมชัน และเงาหนักๆ',
+            devInspect: 'ตรวจสอบองค์ประกอบที่เลือก (Debug)',
+            devInspectSub: 'แสดงกรอบเขียว DOM focus และ JSON path',
+            changelog: 'บันทึกการเปลี่ยนแปลง (Changelog)',
+            changelogSub: 'ดูการอัปเดตล่าสุดภายในแอป',
             uaMode: 'ข้อมูลตัวตนทีวี (User-Agent)',
             uaModeSub: 'เปลี่ยนเป็น Tizen ดั้งเดิมหาก 4K/HDR ดูไม่คม',
             uaCobalt: 'Cobalt',
@@ -4508,6 +4557,7 @@
         miniProgTick();
         window.__ytmodPerfEco = true;
         applyVisualMods();
+    try { updateDevInspectOverlay(); } catch (_) {}
         if (subTimer) {
             clearInterval(subTimer);
             subTimer = null;
@@ -4529,7 +4579,7 @@
 
     /* ---------- v2.5.1 mod helpers ---------- */
 
-    var APP_VERSION = '2.5.5';
+    var APP_VERSION = '2.5.6';
     setTimeout(function () { syncLoaderPref('setUaMode', uaMode()); syncLoaderPref('setLang', lang()); }, 1500);
     var AUDIO_ONLY_KEY = 'ytmod_audio_only';
     var MINI_PROG_KEY = 'ytmod_mini_progress';
@@ -4556,6 +4606,8 @@
     };
     var MENU_BG_KEY = 'ytmod_menu_bg';
     var FADE_KEY = 'ytmod_fade_fx';
+    var LITE_ANIM_KEY = 'ytmod_lite_anim';
+    var DEV_INSPECT_KEY = 'ytmod_dev_inspect';
     var HIDE_SHOP_KEY = 'ytmod_hide_shop';
     var MEM_CLEAN_KEY = 'ytmod_mem_clean';
     var MENU_BG_MODES = ['glass', 'solid', 'opaque'];
@@ -4605,6 +4657,86 @@
     }
     function fadeFxEnabled() { return storageGet(FADE_KEY) !== '0'; }
     function setFadeFxEnabled(v) { storageSet(FADE_KEY, v ? '1' : '0'); applyVisualMods(); }
+    function liteAnimEnabled() { return storageGet(LITE_ANIM_KEY) === '1'; }
+    function setLiteAnimEnabled(v) { storageSet(LITE_ANIM_KEY, v ? '1' : '0'); applyVisualMods(); }
+    function devInspectEnabled() { return storageGet(DEV_INSPECT_KEY) === '1'; }
+    function setDevInspectEnabled(v) {
+        storageSet(DEV_INSPECT_KEY, v ? '1' : '0');
+        updateDevInspectOverlay();
+    }
+    var __ytmodDevHits = [];
+    var __ytmodDevSeen = {};
+    var __ytmodDevTimer = null;
+    var __ytmodDevRe = /(belanja|shopping|storefront|super thanks|super chat|super_thanks|shopping_bag|local_mall|timely_action_type_|comment)/i;
+    function devInspectPush(line) {
+        if (!devInspectEnabled()) return;
+        if (__ytmodDevSeen[line]) return;
+        __ytmodDevSeen[line] = 1;
+        __ytmodDevHits.push(line);
+        if (__ytmodDevHits.length > 8) __ytmodDevHits.shift();
+        renderDevInspectBox();
+    }
+    function devInspectScan(node, path, depth) {
+        if (!devInspectEnabled() || !node || typeof node !== 'object' || depth > 12) return;
+        var keys = [];
+        try { keys = Object.keys(node); } catch (_) { return; }
+        for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            if (k === 'streamingData' || k === 'formats' || k === 'adaptiveFormats' || k === 'captions' || k === 'storyboards' || k === 'thumbnails' || k === 'trackingParams' || k === 'responseContext' || k === 'microformat') continue;
+            var v = node[k];
+            if (typeof v === 'string') {
+                if (v.length <= 64 && __ytmodDevRe.test(v)) {
+                    devInspectPush('J ' + path + '.' + k + '="' + v + '"');
+                    if (__ytmodDevHits.length >= 8) return;
+                }
+            } else if (v && typeof v === 'object') {
+                if (Array.isArray(v)) {
+                    for (var j = 0; j < v.length && j < 24; j++) {
+                        devInspectScan(v[j], path + '.' + k + '[' + j + ']', depth + 1);
+                    }
+                } else {
+                    devInspectScan(v, path + '.' + k, depth + 1);
+                }
+            }
+        }
+    }
+    function renderDevInspectBox() {
+        var id = 'ytmod-dev-inspect';
+        var box = document.getElementById(id);
+        if (!devInspectEnabled()) {
+            if (box && box.parentNode) box.parentNode.removeChild(box);
+            return;
+        }
+        if (!box) {
+            box = document.createElement('div');
+            box.id = id;
+            box.style.cssText = 'position:fixed;top:12px;left:12px;z-index:2147483646;max-width:74vw;background:rgba(0,0,0,0.88);color:#4ade80;font:11.5px/1.35 monospace;padding:8px 10px;border:1px solid #4ade80;border-radius:6px;pointer-events:none;white-space:pre-wrap;word-break:break-all;';
+            (document.body || document.documentElement).appendChild(box);
+        }
+        var active = document.activeElement;
+        var aLine = 'FOCUS: -';
+        if (active && active.tagName) {
+            var lbl = active.getAttribute ? (active.getAttribute('aria-label') || '') : '';
+            var cls = String(active.className || '').slice(0, 40);
+            var aid = active.id ? ('#' + active.id) : '';
+            aLine = 'FOCUS: <' + active.tagName.toLowerCase() + aid + '> aria="' + lbl + '" cls="' + cls + '"';
+        }
+        var lines = ['[DEV INSPECT v' + APP_VERSION + ']', aLine];
+        for (var i = 0; i < __ytmodDevHits.length; i++) lines.push(__ytmodDevHits[i]);
+        box.textContent = lines.join('\n');
+    }
+    function updateDevInspectOverlay() {
+        if (devInspectEnabled()) {
+            renderDevInspectBox();
+            if (!__ytmodDevTimer) {
+                __ytmodDevTimer = setInterval(renderDevInspectBox, 1200);
+            }
+        } else {
+            if (__ytmodDevTimer) { clearInterval(__ytmodDevTimer); __ytmodDevTimer = null; }
+            var box = document.getElementById('ytmod-dev-inspect');
+            if (box && box.parentNode) box.parentNode.removeChild(box);
+        }
+    }
     function hideShopEnabled() { return storageGet(HIDE_SHOP_KEY) !== '0'; }
     function setHideShopEnabled(v) { storageSet(HIDE_SHOP_KEY, v ? '1' : '0'); applyVisualMods(); }
     /* --- 2.6 features: CSS-only switches + remote seek --- */
@@ -4863,8 +4995,14 @@
                 css += '#' + MENU_ID + ' .mval,#' + MENU_ID + ' .mval-pill{font-size:14.5px;}';
                 css += '#' + MENU_ID + ' .m-hint{font-size:12px;}';
             }
+            if (liteAnimEnabled()) {
+                css += '#' + MENU_ID + ' .m-shell,#' + MENU_ID + ' .m-shell .mcard,#' + MENU_ID + ' .m-shell .mtab,#' + MENU_ID + ' .m-shell .msw,#' + MENU_ID + ' .m-shell .mknob,#' + MENU_ID + ' .m-shell .m-notch-txt,ytlr-tile-renderer,ytlr-guide-entry-renderer,ytlr-shelf-renderer{-webkit-transition:none!important;transition:none!important;-webkit-animation:none!important;animation:none!important;box-shadow:none!important;}';
+                css += '#' + MENU_ID + ' .m-shell{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}';
+                css += '#' + MENU_ID + '#' + MENU_ID + ' .m-shell .m-notch{justify-content:center!important;}';
+                css += '#' + MENU_ID + '#' + MENU_ID + ' .m-shell .m-notch-txt{padding-left:0!important;padding-right:0!important;text-align:center!important;-webkit-transform:none!important;transform:none!important;}';
+            }
             if (hideShopEnabled()) {
-                css += 'ytlr-shopping-overlay-renderer,ytlr-shopping-panel-renderer,ytlr-shopping-product-carousel-renderer,ytlr-shopping-timely-shelf-renderer,ytlr-product-card-renderer,ytlr-product-list-renderer,ytlr-product-tag-renderer,ytlr-merch-shelf-renderer,ytlr-merchandise-shelf-renderer,ytlr-featured-product-banner-renderer,ytlr-in-video-product-renderer,ytlr-paid-content-overlay-renderer,ytlr-qr-code-renderer,ytlr-ad-qr-code-renderer,ytlr-companion-ad-renderer,ytlr-ad-companion-renderer,ytlr-engagement-panel-section-list-renderer[target-id*="shopping"],ytlr-engagement-panel-section-list-renderer[target-id*="product"],ytlr-engagement-panel-section-list-renderer[target-id*="ads"],[data-type="shopping"],[data-type="product"],[data-testid*="shopping"],[data-testid*="product"],[data-testid*="qr-ad"]{display:none!important;}';
+                css += 'ytlr-shopping-overlay-renderer,ytlr-shopping-panel-renderer,ytlr-shopping-product-carousel-renderer,ytlr-shopping-timely-shelf-renderer,ytlr-product-card-renderer,ytlr-product-list-renderer,ytlr-product-tag-renderer,ytlr-merch-shelf-renderer,ytlr-merchandise-shelf-renderer,ytlr-featured-product-banner-renderer,ytlr-in-video-product-renderer,ytlr-paid-content-overlay-renderer,ytlr-qr-code-renderer,ytlr-ad-qr-code-renderer,ytlr-companion-ad-renderer,ytlr-ad-companion-renderer,ytlr-engagement-panel-section-list-renderer[target-id*="shopping" i],ytlr-engagement-panel-section-list-renderer[target-id*="product" i],ytlr-engagement-panel-section-list-renderer[target-id*="merch" i],ytlr-engagement-panel-section-list-renderer[target-id*="ads" i],[data-type="shopping"],[data-type="product"],[data-testid*="shopping" i],[data-testid*="product" i],[data-testid*="qr-ad" i],[aria-label*="Shopping" i],[aria-label*="Belanja" i],[aria-label*="View products" i],[aria-label*="Lihat produk" i],[aria-label*="Produk" i]{display:none!important;visibility:hidden!important;pointer-events:none!important;}';
             }
             var acc = ACCENT_HEX[menuAccent()] || '#ff2e2e';
             var knobClr = (acc === '#f4f4f6') ? '#111214' : '#ffffff';
@@ -4882,13 +5020,13 @@
                 css += 'ytlr-branding-watermark-renderer,.branding-img,.ytp-watermark,.iv-branding{display:none!important;}';
             }
             if (hideSuperEnabled()) {
-                css += 'ytlr-live-chat-renderer ytlr-paid-message-renderer,ytlr-button-renderer[data-action-type*="THANKS"],[aria-label*="Super Thanks"],[aria-label*="Super Chat"],[aria-label*="Gift"],ytlr-super-chat-ticker-renderer{display:none!important;}';
+                css += 'ytlr-live-chat-renderer ytlr-paid-message-renderer,ytlr-button-renderer[data-action-type*="THANKS" i],ytlr-button-renderer[data-action-type*="GIFT" i],ytlr-button-renderer[data-action-type*="PDG" i],[aria-label*="Super Thanks" i],[aria-label*="Super Chat" i],[aria-label*="Send thanks" i],[aria-label*="Kirim thanks" i],[aria-label*="Gift" i],[aria-label*="Hadiah" i],ytlr-super-chat-ticker-renderer{display:none!important;visibility:hidden!important;pointer-events:none!important;}';
             }
             if (hideEndsEnabled()) {
                 css += 'ytlr-endscreen-renderer,.ytp-endscreen-content,.ytp-ce-element,.ytp-endscreen-subscribe,.ytlr-autoplay-renderer,ytlr-endscreen-video-wall-renderer{display:none!important;}';
             }
             if (hideCommentsEnabled()) {
-                css += 'ytlr-comments-entry-point-header-renderer,ytlr-comment-simplebox-renderer,ytlr-comment-renderer,ytlr-comments-section-renderer,#comments,.ytp-ce-covering-overlay[data-type="comment"]{display:none!important;}';
+                css += 'ytlr-comments-entry-point-header-renderer,ytlr-comment-simplebox-renderer,ytlr-comment-renderer,ytlr-comments-section-renderer,#comments,.ytp-ce-covering-overlay[data-type="comment"],ytlr-engagement-panel-section-list-renderer[target-id*="comment" i],[aria-label="Comments" i],[aria-label="Comment" i],[aria-label="Komentar" i],[aria-label*="Show comments" i],[aria-label*="Tampilkan komentar" i],[aria-label*="Lihat komentar" i]{display:none!important;visibility:hidden!important;pointer-events:none!important;}';
             }
             if (pillarboxEnabled()) {
                 css += 'video{object-fit:contain!important;background:#000!important;}';
@@ -5082,6 +5220,8 @@
             rows.push({ label: lang() === 'id' ? 'Log terakhir' : 'Last log', sub: __ytmodLogs.length ? __ytmodLogs[__ytmodLogs.length - 1] : '-', kind: 'info' });
         } else if (id === 'system') {
             rows.push({ label: t('perfMode'), sub: t('perfModeSub'), value: perfModeLabel(), kind: 'value', change: cyclePerfMode });
+            rows.push({ label: t('liteAnim'), sub: t('liteAnimSub'), on: liteAnimEnabled(), kind: 'toggle', change: function () { setLiteAnimEnabled(!liteAnimEnabled()); } });
+            rows.push({ label: t('devInspect'), sub: t('devInspectSub'), on: devInspectEnabled(), kind: 'toggle', change: function () { setDevInspectEnabled(!devInspectEnabled()); } });
             rows.push({ label: t('uaMode'), sub: t('uaModeSub'), value: uaModeLabel(), kind: 'value', change: cycleUaMode });
             rows.push({ label: t('memClean'), sub: t('memCleanSub'), on: memCleanEnabled(), kind: 'toggle', change: function () { setMemCleanEnabled(!memCleanEnabled()); } });
             var resetArmed = Date.now() < resetConfirmUntil;
@@ -5112,11 +5252,12 @@
             rows.push({ label: t('memCleanRun'), sub: t('memCleanRunSub'), value: '\u25b8', kind: 'action', change: function () { runMemoryClean(true); } });
         } else if (id === 'about') {
             var ad = shortsDiagInfo();
-            rows.push({ label: 'YouTube Mod Rust', sub: 'by: ar_sep', value: 'v' + APP_VERSION, kind: 'info' });
             rows.push({ label: t('checkUpdate'), sub: t('checkUpdateSub'), value: 'v' + APP_VERSION, kind: 'action', change: checkForUpdates });
+            rows.push({ label: t('changelog'), sub: t('changelogSub'), value: 'OPEN', kind: 'action', change: showChangelog });
+            rows.push({ label: t('coffee'), sub: t('coffeeSub'), value: 'QR', kind: 'action', change: function () { showBmcQr(); } });
+            rows.push({ label: 'YouTube Mod Rust', sub: 'by: ar_sep', value: 'v' + APP_VERSION, kind: 'info' });
             rows.push({ label: t('uaMode'), sub: uaModeLabel(), value: uaMode(), kind: 'info' });
             rows.push({ label: lang() === 'id' ? 'Klien YouTube' : 'YouTube Client', sub: (ad.clientName || '-') + ' ' + (ad.clientVersion || ''), value: ad.hl + '/' + ad.gl, kind: 'info' });
-            rows.push({ label: t('coffee'), sub: t('coffeeSub'), value: 'QR', kind: 'action', change: function () { showBmcQr(); } });
         } else if (id === 'bug') {
             var bm = bugReportMeta();
             rows.push({ label: lang() === 'id' ? 'Info Sistem' : 'System Info', sub: bm.ytClient + ' · ' + bm.uaMode + ' · Tizen ' + bm.tizen, value: bm.modVersion, kind: 'info' });
@@ -5241,6 +5382,89 @@
             hlgl: (sd.hl || '-') + '/' + (sd.gl || '-'),
             logs: logs
         };
+    }
+    var CHANGELOG_OVERLAY_ID = 'ytmod-changelog-overlay';
+    function closeChangelog() {
+        var el = document.getElementById(CHANGELOG_OVERLAY_ID);
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+    function changelogOpen() {
+        return !!document.getElementById(CHANGELOG_OVERLAY_ID);
+    }
+    function showChangelog() {
+        closeChangelog();
+        var isId = lang() === 'id';
+        var ov = document.createElement('div');
+        ov.id = CHANGELOG_OVERLAY_ID;
+        ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;' +
+            'display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.78);' +
+            'font-family:SamsungOne,Roboto,Arial,Helvetica,sans-serif;';
+        ov.addEventListener('click', function (e) {
+            if (e && e.target === ov) closeChangelog();
+        });
+        var card = document.createElement('div');
+        card.setAttribute('dir', lang() === 'ar' ? 'rtl' : 'ltr');
+        card.style.cssText = 'display:flex;flex-direction:column;background:rgba(18,22,32,0.97);' +
+            'border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:20px 24px;' +
+            'width:520px;max-width:92vw;max-height:84vh;color:#fff;box-sizing:border-box;';
+        var head = document.createElement('div');
+        head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;';
+        var ttl = document.createElement('div');
+        ttl.textContent = t('changelog') + ' • v' + APP_VERSION;
+        ttl.style.cssText = 'font-size:19px;font-weight:700;';
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.textContent = (isId ? 'Tutup' : 'Close') + ' (✕)';
+        closeBtn.style.cssText = 'background:#334155;color:#fff;border:0;border-radius:10px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;';
+        closeBtn.addEventListener('click', closeChangelog);
+        head.appendChild(ttl);
+        head.appendChild(closeBtn);
+        var body = document.createElement('div');
+        body.style.cssText = 'overflow-y:auto;max-height:60vh;font-size:13px;line-height:1.5;color:#e2e8f0;padding-right:6px;';
+        var entries = isId ? [
+            ['v2.5.6', [
+                'Shorts OFF di Cobalt & Samsung Cobalt 25: hapus gap kosong & rak Shorts di Beranda.',
+                'Sembunyikan Belanja / Produk, Super Thanks / Gift & Komentar langsung di level JSON (timelyActionRenderer & identifier.tag).',
+                'Animasi ringan (Mode performa) di tab Sistem: matikan transition, animasi & box-shadow berat.',
+                'Changelog ringkas langsung di dalam aplikasi (tab Tentang).',
+                'Inspek elemen aktif (Debug hijau mini) di tab Sistem untuk bantu lapor bug.'
+            ]],
+            ['v2.5.5', [
+                'Preset identitas Samsung Cobalt 25 & perbaikan UA Native Tizen.',
+                'Anti-pause "Masih menonton?" (stripYouThere) & watchdog remote.',
+                'Tab Bug Report & Saran dengan QR GitHub & Telegram @Bian_Sep.'
+            ]]
+        ] : [
+            ['v2.5.6', [
+                'Shorts OFF on Cobalt & Samsung Cobalt 25: removes sidebar gap & Home Shorts shelf.',
+                'Shopping / Products, Super Thanks / Gift & Comments removed directly at JSON layer (timelyActionRenderer & identifier.tag).',
+                'Lighter animations (Performance mode) in System tab: disables heavy transitions, animations & box-shadows.',
+                'Built-in compact Changelog modal in the About tab.',
+                'Active element inspector (mini green debug box) in System tab for contributors.'
+            ]],
+            ['v2.5.5', [
+                'Samsung Cobalt 25 TV identity preset & Native Tizen UA fix.',
+                'Anti-idle "Are you still watching?" stripper & remote watchdog.',
+                'Bug Report & Ideas tab with GitHub & Telegram @Bian_Sep QR codes.'
+            ]]
+        ];
+        for (var i = 0; i < entries.length; i++) {
+            var h = document.createElement('div');
+            h.textContent = entries[i][0];
+            h.style.cssText = 'font-size:15px;font-weight:700;color:#93c5fd;margin:' + (i ? '12px' : '0') + ' 0 4px;';
+            body.appendChild(h);
+            var items = entries[i][1];
+            for (var j = 0; j < items.length; j++) {
+                var li = document.createElement('div');
+                li.textContent = '• ' + items[j];
+                li.style.cssText = 'margin:2px 0 2px 6px;';
+                body.appendChild(li);
+            }
+        }
+        card.appendChild(head);
+        card.appendChild(body);
+        ov.appendChild(card);
+        (document.body || document.documentElement).appendChild(ov);
     }
     function showBugReport() {
         closeBugReport();
@@ -5849,7 +6073,15 @@
         } catch (_) {}
     }
 
+
     window.addEventListener('keydown', function (evt) {
+        if (changelogOpen()) {
+            if (evt.keyCode === KEY_BACK || evt.keyCode === KEY_ESC || evt.keyCode === KEY_ENTER) {
+                closeChangelog();
+                consume(evt);
+                return;
+            }
+        }
         if (evt.__ytmodSynthetic) return;
         var code = evt.keyCode;
         if (bmcOpen()) {
@@ -6033,19 +6265,97 @@
             if (obj.contentType === 'TILE_CONTENT_TYPE_AD') return true;
             return false;
         }
+        function shortsTextVal(v) {
+            if (!v) return '';
+            if (typeof v === 'string') return v;
+            if (typeof v.simpleText === 'string') return v.simpleText;
+            if (typeof v.content === 'string') return v.content;
+            if (Array.isArray(v.runs) && v.runs[0] && typeof v.runs[0].text === 'string') {
+                var out = '';
+                for (var ri = 0; ri < v.runs.length; ri++) {
+                    if (v.runs[ri] && typeof v.runs[ri].text === 'string') out += v.runs[ri].text;
+                }
+                return out;
+            }
+            return '';
+        }
+        function isShortsLabel(v) {
+            var s = shortsTextVal(v).replace(/^\s+|\s+$/g, '').toLowerCase();
+            return s === 'shorts';
+        }
+        function isShortsIcon(ic) {
+            if (!ic || typeof ic !== 'object') return false;
+            var it = ic.iconType;
+            return typeof it === 'string' && it.toUpperCase().indexOf('SHORTS') >= 0;
+        }
+        function isShortsEndpoint(ep) {
+            if (!ep || typeof ep !== 'object') return false;
+            if (ep.reelWatchEndpoint || ep.shortsWatchEndpoint) return true;
+            var be = ep.browseEndpoint;
+            if (be && be.browseId === 'FEshorts') return true;
+            var wcm = ep.commandMetadata && ep.commandMetadata.webCommandMetadata;
+            if (wcm && typeof wcm.url === 'string' && wcm.url.indexOf('/shorts') === 0) return true;
+            return false;
+        }
+        function isShortsTile(obj) {
+            if (!obj || typeof obj !== 'object') return false;
+            if (obj.reelItemRenderer || obj.shortsLockupViewModel || obj.reelShelfRenderer || obj.shortsShelfRenderer) return true;
+            var tr = obj.tileRenderer;
+            if (tr) {
+                if (tr.contentType === 'TILE_CONTENT_TYPE_SHORTS') return true;
+                if (typeof tr.style === 'string' && tr.style.toUpperCase().indexOf('SHORTS') >= 0) return true;
+                if (isShortsEndpoint(tr.onSelectCommand) || isShortsEndpoint(tr.navigationEndpoint)) return true;
+            }
+            var vr = obj.videoRenderer || obj.gridVideoRenderer;
+            if (vr && isShortsEndpoint(vr.navigationEndpoint)) return true;
+            return false;
+        }
         function isShortsObject(obj) {
             if (!obj || typeof obj !== 'object') return false;
             if (obj.reelShelfRenderer || obj.shortsLockupViewModel || obj.reelItemRenderer || obj.shortsShelfRenderer) return true;
+            if (obj.browseId === 'FEshorts' || obj.guideEntryId === 'FEshorts' || obj.pivotIdentifier === 'FEshorts') return true;
+            if (obj.contentType === 'TILE_CONTENT_TYPE_SHORTS') return true;
             var pb = obj.pivotBarItemRenderer;
-            if (pb && (pb.pivotIdentifier === 'FEshorts' || (pb.navigationEndpoint && pb.navigationEndpoint.browseEndpoint && pb.navigationEndpoint.browseEndpoint.browseId === 'FEshorts'))) return true;
-            var ge = obj.guideEntryRenderer;
-            if (ge) {
-                var bid = ge.navigationEndpoint && ge.navigationEndpoint.browseEndpoint && ge.navigationEndpoint.browseEndpoint.browseId;
-                var eid = ge.entryData && ge.entryData.guideEntryData && ge.entryData.guideEntryData.guideEntryId;
-                var txt = ge.formattedTitle && (ge.formattedTitle.simpleText || (ge.formattedTitle.runs && ge.formattedTitle.runs[0] && ge.formattedTitle.runs[0].text)) || '';
-                if (bid === 'FEshorts' || eid === 'FEshorts' || String(txt).toLowerCase() === 'shorts') return true;
+            if (pb) {
+                if (pb.pivotIdentifier === 'FEshorts') return true;
+                if (isShortsEndpoint(pb.navigationEndpoint) || isShortsEndpoint(pb.onSelectCommand)) return true;
+                if (isShortsLabel(pb.title) || isShortsIcon(pb.icon)) return true;
             }
-            if (obj.browseId === 'FEshorts' || obj.guideEntryId === 'FEshorts') return true;
+            var ge = obj.guideEntryRenderer || obj.ytlrGuideEntryRenderer;
+            if (ge) {
+                var eid = ge.guideEntryId || (ge.entryData && ge.entryData.guideEntryData && ge.entryData.guideEntryData.guideEntryId);
+                if (eid === 'FEshorts' || ge.pivotIdentifier === 'FEshorts') return true;
+                if (isShortsEndpoint(ge.navigationEndpoint) || isShortsEndpoint(ge.onSelectCommand) || isShortsEndpoint(ge.serviceEndpoint)) return true;
+                if (isShortsLabel(ge.formattedTitle) || isShortsLabel(ge.title) || isShortsIcon(ge.icon)) return true;
+                if (ge.accessibility && ge.accessibility.accessibilityData && isShortsLabel(ge.accessibility.accessibilityData.label)) return true;
+            }
+            if (isShortsTile(obj)) return true;
+            var sr = obj.shelfRenderer;
+            if (sr) {
+                if (typeof sr.tvhtml5ShelfRendererType === 'string' && sr.tvhtml5ShelfRendererType.toUpperCase().indexOf('SHORTS') >= 0) return true;
+                if (isShortsLabel(sr.title) || isShortsIcon(sr.icon) || isShortsEndpoint(sr.endpoint)) return true;
+                var shr = sr.headerRenderer && sr.headerRenderer.shelfHeaderRenderer;
+                if (shr) {
+                    if (isShortsLabel(shr.title) || isShortsIcon(shr.icon)) return true;
+                    if (shr.avatarLockup && shr.avatarLockup.avatarLockupRenderer && isShortsLabel(shr.avatarLockup.avatarLockupRenderer.title)) return true;
+                }
+                var sc = sr.content;
+                var sItems = sc && ((sc.horizontalListRenderer && sc.horizontalListRenderer.items) || (sc.gridRenderer && sc.gridRenderer.items) || sc.items);
+                if (Array.isArray(sItems) && sItems.length > 0) {
+                    var checkN = sItems.length < 3 ? sItems.length : 3;
+                    var shortsCnt = 0;
+                    for (var si = 0; si < checkN; si++) {
+                        if (isShortsTile(sItems[si])) shortsCnt++;
+                    }
+                    if (shortsCnt === checkN) return true;
+                }
+            }
+            var rsr = obj.richSectionRenderer && obj.richSectionRenderer.content;
+            if (rsr && (rsr.reelShelfRenderer || rsr.shortsShelfRenderer || rsr.richShelfRenderer)) {
+                if (rsr.reelShelfRenderer || rsr.shortsShelfRenderer) return true;
+                if (rsr.richShelfRenderer && (isShortsLabel(rsr.richShelfRenderer.title) || isShortsIcon(rsr.richShelfRenderer.icon))) return true;
+            }
+            if (obj.isShorts === true) return true;
             return false;
         }
         /* Whitelist pass: after the targeted strip, delete any key that is
@@ -6054,6 +6364,181 @@
          * categories are named that way, and a video's paid-promotion flag is
          * real content, not an ad slot. Arrays/objects only, so scalar flags
          * like `isAd` (handled by isAdObject) are not blanked. */
+        function btnTextVal(v) {
+            if (!v) return '';
+            if (typeof v === 'string') return v;
+            if (typeof v.simpleText === 'string') return v.simpleText;
+            if (typeof v.content === 'string') return v.content;
+            if (typeof v.label === 'string') return v.label;
+            if (Array.isArray(v.runs) && v.runs.length) {
+                var o = '';
+                for (var bi = 0; bi < v.runs.length; bi++) {
+                    if (v.runs[bi] && typeof v.runs[bi].text === 'string') o += v.runs[bi].text;
+                }
+                return o;
+            }
+            return '';
+        }
+        function collectBtnMeta(obj) {
+            var b = obj.buttonRenderer || obj.toggleButtonRenderer || obj.buttonViewModel ||
+                    obj.menuServiceItemRenderer || obj.menuNavigationItemRenderer || obj.ytlrButtonRenderer ||
+                    obj.slimMetadataButtonRenderer || obj.slimMetadataToggleButtonRenderer ||
+                    (obj.menuFlexibleItemRenderer && obj.menuFlexibleItemRenderer.topLevelButton && (obj.menuFlexibleItemRenderer.topLevelButton.buttonRenderer || obj.menuFlexibleItemRenderer.topLevelButton.toggleButtonRenderer || obj.menuFlexibleItemRenderer.topLevelButton)) ||
+                    obj;
+            var ic = (b.icon && b.icon.iconType) || (b.defaultIcon && b.defaultIcon.iconType) ||
+                     (obj.icon && obj.icon.iconType) || (b.iconName) || (obj.iconName) || '';
+            var rawLabels = [
+                btnTextVal(b.text),
+                btnTextVal(b.label),
+                btnTextVal(b.caption),
+                btnTextVal(b.title),
+                btnTextVal(b.tooltip),
+                btnTextVal(b.defaultText),
+                btnTextVal(b.defaultTooltip),
+                btnTextVal(b.hint && b.hint.hintRenderer && b.hint.hintRenderer.content && b.hint.hintRenderer.content.bubbleHintRenderer && b.hint.hintRenderer.content.bubbleHintRenderer.text),
+                btnTextVal(b.accessibilityText),
+                btnTextVal(b.a11yText),
+                btnTextVal(b.ariaLabel),
+                btnTextVal(b.accessibility && b.accessibility.label),
+                btnTextVal(b.accessibilityData && b.accessibilityData.accessibilityData && b.accessibilityData.accessibilityData.label),
+                btnTextVal(b.accessibilityData && b.accessibilityData.label),
+                btnTextVal(obj.accessibilityData && obj.accessibilityData.accessibilityData && obj.accessibilityData.accessibilityData.label),
+                btnTextVal(obj.accessibility && obj.accessibility.label),
+                btnTextVal(obj.label),
+                btnTextVal(obj.tooltip),
+                btnTextVal(obj.title),
+                btnTextVal(obj.text)
+            ];
+            var labels = [];
+            for (var li = 0; li < rawLabels.length; li++) {
+                var lv = String(rawLabels[li] || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+                if (lv) labels.push(lv);
+            }
+            var cmd = b.command || b.navigationEndpoint || b.serviceEndpoint || b.onSelectCommand ||
+                      b.defaultServiceEndpoint || b.onTap || obj.command || obj.navigationEndpoint || obj.onSelectCommand || null;
+            var pid = '';
+            if (cmd && typeof cmd === 'object') {
+                var sepe = cmd.showEngagementPanelEndpoint || (cmd.innertubeCommand && cmd.innertubeCommand.showEngagementPanelEndpoint);
+                if (sepe) {
+                    var sepeId = sepe.panelIdentifier || sepe.identifier;
+                    if (sepeId && typeof sepeId === 'object') {
+                        pid += ' ' + String(sepeId.tag || '') + ' ' + String(sepeId.surface || '');
+                    } else if (sepeId) {
+                        pid += ' ' + String(sepeId);
+                    }
+                }
+                if (cmd.shoppingEndpoint || cmd.openShoppingPanelCommand || cmd.showShoppingPanelCommand) pid += ' shopping';
+                if (cmd.browseEndpoint && cmd.browseEndpoint.browseId === 'FEstorefront') pid += ' storefront';
+                var uep = cmd.commandMetadata && cmd.commandMetadata.webCommandMetadata && cmd.commandMetadata.webCommandMetadata.url;
+                if (uep) pid += ' ' + String(uep);
+                var ep = cmd.commandExecutorCommand && cmd.commandExecutorCommand.commands;
+                if (Array.isArray(ep)) {
+                    for (var ci = 0; ci < ep.length; ci++) {
+                        var sub = ep[ci] && ep[ci].showEngagementPanelEndpoint;
+                        if (sub) {
+                            var subId = sub.panelIdentifier || sub.identifier;
+                            if (subId && typeof subId === 'object') {
+                                pid += ' ' + String(subId.tag || '') + ' ' + String(subId.surface || '');
+                            } else if (subId) {
+                                pid += ' ' + String(subId);
+                            }
+                        }
+                    }
+                }
+            }
+            var tid = String(b.targetId || obj.targetId || b.actionType || obj.actionType || b.type || obj.type || '').toLowerCase();
+            return { icon: String(ic).toUpperCase(), labels: labels, panel: pid.toLowerCase(), target: tid };
+        }
+        function anyLabelMatches(labels, re) {
+            for (var i = 0; i < labels.length; i++) {
+                if (re.test(labels[i])) return true;
+            }
+            return false;
+        }
+        var SHOP_ICON_RE = /SHOPPING|STOREFRONT|MERCH|PRODUCT_TAG|LOCAL_MALL|SHOP_BAG|SHOPPING_BAG|COMMERCE/;
+        var SHOP_PANEL_RE = /shopping|product|merch|storefront|commerce|belanja/;
+        var SHOP_LABEL_RE = /^(shopping|belanja|view products?|lihat produk|products?|produk|store|toko|merch)$|\b(view products?|lihat produk|products? in this video|produk di video|shopping bag|tas belanja|belanja produk|belanja di video)\b/i;
+        function isShoppingObject(obj) {
+            if (!obj || typeof obj !== 'object') return false;
+            if (obj.timelyActionRenderer) {
+                var taType = String(obj.timelyActionRenderer.type || '').toUpperCase();
+                if (taType.indexOf('SHOPPING') >= 0 || taType.indexOf('PRODUCT') >= 0 || taType.indexOf('MERCH') >= 0) return true;
+                var taBtns = obj.timelyActionRenderer.actionButtons;
+                if (Array.isArray(taBtns)) {
+                    for (var tai = 0; tai < taBtns.length; tai++) {
+                        if (isShoppingObject(taBtns[tai])) return true;
+                    }
+                }
+            }
+            if (obj.tileRenderer && obj.tileRenderer.contentId === 'FEstorefront') return true;
+            if (obj.commentRenderer || obj.commentThreadRenderer || obj.videoRenderer || obj.gridVideoRenderer ||
+                obj.compactVideoRenderer || obj.playlistVideoRenderer || obj.tileRenderer || obj.shelfRenderer) return false;
+            if (obj.shoppingOverlayRenderer || obj.featuredProductBannerRenderer || obj.productListRenderer ||
+                obj.merchandiseShelfRenderer || obj.merchShelfRenderer || obj.shoppingTimelyShelfRenderer ||
+                obj.shoppingPanelRenderer || obj.shoppingProductCarouselRenderer || obj.inVideoProductRenderer ||
+                obj.productCardRenderer || obj.productTagRenderer || obj.qrCodeRenderer || obj.adQrCodeRenderer) return true;
+            var m = collectBtnMeta(obj);
+            if (m.icon && SHOP_ICON_RE.test(m.icon)) return true;
+            if (m.panel && SHOP_PANEL_RE.test(m.panel)) return true;
+            if (m.target && SHOP_PANEL_RE.test(m.target)) return true;
+            if (anyLabelMatches(m.labels, SHOP_LABEL_RE)) return true;
+            return false;
+        }
+        var SUPER_ICON_RE = /SUPER_THANKS|SUPER_CHAT|MONEY_HEART|VOLUNTEER_ACTIVISM|HEART_PLUS|GIFT|THANKS|PDG/;
+        var SUPER_PANEL_RE = /super.?thanks|super.?chat|thanks|gift|pdg|live.?chat.?paid|sponsorships.?gift/;
+        var SUPER_LABEL_RE = /^(super thanks|super chat|super sticker|thanks|gift|hadiah)$|\b(super thanks|super chat|super sticker|send thanks|kirim thanks|send a gift|kirim hadiah)\b/i;
+        function isSuperThanksObject(obj) {
+            if (!obj || typeof obj !== 'object') return false;
+            if (obj.timelyActionRenderer) {
+                var tasType = String(obj.timelyActionRenderer.type || '').toUpperCase();
+                if (tasType.indexOf('THANKS') >= 0 || tasType.indexOf('SUPER') >= 0 || tasType.indexOf('GIFT') >= 0 || tasType.indexOf('PDG') >= 0) return true;
+                var tasBtns = obj.timelyActionRenderer.actionButtons;
+                if (Array.isArray(tasBtns)) {
+                    for (var tasi = 0; tasi < tasBtns.length; tasi++) {
+                        if (isSuperThanksObject(tasBtns[tasi])) return true;
+                    }
+                }
+            }
+            if (obj.commentRenderer || obj.commentThreadRenderer || obj.videoRenderer || obj.gridVideoRenderer ||
+                obj.compactVideoRenderer || obj.playlistVideoRenderer || obj.tileRenderer || obj.shelfRenderer) return false;
+            if (obj.superThanksRenderer || obj.superChatTickerRenderer || obj.paidMessageRenderer ||
+                obj.liveChatPaidMessageRenderer || obj.liveChatPaidStickerRenderer ||
+                obj.liveChatSponsorshipsGiftPurchaseAnnouncementRenderer || obj.giftPurchaseRenderer ||
+                obj.superThanksButtonRenderer || obj.pdgCommentChipRenderer) return true;
+            var m = collectBtnMeta(obj);
+            if (m.icon && SUPER_ICON_RE.test(m.icon)) return true;
+            if (m.panel && SUPER_PANEL_RE.test(m.panel)) return true;
+            if (m.target && SUPER_PANEL_RE.test(m.target)) return true;
+            if (anyLabelMatches(m.labels, SUPER_LABEL_RE)) return true;
+            return false;
+        }
+        var CMT_ICON_RE = /COMMENT/;
+        var CMT_PANEL_RE = /comment/;
+        var CMT_LABEL_RE = /^(comments?|komentar|show comments?|tampilkan komentar|lihat komentar)$/i;
+        function isCommentObject(obj) {
+            if (!obj || typeof obj !== 'object') return false;
+            if (obj.commentsEntryPointHeaderRenderer || obj.commentSimpleboxRenderer ||
+                obj.commentsSectionRenderer || obj.commentThreadRenderer || obj.commentRenderer ||
+                obj.commentsHeaderRenderer) return true;
+            if (obj.timelyActionRenderer) {
+                var tacType = String(obj.timelyActionRenderer.type || '').toUpperCase();
+                if (tacType.indexOf('COMMENT') >= 0) return true;
+                var tacBtns = obj.timelyActionRenderer.actionButtons;
+                if (Array.isArray(tacBtns)) {
+                    for (var taci = 0; taci < tacBtns.length; taci++) {
+                        if (isCommentObject(tacBtns[taci])) return true;
+                    }
+                }
+            }
+            if (obj.videoRenderer || obj.gridVideoRenderer || obj.compactVideoRenderer ||
+                obj.playlistVideoRenderer || obj.tileRenderer || obj.shelfRenderer) return false;
+            var m = collectBtnMeta(obj);
+            if (m.icon && CMT_ICON_RE.test(m.icon)) return true;
+            if (m.panel && CMT_PANEL_RE.test(m.panel)) return true;
+            if (m.target && CMT_PANEL_RE.test(m.target)) return true;
+            if (anyLabelMatches(m.labels, CMT_LABEL_RE)) return true;
+            return false;
+        }
         var AD_KEY_RE = /^(?:adPlacements|adSlots|adSlot|playerAds|playerAdParams|dynamicAdSlots|adBreak|adLayout|adClientParams|adLoggingData|adMetadata|adVideoExtension|adPlacement|promotedSparkles|promotedVideo|compactPromoted|linearAdSequence|mastheadAd|sparkleAd|paidContentOverlay|companionSlots|companionAd|adCompanion)/;
         var SHOP_KEY_RE = /^(?:shoppingOverlay|shoppingPanel|shoppingProduct|shoppingTimely|shoppingCard|featuredProduct|productList|productCard|productCarousel|productTag|merchandiseShelf|merchShelf|merchandiseItem|inVideoProduct|qrCodeRenderer|adQrCodeRenderer|shoppingCompanion)/;
         function purgeAdKeys(node, depth) {
@@ -6075,12 +6560,60 @@
             }
         }
 
+        var DEEP_SKIP_KEYS = {
+            streamingData: 1, formats: 1, adaptiveFormats: 1, playerConfig: 1,
+            microformat: 1, storyboards: 1, captions: 1, trackingParams: 1,
+            loggingContext: 1, responseContext: 1, frameworkUpdates: 1,
+            videoDetails: 1, playabilityStatus: 1, heartbeatParams: 1,
+            playbackTracking: 1, attestation: 1, adBreakHeartbeatParams: 1,
+            entries: 1, adPlacements: 1, adSlots: 1, dynamicAdSlots: 1,
+            playerAdParams: 1, thumbnail: 1, thumbnails: 1
+        };
+        function stripShopSuperDeep(node, depth, hideShop, hideSuper, hideComments) {
+            if (!node || typeof node !== 'object' || depth > 14) return;
+            for (var gk in node) {
+                if (!Object.prototype.hasOwnProperty.call(node, gk)) continue;
+                if (DEEP_SKIP_KEYS[gk]) continue;
+                var gv = node[gk];
+                if (!gv || typeof gv !== 'object') continue;
+                if (Array.isArray(gv)) {
+                    var needFilter = false;
+                    for (var gi = 0; gi < gv.length; gi++) {
+                        var gItem = gv[gi];
+                        if (!gItem || typeof gItem !== 'object') continue;
+                        if ((hideShop && isShoppingObject(gItem)) || (hideSuper && isSuperThanksObject(gItem)) || (hideComments && isCommentObject(gItem))) {
+                            needFilter = true;
+                            break;
+                        }
+                    }
+                    if (needFilter) {
+                        gv = gv.filter(function (gIt) {
+                            if (!gIt || typeof gIt !== 'object') return true;
+                            if (hideShop && isShoppingObject(gIt)) return false;
+                            if (hideSuper && isSuperThanksObject(gIt)) return false;
+                            if (hideComments && isCommentObject(gIt)) return false;
+                            return true;
+                        });
+                        node[gk] = gv;
+                    }
+                    for (var gj = 0; gj < gv.length && gj < 80; gj++) {
+                        if (gv[gj] && typeof gv[gj] === 'object') {
+                            stripShopSuperDeep(gv[gj], depth + 1, hideShop, hideSuper, hideComments);
+                        }
+                    }
+                } else {
+                    stripShopSuperDeep(gv, depth + 1, hideShop, hideSuper, hideComments);
+                }
+            }
+        }
         function stripShortsAndAds(node, depth) {
             if (!node || typeof node !== 'object' || depth > 10) return;
             var blockAds = adBlockEnabled();
             var hideShorts = !shortsEnabled();
             var hideShop = hideShopEnabled();
-            if (!blockAds && !hideShorts && !hideShop) return;
+            var hideSuper = hideSuperEnabled();
+            var hideComments = hideCommentsEnabled();
+            if (!blockAds && !hideShorts && !hideShop && !hideSuper && !hideComments) return;
             if (blockAds) {
                 /* 2026 ad shapes: besides the four classic keys, YouTube now
                  * sends ad config in playerAdParams/dynamicAdSlots, sometimes
@@ -6108,29 +6641,34 @@
                     node.entries = node.entries.filter(function (e) { return !isAdObject(e); });
                 }
             }
-            if (Array.isArray(node.engagementPanels) && (blockAds || hideShop)) {
+            if (Array.isArray(node.engagementPanels) && (blockAds || hideShop || hideSuper || hideComments)) {
                 node.engagementPanels = node.engagementPanels.filter(function (ep) {
                     var r = ep && ep.engagementPanelSectionListRenderer;
-                    var pid = String((r && (r.panelIdentifier || r.targetId)) || '').toLowerCase();
+                    var _rawPid = r && (r.panelIdentifier || r.targetId);
+                    var pid = (_rawPid && typeof _rawPid === 'object') ? (String(_rawPid.tag || '') + ' ' + String(_rawPid.surface || '')).toLowerCase() : String(_rawPid || '').toLowerCase();
                     if (blockAds && (pid.indexOf('ads') >= 0 || pid.indexOf('companion') >= 0)) return false;
-                    if (hideShop && (pid.indexOf('shopping') >= 0 || pid.indexOf('product') >= 0 || pid.indexOf('merch') >= 0)) return false;
+                    if (hideShop && (pid.indexOf('shopping') >= 0 || pid.indexOf('product') >= 0 || pid.indexOf('merch') >= 0 || pid.indexOf('commerce') >= 0)) return false;
+                    if (hideSuper && (pid.indexOf('thanks') >= 0 || pid.indexOf('super') >= 0 || pid.indexOf('gift') >= 0 || pid.indexOf('pdg') >= 0)) return false;
+                    if (hideComments && pid.indexOf('comment') >= 0) return false;
                     return true;
                 });
             }
             if (Array.isArray(node.entries)) {
                 try { captureShortsEntries(node.entries); } catch (_) {}
             }
-            var arrKeys = ['contents', 'items', 'tabs', 'guideSections', 'sections', 'tiles', 'continuationItems', 'onResponseReceivedActions', 'onResponseReceivedEndpoints'];
+            var arrKeys = ['contents', 'items', 'tabs', 'guideSections', 'guideEntries', 'guideItems', 'pivotBarItems', 'sections', 'tiles', 'buttons', 'topLevelButtons', 'actionButtons', 'flexibleItems', 'primaryControls', 'secondaryControls', 'overflowButtons', 'customActionButtons', 'menuItems', 'actions', 'messages', 'tickerItems', 'continuationItems', 'onResponseReceivedActions', 'onResponseReceivedEndpoints'];
             for (var ak = 0; ak < arrKeys.length; ak++) {
                 var arr = node[arrKeys[ak]];
                 if (Array.isArray(arr)) {
                     node[arrKeys[ak]] = arr.filter(function (it) {
                         if (blockAds && isAdObject(it)) return false;
                         if (hideShorts && isShortsObject(it)) return false;
-                        if (hideShop && it && (it.shoppingOverlayRenderer || it.featuredProductBannerRenderer || it.productListRenderer || it.merchandiseShelfRenderer)) return false;
+                        if (hideShop && isShoppingObject(it)) return false;
+                        if (hideSuper && isSuperThanksObject(it)) return false;
+                        if (hideComments && isCommentObject(it)) return false;
                         return true;
                     });
-                    if (depth < 7) {
+                    if (depth < 10) {
                         for (var i = 0; i < node[arrKeys[ak]].length && i < 60; i++) {
                             stripShortsAndAds(node[arrKeys[ak]][i], depth + 1);
                         }
@@ -6148,10 +6686,29 @@
             if (node.richGridRenderer) stripShortsAndAds(node.richGridRenderer, depth + 1);
             if (node.twoColumnBrowseResultsRenderer) stripShortsAndAds(node.twoColumnBrowseResultsRenderer, depth + 1);
             if (node.singleColumnBrowseResultsRenderer) stripShortsAndAds(node.singleColumnBrowseResultsRenderer, depth + 1);
+            if (node.guideRenderer) stripShortsAndAds(node.guideRenderer, depth + 1);
+            if (node.guideSectionRenderer) stripShortsAndAds(node.guideSectionRenderer, depth + 1);
+            if (node.guideCollapsibleSectionEntryRenderer) stripShortsAndAds(node.guideCollapsibleSectionEntryRenderer, depth + 1);
+            if (node.pivotBarRenderer) stripShortsAndAds(node.pivotBarRenderer, depth + 1);
             if (node.shelfRenderer && node.shelfRenderer.content) stripShortsAndAds(node.shelfRenderer.content, depth + 1);
             if (node.tabRenderer && node.tabRenderer.content) stripShortsAndAds(node.tabRenderer.content, depth + 1);
             if (node.appendContinuationItemsAction) stripShortsAndAds(node.appendContinuationItemsAction, depth + 1);
             if (node.reloadContinuationItemsCommand) stripShortsAndAds(node.reloadContinuationItemsCommand, depth + 1);
+            if (node.playerOverlayRenderer) stripShortsAndAds(node.playerOverlayRenderer, depth + 1);
+            if (node.playerControls) stripShortsAndAds(node.playerControls, depth + 1);
+            if (node.transportControls) stripShortsAndAds(node.transportControls, depth + 1);
+            if (node.tvPlayerControlsRenderer) stripShortsAndAds(node.tvPlayerControlsRenderer, depth + 1);
+            if (node.playerControlsOverlayRenderer) stripShortsAndAds(node.playerControlsOverlayRenderer, depth + 1);
+            if (node.videoActions) stripShortsAndAds(node.videoActions, depth + 1);
+            if (node.menuRenderer) stripShortsAndAds(node.menuRenderer, depth + 1);
+            if (node.slimVideoActionBarRenderer) stripShortsAndAds(node.slimVideoActionBarRenderer, depth + 1);
+            if (node.engagementPanelSectionListRenderer) stripShortsAndAds(node.engagementPanelSectionListRenderer, depth + 1);
+            if (node.overlay && typeof node.overlay === 'object') stripShortsAndAds(node.overlay, depth + 1);
+            if (node.browseResponse) stripShortsAndAds(node.browseResponse, depth + 1);
+            if (node.response) stripShortsAndAds(node.response, depth + 1);
+            if (depth === 0 && (hideShop || hideSuper || hideComments)) {
+                stripShopSuperDeep(node, 0, hideShop, hideSuper, hideComments);
+            }
         }
         function stripYouThere(node, depth) {
             if (!node || typeof node !== 'object' || depth > 3) return;
@@ -6189,6 +6746,7 @@
                     if (res.paidContentOverlay) res.paidContentOverlay = null;
                 }
             } catch (_) {}
+            if (devInspectEnabled()) { try { devInspectScan(res, '$', 0); } catch (_) {} }
             try { patchSettings(res); } catch (_) {}
             try { stripYouThere(res, 0); } catch (_) {}
             try { stripShortsAndAds(res, 0); } catch (_) {}
@@ -6197,6 +6755,7 @@
         };
         parseWrap.__ytmodSettings = true;
         registerCleaner(function (res) {
+            if (devInspectEnabled()) { try { devInspectScan(res, 'F', 0); } catch (_) {} }
             try { patchSettings(res); } catch (_) {}
             try { stripYouThere(res, 0); } catch (_) {}
             try { stripShortsAndAds(res, 0); } catch (_) {}
@@ -6458,6 +7017,13 @@
             var old = document.querySelectorAll('.ytmod-shorts-collapsed');
             for (var r = 0; r < old.length; r++) {
                 old[r].classList.remove('ytmod-shorts-collapsed');
+                old[r].removeAttribute('aria-hidden');
+                if (old[r].getAttribute('data-ytmod-tabindex') !== null) {
+                    var origTi = old[r].getAttribute('data-ytmod-tabindex');
+                    old[r].removeAttribute('data-ytmod-tabindex');
+                    if (origTi) old[r].setAttribute('tabindex', origTi);
+                    else old[r].removeAttribute('tabindex');
+                }
             }
             var shifted = document.querySelectorAll('.ytmod-shorts-shifted');
             for (var s = 0; s < shifted.length; s++) {
@@ -6471,17 +7037,24 @@
         lastShortsPrefState = curShorts;
         lastSidebarCollapseAt = now;
         try {
-            var els = document.querySelectorAll('ytlr-guide-entry-renderer[aria-label*="Shorts" i], ytlr-pivot-bar-item-renderer[aria-label*="Shorts" i], [aria-label="Shorts"], [aria-label="shorts"]');
+            var els = document.querySelectorAll('ytlr-guide-entry-renderer[aria-label*="Shorts" i], ytlr-pivot-bar-item-renderer[aria-label*="Shorts" i], [aria-label="Shorts"], [aria-label="shorts"], [data-browse-id="FEshorts"], [pivot-identifier="FEshorts"], [guide-entry-id="FEshorts"]');
             for (var i = 0; i < els.length; i++) {
                 var el = els[i];
                 if (!el.classList.contains('ytmod-shorts-collapsed')) {
                     el.classList.add('ytmod-shorts-collapsed');
+                    if (el.getAttribute('data-ytmod-tabindex') === null) {
+                        el.setAttribute('data-ytmod-tabindex', el.getAttribute('tabindex') || '');
+                    }
+                    el.setAttribute('aria-hidden', 'true');
+                    el.setAttribute('tabindex', '-1');
                 }
                 // Jika parent hanya membungkus item Shorts ini, ikut sembunyikan agar tidak menyisakan ruang kosong
                 var p = el.parentElement;
                 if (p && p.children && p.children.length === 1 && p.tagName !== 'BODY' && p.tagName !== 'YTLR-GUIDE-SECTION-RENDERER') {
                     if (!p.classList.contains('ytmod-shorts-collapsed')) {
                         p.classList.add('ytmod-shorts-collapsed');
+                        p.setAttribute('aria-hidden', 'true');
+                        p.setAttribute('tabindex', '-1');
                     }
                 }
                 // Rapikan offset vertikal (margin-top / transform translateY) bila sidebar memakai posisi absolut
