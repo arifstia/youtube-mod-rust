@@ -14,15 +14,19 @@
         .bar{width:180px;height:4px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-bottom:18px;}
         .bar i{display:block;width:45%;height:100%;border-radius:99px;background:#ff2e2e;animation:ytm-load 1.1s ease-in-out infinite;}
         .hint{font-size:14px;opacity:.52;letter-spacing:.2px;}
+        .free-note{font-size:13px;opacity:.46;margin-top:10px;letter-spacing:.15px;}
+        #tamper-warn{display:none;max-width:760px;margin-bottom:18px;padding:12px 18px;border-radius:12px;border:1px solid #ff5a5a;background:rgba(255,46,46,.16);color:#ffd2d2;font-size:16px;line-height:1.4;}
         @keyframes ytm-load{0%{transform:translateX(-110%);}100%{transform:translateX(230%);}}
     </style>
 </head>
 <body>
     <div class="wrap">
+        <div id="tamper-warn" role="alert"></div>
         <img class="logo" src="icon.png" alt="YouTube Mod Rust">
         <div id="status">Loading YouTube...</div>
         <div class="bar" aria-hidden="true"><i></i></div>
-        <div class="hint">v2.5.6 &nbsp;&bull;&nbsp; OK: Retry &nbsp;&bull;&nbsp; Back: Exit</div>
+        <div class="hint">v2.5.7 &nbsp;&bull;&nbsp; OK: Retry &nbsp;&bull;&nbsp; Back: Exit</div>
+        <div class="free-note">GRATIS &bull; Dilarang diperjualbelikan &bull; github.com/arifstia/youtube-mod-rust</div>
     </div>
     <script src="loader.js"></script>
 </body>

@@ -1,5 +1,19 @@
 # Changelog
 
+All notable changes to this project are listed here in plain, easy-to-understand language.
+
+## [2.5.7] - 2026-12-30
+
+### What's New
+- **Experimental `Cobalt 27` TV Identity preset**: Added **`Cobalt 27 (Exp)`** (`Cobalt/27.lts.30.1041523-gold`, `Starboard/18`, Samsung `KANTSU2E` / `UA50UE100FKXXD` / `2103.1` profile) as a 4th cycle option (`Cobalt` → `Samsung Cobalt 25` → **`Cobalt 27 (Exp)`** → `Native Tizen`).
+- **Automatic Tizen version detection**: `detectTizenVer()` in `loader.js` reads `tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version')` and patches the spoofed User-Agent's `Tizen X.Y` token to match the real TV.
+- **Free / Non-Commercial license**: Switched the project to **CC BY-NC 4.0**. Added a **FREE / not for sale** (`GRATIS • Dilarang diperjualbelikan`) notice in `index.html` linking to `github.com/arifstia/youtube-mod-rust`.
+- **SHA-256 integrity check**: Added pure-ES5 `verifyIntegrity()` in `loader.js` to verify the injected `tv_user.js` before launch.
+- **Complete 8-language translations**: Added `uaCobalt27` across all 8 languages.
+
+### Fixed
+- **Google QR login**: Fixed the QR sign-in flow by no longer blocking `ytlr-qr-code-renderer` / `qrCodeRenderer`, so the Google login QR code renders and can be scanned on TV. Ad QR panels remain blocked (`ytlr-ad-qr-code-renderer` / `adQrCodeRenderer` stay hidden).
+
 ## [2.5.6] - 2026-12-30
 
 A targeted **Cobalt / Samsung Cobalt 25** compatibility, cleanup, and performance update — removing leftover Shorts sidebar gaps and feed shelves, stripping **Shopping**, **Super Thanks / Gift**, and **Comments** directly at the JSON layer (using verified live Samsung TV payload shapes), adding lightweight performance controls, a built-in Changelog viewer, an optional developer inspector, and polishing the **About** tab.

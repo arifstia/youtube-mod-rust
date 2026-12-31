@@ -2307,6 +2307,7 @@
             uaModeSub: 'Pilih Tizen Asli jika kualitas 4K/HDR terasa kurang tajam',
             uaCobalt: 'Cobalt',
             uaSamsung: 'Samsung Cobalt 25',
+            uaCobalt27: 'Cobalt 27 (Exp)',
             uaNative: 'Tizen Asli',
             uaRestartHint: 'Tutup & buka ulang aplikasi agar perubahan UA berlaku',
             perfEco: 'Hemat Daya',
@@ -2544,6 +2545,7 @@
             uaModeSub: 'Switch to Native Tizen if 4K/HDR looks soft',
             uaCobalt: 'Cobalt',
             uaSamsung: 'Samsung Cobalt 25',
+            uaCobalt27: 'Cobalt 27 (Exp)',
             uaNative: 'Native Tizen',
             uaRestartHint: 'Restart the app for the UA change to take effect',
             perfEco: 'Eco Power',
@@ -2781,6 +2783,7 @@
             uaModeSub: 'Pilih Tizen Asal jika kualiti 4K/HDR kurang tajam',
             uaCobalt: 'Cobalt',
             uaSamsung: 'Samsung Cobalt 25',
+            uaCobalt27: 'Cobalt 27 (Exp)',
             uaNative: 'Tizen Asal',
             uaRestartHint: 'Mulakan semula aplikasi untuk menggunakan UA baharu',
             perfEco: 'Jimat Kuasa',
@@ -3018,6 +3021,7 @@
             uaModeSub: 'Cambia a Tizen nativo si 4K/HDR se ve borroso',
             uaCobalt: 'Cobalt',
             uaSamsung: 'Samsung Cobalt 25',
+            uaCobalt27: 'Cobalt 27 (Exp)',
             uaNative: 'Tizen nativo',
             uaRestartHint: 'Reinicia la app para aplicar el cambio de UA',
             perfEco: 'Ahorro de energía',
@@ -3255,6 +3259,7 @@
             uaModeSub: '4K/HDRがぼやける場合はTizen標準に変更',
             uaCobalt: 'Cobalt',
             uaSamsung: 'Samsung Cobalt 25',
+            uaCobalt27: 'Cobalt 27 (Exp)',
             uaNative: 'Tizen標準',
             uaRestartHint: 'UA変更を反映するためアプリを再起動してください',
             perfEco: '省電力',
@@ -3492,6 +3497,7 @@
             uaModeSub: 'اختر Tizen الأصلي إذا بدت دقة 4K/HDR غير واضحة',
             uaCobalt: 'Cobalt',
             uaSamsung: 'Samsung Cobalt 25',
+            uaCobalt27: 'Cobalt 27 (Exp)',
             uaNative: 'Tizen الأصلي',
             uaRestartHint: 'أعد تشغيل التطبيق لتطبيق تغيير الهوية',
             perfEco: 'توفير الطاقة',
@@ -3729,6 +3735,7 @@
             uaModeSub: 'Chọn Tizen gốc nếu 4K/HDR trông mờ',
             uaCobalt: 'Cobalt',
             uaSamsung: 'Samsung Cobalt 25',
+            uaCobalt27: 'Cobalt 27 (Exp)',
             uaNative: 'Tizen gốc',
             uaRestartHint: 'Mở lại ứng dụng để áp dụng thay đổi UA',
             perfEco: 'Tiết kiệm điện',
@@ -3966,6 +3973,7 @@
             uaModeSub: 'เปลี่ยนเป็น Tizen ดั้งเดิมหาก 4K/HDR ดูไม่คม',
             uaCobalt: 'Cobalt',
             uaSamsung: 'Samsung Cobalt 25',
+            uaCobalt27: 'Cobalt 27 (Exp)',
             uaNative: 'Tizen ดั้งเดิม',
             uaRestartHint: 'เปิดแอปใหม่เพื่อให้การเปลี่ยน UA มีผล',
             perfEco: 'ประหยัดไฟ',
@@ -4329,18 +4337,19 @@
     }
     function uaMode() {
         var m = storageGet(UA_MODE_KEY);
-        if (m === 'native' || m === 'samsung') return m;
+        if (m === 'native' || m === 'samsung' || m === 'cobalt27') return m;
         return 'cobalt';
     }
     function uaModeLabel() {
         var m = uaMode();
         if (m === 'native') return t('uaNative');
         if (m === 'samsung') return t('uaSamsung');
+        if (m === 'cobalt27') return t('uaCobalt27');
         return t('uaCobalt');
     }
     function cycleUaMode() {
         var m = uaMode();
-        var next = m === 'cobalt' ? 'samsung' : (m === 'samsung' ? 'native' : 'cobalt');
+        var next = m === 'cobalt' ? 'samsung' : (m === 'samsung' ? 'cobalt27' : (m === 'cobalt27' ? 'native' : 'cobalt'));
         storageSet(UA_MODE_KEY, next);
         syncLoaderPref('setUaMode', next);
         toast(t('uaRestartHint'));
@@ -4579,7 +4588,7 @@
 
     /* ---------- v2.5.1 mod helpers ---------- */
 
-    var APP_VERSION = '2.5.6';
+    var APP_VERSION = '2.5.7';
     setTimeout(function () { syncLoaderPref('setUaMode', uaMode()); syncLoaderPref('setLang', lang()); }, 1500);
     var AUDIO_ONLY_KEY = 'ytmod_audio_only';
     var MINI_PROG_KEY = 'ytmod_mini_progress';
@@ -5002,7 +5011,7 @@
                 css += '#' + MENU_ID + '#' + MENU_ID + ' .m-shell .m-notch-txt{padding-left:0!important;padding-right:0!important;text-align:center!important;-webkit-transform:none!important;transform:none!important;}';
             }
             if (hideShopEnabled()) {
-                css += 'ytlr-shopping-overlay-renderer,ytlr-shopping-panel-renderer,ytlr-shopping-product-carousel-renderer,ytlr-shopping-timely-shelf-renderer,ytlr-product-card-renderer,ytlr-product-list-renderer,ytlr-product-tag-renderer,ytlr-merch-shelf-renderer,ytlr-merchandise-shelf-renderer,ytlr-featured-product-banner-renderer,ytlr-in-video-product-renderer,ytlr-paid-content-overlay-renderer,ytlr-qr-code-renderer,ytlr-ad-qr-code-renderer,ytlr-companion-ad-renderer,ytlr-ad-companion-renderer,ytlr-engagement-panel-section-list-renderer[target-id*="shopping" i],ytlr-engagement-panel-section-list-renderer[target-id*="product" i],ytlr-engagement-panel-section-list-renderer[target-id*="merch" i],ytlr-engagement-panel-section-list-renderer[target-id*="ads" i],[data-type="shopping"],[data-type="product"],[data-testid*="shopping" i],[data-testid*="product" i],[data-testid*="qr-ad" i],[aria-label*="Shopping" i],[aria-label*="Belanja" i],[aria-label*="View products" i],[aria-label*="Lihat produk" i],[aria-label*="Produk" i]{display:none!important;visibility:hidden!important;pointer-events:none!important;}';
+                css += 'ytlr-shopping-overlay-renderer,ytlr-shopping-panel-renderer,ytlr-shopping-product-carousel-renderer,ytlr-shopping-timely-shelf-renderer,ytlr-product-card-renderer,ytlr-product-list-renderer,ytlr-product-tag-renderer,ytlr-merch-shelf-renderer,ytlr-merchandise-shelf-renderer,ytlr-featured-product-banner-renderer,ytlr-in-video-product-renderer,ytlr-paid-content-overlay-renderer,ytlr-ad-qr-code-renderer,ytlr-companion-ad-renderer,ytlr-ad-companion-renderer,ytlr-engagement-panel-section-list-renderer[target-id*="shopping" i],ytlr-engagement-panel-section-list-renderer[target-id*="product" i],ytlr-engagement-panel-section-list-renderer[target-id*="merch" i],ytlr-engagement-panel-section-list-renderer[target-id*="ads" i],[data-type="shopping"],[data-type="product"],[data-testid*="shopping" i],[data-testid*="product" i],[data-testid*="qr-ad" i],[aria-label*="Shopping" i],[aria-label*="Belanja" i],[aria-label*="View products" i],[aria-label*="Lihat produk" i],[aria-label*="Produk" i]{display:none!important;visibility:hidden!important;pointer-events:none!important;}';
             }
             var acc = ACCENT_HEX[menuAccent()] || '#ff2e2e';
             var knobClr = (acc === '#f4f4f6') ? '#111214' : '#ffffff';
@@ -5255,7 +5264,7 @@
             rows.push({ label: t('checkUpdate'), sub: t('checkUpdateSub'), value: 'v' + APP_VERSION, kind: 'action', change: checkForUpdates });
             rows.push({ label: t('changelog'), sub: t('changelogSub'), value: 'OPEN', kind: 'action', change: showChangelog });
             rows.push({ label: t('coffee'), sub: t('coffeeSub'), value: 'QR', kind: 'action', change: function () { showBmcQr(); } });
-            rows.push({ label: 'YouTube Mod Rust', sub: 'by: ar_sep', value: 'v' + APP_VERSION, kind: 'info' });
+            rows.push({ label: 'YouTube Mod Rust', sub: 'GRATIS • Dilarang diperjualbelikan • github.com/arifstia/youtube-mod-rust', value: 'v' + APP_VERSION, kind: 'info' });
             rows.push({ label: t('uaMode'), sub: uaModeLabel(), value: uaMode(), kind: 'info' });
             rows.push({ label: lang() === 'id' ? 'Klien YouTube' : 'YouTube Client', sub: (ad.clientName || '-') + ' ' + (ad.clientVersion || ''), value: ad.hl + '/' + ad.gl, kind: 'info' });
         } else if (id === 'bug') {
@@ -5422,6 +5431,10 @@
         var body = document.createElement('div');
         body.style.cssText = 'overflow-y:auto;max-height:60vh;font-size:13px;line-height:1.5;color:#e2e8f0;padding-right:6px;';
         var entries = isId ? [
+            ['v2.5.7', [
+                'Preset eksperimen Identitas TV baru: Cobalt 27 (Exp) (Cobalt/27.lts.30.1041523-gold, Starboard/18).',
+                'Terjemahan uaCobalt27 lengkap di 8 bahasa.'
+            ]],
             ['v2.5.6', [
                 'Shorts OFF di Cobalt & Samsung Cobalt 25: hapus gap kosong & rak Shorts di Beranda.',
                 'Sembunyikan Belanja / Produk, Super Thanks / Gift & Komentar langsung di level JSON (timelyActionRenderer & identifier.tag).',
@@ -5435,6 +5448,10 @@
                 'Tab Bug Report & Saran dengan QR GitHub & Telegram @Bian_Sep.'
             ]]
         ] : [
+            ['v2.5.7', [
+                'New experimental TV Identity preset: Cobalt 27 (Exp) (Cobalt/27.lts.30.1041523-gold, Starboard/18).',
+                'Complete uaCobalt27 translations across all 8 languages.'
+            ]],
             ['v2.5.6', [
                 'Shorts OFF on Cobalt & Samsung Cobalt 25: removes sidebar gap & Home Shorts shelf.',
                 'Shopping / Products, Super Thanks / Gift & Comments removed directly at JSON layer (timelyActionRenderer & identifier.tag).',
@@ -6476,7 +6493,7 @@
             if (obj.shoppingOverlayRenderer || obj.featuredProductBannerRenderer || obj.productListRenderer ||
                 obj.merchandiseShelfRenderer || obj.merchShelfRenderer || obj.shoppingTimelyShelfRenderer ||
                 obj.shoppingPanelRenderer || obj.shoppingProductCarouselRenderer || obj.inVideoProductRenderer ||
-                obj.productCardRenderer || obj.productTagRenderer || obj.qrCodeRenderer || obj.adQrCodeRenderer) return true;
+                obj.productCardRenderer || obj.productTagRenderer || obj.adQrCodeRenderer) return true;
             var m = collectBtnMeta(obj);
             if (m.icon && SHOP_ICON_RE.test(m.icon)) return true;
             if (m.panel && SHOP_PANEL_RE.test(m.panel)) return true;
@@ -6540,7 +6557,7 @@
             return false;
         }
         var AD_KEY_RE = /^(?:adPlacements|adSlots|adSlot|playerAds|playerAdParams|dynamicAdSlots|adBreak|adLayout|adClientParams|adLoggingData|adMetadata|adVideoExtension|adPlacement|promotedSparkles|promotedVideo|compactPromoted|linearAdSequence|mastheadAd|sparkleAd|paidContentOverlay|companionSlots|companionAd|adCompanion)/;
-        var SHOP_KEY_RE = /^(?:shoppingOverlay|shoppingPanel|shoppingProduct|shoppingTimely|shoppingCard|featuredProduct|productList|productCard|productCarousel|productTag|merchandiseShelf|merchShelf|merchandiseItem|inVideoProduct|qrCodeRenderer|adQrCodeRenderer|shoppingCompanion)/;
+        var SHOP_KEY_RE = /^(?:shoppingOverlay|shoppingPanel|shoppingProduct|shoppingTimely|shoppingCard|featuredProduct|productList|productCard|productCarousel|productTag|merchandiseShelf|merchShelf|merchandiseItem|inVideoProduct|adQrCodeRenderer|shoppingCompanion)/;
         function purgeAdKeys(node, depth) {
             if (!node || typeof node !== 'object' || depth > 12) return;
             var blockAds = adBlockEnabled();
