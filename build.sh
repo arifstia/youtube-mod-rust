@@ -3,6 +3,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
+ESBUILD="${ESBUILD:-esbuild}"
 
 rm -rf dist
 mkdir -p dist
@@ -11,6 +12,8 @@ cp config.xml icon.png index.html loader.js tv_user.js dist/
 if command -v terser >/dev/null 2>&1; then
     echo "== minifikasi tv_user.js (ES5) =="
     terser tv_user.js --ecma 5 --compress --mangle -o dist/tv_user.js
+elif command -v "$ESBUILD" >/dev/null 2>&1; then
+    "$ESBUILD" tv_user.js --minify --target=es5 --charset=utf8 --outfile=dist/tv_user.js
 else
     echo "== terser tidak ditemukan, salin tv_user.js tanpa minifikasi =="
 fi
@@ -33,6 +36,18 @@ PYEOF
 if command -v terser >/dev/null 2>&1; then
     echo "== minifikasi loader.js (ES5) =="
     terser dist/loader.js --ecma 5 --compress --mangle -o dist/loader.js
+fi
+
+if ! command -v terser >/dev/null 2>&1 && command -v "$ESBUILD" >/dev/null 2>&1; then
+    "$ESBUILD" loader.js --minify --target=es5 --charset=utf8 --outfile=/tmp/ldr.js
+    python3 - << 'PY2'
+import hashlib,re
+from pathlib import Path
+t=Path("/tmp/ldr.js").read_text(encoding="utf-8")
+for k,f in (("TV","tv_user.js"),("INDEX","index.html")):
+    t=t.replace("__AUTO_%s_SHA256__"%k,hashlib.sha256(Path("dist",f).read_bytes()).hexdigest())
+Path("dist/loader.js").write_text(t,encoding="utf-8")
+PY2
 fi
 
 echo "== paketkan .wgt (unsigned) =="

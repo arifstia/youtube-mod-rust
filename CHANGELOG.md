@@ -1,401 +1,468 @@
 # Changelog
 
-All notable changes to this project are listed here in simple, easy-to-understand English.
+All notable changes to this project are listed here in plain, easy-to-understand language.
+
+## [2.5.8] - 2027-01-01
+
+This release focuses on a feature many parents have been asking for: **blocking specific channels right from your TV without any hassle**, complete with remote-friendly PIN protection. Tested for a full day on a Samsung TV — smooth, stable, and lag-free.
+
+### What's New
+- **New `Block Channel` tab (11th main menu tab)**: Hide unwanted channels locally on the TV, complete with a blocked list, one-by-one unblock, and **Clear all blocks**. Fully translated across all **8 menu languages**.
+- **Remote-friendly 4-digit PIN**: Uses native menu rows (*Left/Right* to change each digit, *OK* to continue), so it never fights your TV's D-pad navigation. Creating or changing a PIN now requires **confirming it a second time** to prevent typos.
+- **Wrong-PIN lockout**: Entering the wrong PIN 5 times in a row locks the menu for **5 minutes**. Closing or reopening the menu automatically locks it again.
+- **Block from either a channel page or a playing video**: Detects the active channel from both channel pages (`c4TabbedHeaderRenderer`) and currently playing videos.
+- **Auto-reload after blocking or unblocking**: Safely reloads YouTube via `postMessage` (or returns to Home) so changes take effect right away.
+
+### Fixed & Improved
+- **Blocked channels actually disappear from Home & History**: Combines lightweight JSON filtering (`CH_SKIP` + cached `localStorage` reads to keep CPU usage low) with a fast CSS sweep (`.ytmod-ch-hidden` / `chSweepDom()`), and brings them back immediately once unblocked.
+- **Safer handling when a blocked video plays**: Stops playback and returns to Home directly instead of firing `Escape`, which could trigger the app exit prompt on some Tizen TVs.
+- **Full-day tested**: Verified over a full day of real use on a Samsung TV with stable performance and no lag.
+
 
 ## [2.5.7] - 2026-12-30
 
-### Added
-- **New experimental `Cobalt 27 (Exp)` TV identity preset**. It is the 4th option in the cycle (`Cobalt` → `Samsung Cobalt 25` → `Cobalt 27 (Exp)` → `Native Tizen`). It uses the `Cobalt/27.lts.30.1041523-gold` user agent, `Starboard/18`, and the Samsung `KANTSU2E` / `UA50UE100FKXXD` / `2103.1` profile.
-- **Automatic Tizen version detection**. `detectTizenVer()` in `loader.js` reads `tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version')`. It then changes the `Tizen X.Y` part of the mocked user agent to match the real TV.
-- **Free / Non-Commercial license**. The project now uses **CC BY-NC 4.0**. A **FREE / not for sale** notice (`GRATIS • Dilarang diperjualbelikan`) was added to `index.html` with a link to `github.com/arifstia/youtube-mod-rust`.
-- **Complete 8-language translations**. Added `uaCobalt27` to all 8 languages.
-
-### Security
-- **SHA-256 integrity check**. Added pure-ES5 `verifyIntegrity()` in `loader.js`. It checks the injected `tv_user.js` before the app starts.
-
-### Fixed
-- **Google QR login**. The app no longer blocks `ytlr-qr-code-renderer` / `qrCodeRenderer`. The Google login QR now shows up and can be scanned on the TV. Ad QR panels are still blocked (`ytlr-ad-qr-code-renderer` / `adQrCodeRenderer` stay hidden).
+### What's New
+- **Experimental `Cobalt 27` TV Identity preset**: Added **`Cobalt 27 (Exp)`** (`Cobalt/27.lts.30.1041523-gold`, `Starboard/18`, Samsung `KANTSU2E` / `UA50UE100FKXXD` / `2103.1` profile) as a 4th cycle option (`Cobalt` → `Samsung Cobalt 25` → **`Cobalt 27 (Exp)`** → `Native Tizen`).
+- **Complete 8-language translations**: Added `uaCobalt27` across all 8 languages.
 
 ## [2.5.6] - 2026-12-30
 
-This release focuses on **Cobalt / Samsung Cobalt 25** support, cleanup, and speed. It fixes leftover Shorts sidebar gaps and feed shelves. It also removes **Shopping**, **Super Thanks / Gift**, and **Comments** directly from the JSON data (using verified live Samsung TV data). It adds light performance controls, a built-in Changelog viewer, an optional developer inspector, and a cleaner **About** tab.
+A targeted **Cobalt / Samsung Cobalt 25** compatibility, cleanup, and performance update — removing leftover Shorts sidebar gaps and feed shelves, stripping **Shopping**, **Super Thanks / Gift**, and **Comments** directly at the JSON layer (using verified live Samsung TV payload shapes), adding lightweight performance controls, a built-in Changelog viewer, an optional developer inspector, and polishing the **About** tab.
 
-### Added
-- **Lighter animations (`Performance mode`)** *(System tab)*. Turns off heavy transitions, animations, and shadows with **scoped selectors** (`.m-shell`, `.mcard`, `.mtab`, `.msw`, `.mknob`, `.m-notch-txt`, `ytlr-tile-renderer`, `ytlr-guide-entry-renderer`, `ytlr-shelf-renderer`) instead of a global `*` rule. This keeps navigation fast on low-RAM TVs and older Tizen versions.
-  - When **Lighter animations** is on, **`by: ar_sep v2.5.6`** is centered inside the Dynamic Island pill automatically.
-- **Built-in Changelog viewer** *(About tab)*. A small bilingual (**ID / EN**) popup shows recent release notes on the TV screen. Close it with `Close`, an outside click, **OK**, **Back**, or **Esc**.
-- **Active element inspector (`Debug mini`)** *(System tab)*. An optional floating green overlay. It uses no CPU when off. It shows the focused element (`tag`, `aria-label`, `class`) and the last 8 matched JSON key paths (`shopping`, `belanja`, `storefront`, `super thanks`, `comment`, `timelyActionRenderer`). It never shows account or token data.
-- **Full 8-language translations**. Added `liteAnim`, `liteAnimSub`, `devInspect`, `devInspectSub`, `changelog`, and `changelogSub` to all 8 languages.
+### What's New
+- **Lighter animations (`Performance mode`)** *(System tab)*: Disables heavy transitions, animations, and box-shadows using **scoped selectors** (`.m-shell`, `.mcard`, `.mtab`, `.msw`, `.mknob`, `.m-notch-txt`, `ytlr-tile-renderer`, `ytlr-guide-entry-renderer`, `ytlr-shelf-renderer`) instead of a global `*` rule so navigation stays genuinely fast on low-RAM TVs and older Tizen versions.
+  - Automatically centers **`by: ar_sep v2.5.6`** inside the Dynamic Island pill when **Lighter animations** is enabled.
+- **Built-in Changelog viewer** *(About tab)*: Compact bilingual (**ID / EN**) modal showing recent release notes directly on the TV screen (`Close`, outside click, **OK**, **Back**, or **Esc**).
+- **Active element inspector (`Debug mini`)** *(System tab)*: Optional floating green overlay (zero CPU cost when OFF) showing the currently focused DOM element (`tag`, `aria-label`, `class`) and the latest 8 matched JSON key paths (`shopping`, `belanja`, `storefront`, `super thanks`, `comment`, `timelyActionRenderer`) with no account or token data.
+- **Full 8-language translations**: Added `liteAnim`, `liteAnimSub`, `devInspect`, `devInspectSub`, `changelog`, and `changelogSub` across all 8 languages.
 
 ### Fixed
-- **Shorts OFF on Cobalt & Samsung Cobalt 25**. Fixed the empty sidebar gap that still took focus between **Home** (`Beranda`) and **Library** (`Koleksi`). Also fixed the Home feed **Shorts** shelf that stayed visible.
-  - `stripShortsAndAds()` now walks through `guideRenderer`, `guideSectionRenderer`, `guideCollapsibleSectionEntryRenderer`, `pivotBarRenderer`, `browseResponse`, `response`, and the arrays `guideEntries` / `guideItems` / `pivotBarItems`. Depth was raised from `7` to `10`.
-  - `isShortsObject()` now catches `shelfRenderer` (`TVHTML5_SHELF_RENDERER_TYPE_SHORTS`, Shorts headers/icons/endpoints, `reelWatchEndpoint` / `TILE_CONTENT_TYPE_SHORTS` tile shelves), `richSectionRenderer`, and Cobalt 25/26 guide/pivot entries.
-  - Stronger CSS fallback now uses `visibility:hidden`, `pointer-events:none`, `max-height:0`, `aria-hidden="true"`, and `tabindex="-1"`. Everything is restored cleanly when Shorts is turned back ON.
-- **Hide Shopping / Products & Super Thanks / Gift**. Both the icons and the still-focusable text labels (`Belanja`, `Super Thanks`) are now removed from the JSON data before YouTube TV builds its focus map.
-  - Fixed real Cobalt 25/26 data parsing from a live Samsung TV capture. `showEngagementPanelEndpoint.identifier` is an object `{ surface, tag }` (for example `tag: "shopping_panel_for_entry_point_9"`), not a string.
-  - Added a linear $O(N)$ `stripShopSuperDeep()` pass. It removes `timelyActionRenderer` (`TIMELY_ACTION_TYPE_SHOPPING` and Super Thanks/Gift/PDG variants), `FEstorefront` store tiles, and matching `engagementPanels` entries.
-  - `collectBtnMeta()` now matches labels field by field (`labels` array) with strict guards. Normal videos and comments that mention *"belanja"*, *"hadiah"*, or *"gift"* are never hidden.
-- **Hide Comments**. Added `isCommentObject()` and JSON removal (`COMMENT` icons, `engagement-panel-comments` / `identifier.tag`, `commentsEntryPointHeaderRenderer`, `commentThreadRenderer`, `Comments` / `Komentar` buttons). Also added stronger CSS fallbacks.
+- **Shorts OFF on Cobalt & Samsung Cobalt 25**: Fixed the empty still-focusable sidebar gap between **Home** (`Beranda`) and **Library** (`Koleksi`) and the Home feed **Shorts** shelf that stayed visible.
+  - Updated `stripShortsAndAds()` to traverse `guideRenderer`, `guideSectionRenderer`, `guideCollapsibleSectionEntryRenderer`, `pivotBarRenderer`, `browseResponse`, `response`, and arrays `guideEntries` / `guideItems` / `pivotBarItems` (depth raised from `7` to `10`).
+  - Expanded `isShortsObject()` to catch `shelfRenderer` (`TVHTML5_SHELF_RENDERER_TYPE_SHORTS`, Shorts headers/icons/endpoints, `reelWatchEndpoint` / `TILE_CONTENT_TYPE_SHORTS` tile shelves), `richSectionRenderer`, and Cobalt 25/26 guide/pivot entries.
+  - Hardened CSS fallback with `visibility:hidden`, `pointer-events:none`, `max-height:0`, `aria-hidden="true"`, and `tabindex="-1"` (cleanly restored when Shorts is turned back ON).
+- **Hide Shopping / Products & Super Thanks / Gift**: Eliminated both visible icons and still-focusable text labels (`Belanja`, `Super Thanks`) at the JSON layer before YouTube TV builds its spatial-navigation focus map.
+  - Fixed real Cobalt 25/26 payload parsing from live Samsung TV capture: `showEngagementPanelEndpoint.identifier` is an object `{ surface, tag }` (e.g. `tag: "shopping_panel_for_entry_point_9"`), not a string.
+  - Added linear $O(N)$ `stripShopSuperDeep()` pass to remove `timelyActionRenderer` (`TIMELY_ACTION_TYPE_SHOPPING` and Super Thanks/Gift/PDG variants), `FEstorefront` store tiles, and matching `engagementPanels` entries.
+  - Switched `collectBtnMeta()` to per-field label matching (`labels` array) with strict false-positive guards so normal videos and comments mentioning *"belanja"*, *"hadiah"*, or *"gift"* are never hidden.
+- **Hide Comments**: Added `isCommentObject()` and JSON removal (`COMMENT` icons, `engagement-panel-comments` / `identifier.tag`, `commentsEntryPointHeaderRenderer`, `commentThreadRenderer`, `Comments` / `Komentar` buttons) plus stronger CSS fallbacks.
 
-### Improved
-- **Reorganized `About` (`Tentang`) tab**. The 3 action rows (**Check for Updates**, **Changelog**, **Buy Me a Coffee**) are grouped at the top. The 3 read-only info rows (**YouTube Mod Rust**, **TV Identity**, **YouTube Client**) are in one rounded card block at the bottom.
-- **Updated `settings-menu.png`**. The refreshed menu screenshot is now included in the source package.
+### Changed & Improved
+- **Reorganized `About` (`Tentang`) tab**: Grouped the 3 action rows (**Check for Updates**, **Changelog**, **Buy Me a Coffee**) at the top and the 3 read-only system info rows (**YouTube Mod Rust**, **TV Identity**, **YouTube Client**) into one cleanly rounded card block at the bottom.
+- **Updated `settings-menu.png`**: Included the refreshed menu screenshot in the source package.
 
 ## [2.5.5] - 2026-12-29
 
-This is a polish, reliability, and usability update. It fixes **Native Tizen** user-agent restore, adds the **Samsung Cobalt 25** preset, removes the **"Are you still watching?"** pause prompt, and moves the mod menu to a clean **10-tab** layout with **About** and **Bug Report & Ideas**. It also makes **`Solid`** mode lighter on Tizen TVs.
+A focused polish, reliability, and usability update — fixing **Native Tizen** User-Agent restoration, adding the **Samsung Cobalt 25** preset, removing the **"Are you still watching?"** idle pause prompt, upgrading the mod menu to a clean **10-tab** layout with **About** and **Bug Report & Ideas**, and making **`Solid`** mode lighter on Tizen TVs.
 
-### Added
-- **New `Bug Report & Ideas` tab (10th main menu tile)**. Opens a simple remote-friendly **3-button QR popup** (`QR GitHub`, `Telegram`, `Close`). It is pre-filled with the mod version (`v2.5.5`), YouTube client/version, active TV Identity, Tizen version, region, and recent logs.
-  - **`QR GitHub`**: opens a pre-filled new issue at `github.com/arifstia/youtube-mod-rust/issues/new`.
-  - **`Telegram`**: opens `https://t.me/Bian_Sep` with the report details pre-filled.
-  - It waits for **OK** before showing a QR. It clears the old QR when focus moves between buttons, so you never scan the wrong one. It supports full D-pad and **Back/Esc** navigation.
-- **New `About` tab**. Shows version info (`v2.5.5`), **Check for Updates**, active **TV Identity**, **YouTube Client** info, and the **Buy Me a Coffee** QR in one place.
-- **Added `Samsung Cobalt 25` TV Identity**. The cycle is now `Cobalt` → `Samsung Cobalt 25` → `Native Tizen`. It uses the official Samsung Store 2025 TV profile (`Samsung/UA50UE100FKXXD/KANTSU2E/2025`, `Cobalt/25.lts.60.1035053-gold`) in all 8 languages.
-- **Refreshed `index.html` splash screen**. Default text is now English (`Loading YouTube...`). Added `preconnect`/`dns-prefetch` to `youtube.com`, a light CSS red loading bar, and `v2.5.5 • OK: Retry • Back: Exit`.
-- **Safe official Samsung TV metadata in `config.xml`**. Added `use.accelerator=true`, `disable.webgl=true`, `compiled_cache_policy`, `app_support_continue_watching=true`, and `touch.device.support=enable`. Also updated the description for **v2.5.5**.
+### What's New
+- **New `Bug Report & Ideas` tab (10th main menu tile)**: Clicking it opens a clean, remote-friendly **3-button QR modal** (`QR GitHub`, `Telegram`, `Close`) pre-filled with mod version (`v2.5.5`), YouTube client/version, active TV Identity, Tizen version, region, and recent logs.
+  - **`QR GitHub`**: links to a pre-filled new issue in `github.com/arifstia/youtube-mod-rust/issues/new`.
+  - **`Telegram`**: links directly to `https://t.me/Bian_Sep` with pre-filled report details.
+  - Waits for **OK** before rendering a QR, automatically clears any previous QR when moving focus between buttons so you never scan the wrong one, and supports full D-pad + **Back/Esc** navigation.
+- **New `About` tab**: Groups version info (`v2.5.5`), **Check for Updates**, active **TV Identity** status, **YouTube Client** info, and **Buy Me a Coffee** QR in one place.
+- **Added `Samsung Cobalt 25` TV Identity**: Now cycles `Cobalt` → `Samsung Cobalt 25` → `Native Tizen`, matching the official Samsung Store 2025 TV profile (`Samsung/UA50UE100FKXXD/KANTSU2E/2025`, `Cobalt/25.lts.60.1035053-gold`) across all 8 languages.
+- **Removed "Are you still watching?" idle pause prompt**: Automatically strips `youThereRenderer`, `youThereData`, `messages` idle-pause entries, `playabilityStatus.youThere`, and `youThere` popups in both `JSON.parse` and `fetch().json()` with zero extra DOM polling or observers.
+- **Refreshed `index.html` splash screen**: Switched default text to English (`Loading YouTube...`), added `preconnect`/`dns-prefetch` to `youtube.com`, a lightweight CSS red loading bar, and `v2.5.5 • OK: Retry • Back: Exit`.
+- **Safe official Samsung TV metadata in `config.xml`**: Added `use.accelerator=true`, `disable.webgl=true`, `compiled_cache_policy`, `app_support_continue_watching=true`, and `touch.device.support=enable`, plus updated description for **v2.5.5**.
+
+### Changed & Improved
+- **Reorganized submenu items**: Moved **Volume Booster** from **Playback** → **Audio DSP**, moved **Pillarbox** from **Playback** → **Appearance**, and moved **Check for Updates** / **Buy Me a Coffee** from **System** → **About**.
+- **Lighter `Solid` transparency mode**: Removed `backdrop-filter: blur()` from base `.m-shell` and **`Solid`** mode (`rgba(..., 0.90)` without blur; blur is now kept only in **`Glass`** mode) for smoother menu navigation on TVs.
+- **Complete 8-language translations**: Added `tabAbout`, `tabBug`, `uaSamsung`, `bugReport`, and `bugReportSub` across all 8 languages (`220/220` keys verified, zero missing).
 
 ### Fixed
-- **Native Tizen User-Agent restore (`loader.js`)**. The app saves the TV's real `navigator.userAgent` (`ytmod_native_ua`) whenever it is not spoofed with `Cobalt/`, `SOV38`, `Sony_ATV_sdm845`, or `KANTSU2E`. It restores it (or clears it to `''`) when you switch back to **Native Tizen**.
-- **Remote-control watchdog after account switch (`loader.js` & `tv_user.js`)**. Tracks `window.__ytmodAlive`. If YouTube TV reloads on the same origin inside the popup, the app safely injects `tv_user.js` again and restores `appWin.focus()`. Cross-origin Google sign-in pages are not interrupted.
-- **Full ES5 compatibility kept**. Safe `try/catch` and `1500ms` timeout guards keep Samsung Tizen 5.0–6.5 TVs fully supported.
-
-### Improved
-- **Reorganized submenu items**. **Volume Booster** moved from **Playback** to **Audio DSP**. **Pillarbox** moved from **Playback** to **Appearance**. **Check for Updates** and **Buy Me a Coffee** moved from **System** to **About**.
-- **Lighter `Solid` transparency mode**. Removed `backdrop-filter: blur()` from base `.m-shell` and **`Solid`** mode (`rgba(..., 0.90)` with no blur). Blur is now only in **`Glass`** mode. This makes menu navigation smoother on TVs.
-- **Complete 8-language translations**. Added `tabAbout`, `tabBug`, `uaSamsung`, `bugReport`, and `bugReportSub` to all 8 languages (`220/220` keys checked, none missing).
-- **Removed the "Are you still watching?" pause prompt**. The app now removes `youThereRenderer`, `youThereData`, `messages` idle-pause entries, `playabilityStatus.youThere`, and `youThere` popups in both `JSON.parse` and `fetch().json()`. It adds no extra DOM polling or observers.
+- **Native Tizen User-Agent restoration (`loader.js`)**: Saves the TV's genuine `navigator.userAgent` (`ytmod_native_ua`) whenever not spoofed with `Cobalt/`, `SOV38`, `Sony_ATV_sdm845`, or `KANTSU2E`, and restores it (or clears to `''`) when switching back to **Native Tizen**.
+- **Remote-control watchdog after account switch (`loader.js` & `tv_user.js`)**: Tracks `window.__ytmodAlive` and safely re-injects `tv_user.js` plus restores `appWin.focus()` if YouTube TV reloads on the same origin inside the popup, without interrupting cross-origin Google sign-in pages.
+- **Full ES5 compatibility preserved**: Safe `try/catch` and `1500ms` timeout guards keep Samsung Tizen 5.0–6.5 TVs fully supported.
 
 ## [2.5.4] - 2026-12-28
 
-This is a big UI redesign, audio upgrade, and reliability release built on **v2.5.3**. It brings a cleaner 8-tab phone-frame menu, full soundbar-style Audio DSP, smart light-mode auto-detect for Tizen < 7, and a smaller minified `.wgt` package.
+A major UI redesign, audio upgrade, and reliability release built on the proven **v2.5.3** base — bringing a cleaner 8-tab phone-frame menu, full Soundbar-style Audio DSP, smart Tizen < 7 light-mode auto-detection, and a slimmer minified `.wgt` package.
 
-### Added
-- **Phone-frame mod menu redesign (8 tabs)**. A vertically centered floating frame (`460px × 76vh`, max `86vh`). Modern inline SVG icons sit at the top inside gradient rounded-square tiles, replacing the old emoji icons.
-- **Dynamic Island credit**. A small `156px` Dynamic Island pill at the top shows `by: ar_sep v2.5.4` with a smooth right-to-left marquee.
-- **5 selectable menu themes**. Choose **Midnight**, **Ocean**, **Purple**, **Crimson**, or **Emerald** in **Appearance**.
-- **New `Recycle Bin` tab**. A home for maintenance actions: **Diagnostic Log**, **Clear Diagnostic Log**, and **Clean Memory Now**.
-- **Full Audio DSP (`Audio DSP` tab)**. Soundbar-style audio processing with:
+### What's New
+- **Phone-frame mod menu redesign (8 tabs)**: Vertically centered floating frame (`460px × 76vh`, max `86vh`) with top-aligned modern inline SVG icons inside gradient rounded-square tiles (replacing legacy emoji icons).
+- **Dynamic Island credit**: Compact `156px` Dynamic Island pill at the top displaying `by: ar_sep v2.5.4` with a smooth right-to-left marquee.
+- **5 selectable menu themes**: Switch between **Midnight**, **Ocean**, **Purple**, **Crimson**, and **Emerald** in **Appearance**.
+- **New `Recycle Bin` tab**: Dedicated home for maintenance actions — **Diagnostic Log**, **Clear Diagnostic Log**, and **Clean Memory Now**.
+- **Full Audio DSP (`Audio DSP` tab)**: Soundbar-style audio processing featuring:
   - **Soundbar Presets**: `Off`, `Music`, `Movie`, `Dialog`, `Night`, and `Custom`.
-  - **5-Band Equalizer**: `60 Hz`, `250 Hz`, `1 kHz`, `4 kHz`, and `12 kHz` bands from `-9 dB` to `+9 dB`.
-  - **Cinema Dialog Mode** and **Bass Boost** (`0` / `+3` / `+6` / `+9 dB`).
-  - **Real-Time Compressor**: `Off`, `Soft`, and `Night` presets to control loud peaks.
-  - **Reset Audio DSP** action, plus a smoother **10-step Vocal Cut** (`10%`–`100%`) in **Karaoke**.
-- **Auto Light Mode on Tizen < 7**. Lightweight mode turns on automatically on first install on Samsung Tizen 6 and older TVs.
-- **English default on first install**. New installs and **Reset** now default to English (`en`) in both the mod menu and launcher screen.
-- **Categorized submenus**. All menu items are grouped cleanly across **Blocking**, **Playback**, **Karaoke**, **Appearance**, **Audio DSP**, **Shorts**, **System**, and **Recycle Bin**.
+  - **5-Band Equalizer**: Interactive `60 Hz`, `250 Hz`, `1 kHz`, `4 kHz`, and `12 kHz` bands (`-9 dB` to `+9 dB`).
+  - **Cinema Dialog Mode** & **Bass Boost** (`0` / `+3` / `+6` / `+9 dB`).
+  - **Real-Time Compressor**: `Off`, `Soft`, and `Night` presets to tame loud spikes.
+  - **Reset Audio DSP** action and smoother **10-step Vocal Cut** (`10%`–`100%`) in **Karaoke**.
+- **Auto Light Mode on Tizen < 7**: Automatically enables lightweight mode on first install when running on Samsung Tizen 6 and older TVs.
+- **English default on first install**: Fresh installations (and **Reset**) now default to English (`en`) across both the mod menu and launcher screen.
+- **Categorized submenus**: Reorganized all menu items cleanly across **Blocking**, **Playback**, **Karaoke**, **Appearance**, **Audio DSP**, **Shorts**, **System**, and **Recycle Bin**.
 
-### Improved
-- **Removed heavy decorations**. The heavy SVG planet wallpaper and the home-screen speed bar (`1×`) were removed for faster drawing and a cleaner layout.
-- **Smaller release bundle**. `loader.js` and `tv_user.js` are minified with `terser` (`--ecma 5 --compress --mangle`). The unsigned `.wgt` package is now about `60.9 KB`, while the source repo stays readable.
+### Removed / Lightened
+- Removed the heavy SVG planet wallpaper and the home-screen speed bar (`1×`) for faster rendering and a cleaner layout.
+- Minified release bundle (`loader.js` & `tv_user.js`) with `terser` (`--ecma 5 --compress --mangle`), shrinking the unsigned `.wgt` package to ~`60.9 KB` while keeping the source repo readable.
 
 ### Fixed
-- **Menu transparency modes (`Glass` / `Solid` / `Opaque`)**. Fixed CSS specificity (`#ytmod-tv-menu#ytmod-tv-menu .m-shell`) so switching transparency now changes the menu background. Tuned opacity/blur for readability over bright video: `Glass` `0.68` + `blur(12px)`, `Solid` `0.86` + `blur(8px)`, `Opaque` `0.96` + `text-shadow`.
-- **Audio DSP cleanup on Reset**. `resetSettings()` now calls `disconnectDspNodes()`, so audio nodes disconnect cleanly.
-- **Shorts diagnostic localization**. Translated the 4 Shorts diagnostic labels for Indonesian (`id`) and English (`en`).
-- **TV Identity (`Cobalt` / `Native Tizen`) now stays saved after restart**. It syncs YouTube storage and widget storage through `postMessage` when changed, on startup, and on **Reset**.
-- **Loading-screen language sync**. The launcher screen now follows the language chosen in the mod menu (`setLang` synced with `setUaMode`).
-- **Kept full v2.5.3 subtitle loading**. `loadModule('captions')` and `createSubtitlesModuleIfNeeded` are still intact. Subtitles turn on reliably even when the caption module has not loaded yet.
+- **Menu transparency modes (`Glass` / `Solid` / `Opaque`)**: Fixed CSS specificity (`#ytmod-tv-menu#ytmod-tv-menu .m-shell`) so switching transparency actually updates the menu background, and tuned opacity/blur for readability over bright videos (`Glass` `0.68` + `blur(12px)`, `Solid` `0.86` + `blur(8px)`, `Opaque` `0.96` + `text-shadow`).
+- **Audio DSP cleanup on Reset**: `resetSettings()` now calls `disconnectDspNodes()` so audio nodes are cleanly disconnected when resetting.
+- **Shorts diagnostic localization**: Localized the 4 Shorts diagnostic status labels for Indonesian (`id`) and English (`en`).
+- **TV Identity (`Cobalt` / `Native Tizen`) now persists on restart**: Syncs both YouTube storage and widget storage automatically via `postMessage` when changed, on startup, and on **Reset**.
+- **Loading-screen language sync**: The launcher screen now follows the language you pick in the mod menu (`setLang` synced alongside `setUaMode`).
+- **Preserved full v2.5.3 subtitle loading**: Kept `loadModule('captions')` and `createSubtitlesModuleIfNeeded` intact so turning subtitles on works reliably even on videos whose caption module has not loaded yet.
 
 ## [2.5.3] - 2026-12-27
 
-A small update to make video sharper and give 4K/HDR Samsung TV owners full control over picture quality.
+A focused update to make video playback sharper and give 4K/HDR Samsung TV owners full control over picture quality.
 
-### Added
-- **`4K (2160p)` and `1440p` quality options**. In the **Playback** tab, you can now lock video quality to `Auto`, `4K (2160p)`, `1440p`, `1080p`, or `720p`.
-- **TV Identity switch (`Cobalt` / `Native Tizen`)**. New option in the **System** tab. If videos look soft or low resolution on a 4K/HDR Samsung TV, switch to **Native Tizen** and reopen the app to use your TV's built-in identity.
-- **Complete 8-language translations**. Added the new TV Identity labels to all 8 supported languages (`188/188` menu items each, none missing).
+### What's New
+- **Added `4K (2160p)` and `1440p` Quality Options**: You can now lock video quality to `Auto`, `4K (2160p)`, `1440p`, `1080p`, or `720p` in the **Playback** tab.
+- **TV Identity Switch (`Cobalt` / `Native Tizen`)**: New option in the **System** tab. If videos look soft or lower resolution on a 4K/HDR Samsung TV, switch to **Native Tizen** and reopen the app to use your TV's built-in identity.
 
-### Improved
-- **Stronger video quality lock**. The app calls both `setPlaybackQualityRange` and `setPlaybackQuality`. If your chosen quality is missing, it picks the highest available resolution. If YouTube drops quality mid-video, it locks it again.
+### Improvements & Fixes
+- **Stronger Video Quality Lock**: Calls both `setPlaybackQualityRange` and `setPlaybackQuality`, automatically picks the highest available resolution if your chosen target is missing, and re-locks quality if YouTube drops the resolution mid-video.
+- **Complete 8-Language Translations**: Added the new TV Identity labels to all 8 supported languages (`188/188` menu items each, zero missing).
 
 ## [2.5.2] - 2026-12-27
 
-A big update for everyday viewing comfort, stronger ad blocking, more languages, and smoother performance on Samsung Tizen TVs.
+A major update focused on everyday viewing comfort, stronger ad blocking, more languages, and smoother performance on Samsung Tizen TVs.
 
-### Added
-- **Volume Booster (100% / 125% / 150% / 200%)**. Boosts quiet videos from the **Playback** tab with a gentle built-in limiter. Voices sound louder without distorting TV speakers. It uses no extra resources at `100%`.
-- **Quick remote skip (`CH+` / `CH-` / Red)**. Jump forward or backward by `10`, `30`, or `60` seconds without pressing left/right many times. Set the step size in the **Playback** tab.
-- **Aggressive Buffering**. Optional toggle in the **Playback** tab. It asks the TV to load video data further ahead for smoother playback and fewer pauses.
-- **Cleaner viewing (Appearance tab)**:
-  - **Hide end screens**: removes suggestion cards and autoplay overlays at the end of a video.
-  - **Hide comments**: hides the comment panel and button.
-  - **Pillarbox video**: keeps the original video shape with black bars instead of cropping the edges.
-- **2 new languages (8 total)**. Added **Tiếng Việt** (`vi`) and **ภาษาไทย** (`th`). Full translations (`183/183` menu items each) now cover Indonesian, English, Malay, Spanish, Japanese, Arabic (auto right-to-left), Vietnamese, and Thai.
+### What's New
+- **Volume Booster (100% / 125% / 150% / 200%)**: Boosts quiet videos right from the **Playback** tab using a gentle built-in limiter so voices sound louder without distorting your TV speakers. Uses zero extra resources when left at `100%`.
+- **Quick Remote Skip (`CH+` / `CH-` / Red)**: Jump forward or backward by `10`, `30`, or `60` seconds without pressing left/right repeatedly. Configure the step size in the **Playback** tab.
+- **Aggressive Buffering**: Optional toggle in the **Playback** tab that asks the TV to load video data further ahead for smoother playback and fewer pauses.
+- **Cleaner Viewing (Appearance tab)**:
+  - **Hide end screens**: Removes suggestion cards and autoplay overlays at the end of a video.
+  - **Hide comments**: Hides the comment panel and button for a cleaner screen.
+  - **Pillarbox video**: Keeps the original video shape with black bars instead of cropping the edges.
+- **2 New Languages (8 total)**: Added **Tiếng Việt** (`vi`) and **ภาษาไทย** (`th`), bringing full translations (183/183 menu items each) to Indonesian, English, Malay, Spanish, Japanese, Arabic (auto right-to-left), Vietnamese, and Thai.
 
-### Improved
-- **Blocks Shopping & QR product ads**. Removes the purple QR product panels beside regular videos and Shorts, along with normal video ads.
-- **Keeps video quality sharp**. Updated the TV player identity so hiding Shorts no longer lowers video resolution.
-- **Faster and lighter**. Ad cleanup now works directly on page data instead of copying it again and again. Home and video pages load faster on low-end TVs.
+### Better Ad Blocking & Video Quality
+- **Blocks Shopping & QR Product Ads**: Removes those purple QR code product panels that appear beside regular videos and Shorts, alongside standard video ads.
+- **Keeps Video Quality Sharp**: Updated the TV player identity so hiding Shorts no longer causes lower video resolution.
+- **Faster & Lighter**: Ad cleanup now works directly on page data instead of copying it over and over, making home and video pages load faster on low-end TVs.
 
-### Fixed
-- **Fixed `CH+`, `CH-`, and `0` buttons on TV remotes**. These keys are now registered with Samsung Tizen, so quick skip (`CH+`/`CH-`) and **Audio Only mode** (`0`) respond when pressed.
-- **Safer Volume Booster reset and errors**. **Reset** now returns Volume Booster to `100%` right away. The TV shows a clear message if a video blocks audio processing.
-- **More reliable playback commands**. Commands to the player retry automatically if they fail while a video is still loading. The ad cleaner no longer wraps itself twice.
+### Bug Fixes
+- **Fixed `CH+`, `CH-`, and `0` buttons on TV remotes**: Registered these keys with Samsung Tizen so quick-skip (`CH+`/`CH-`) and **Audio Only mode** (`0`) actually respond when pressed.
+- **Safer Volume Booster reset & errors**: Pressing **Reset** now immediately returns Volume Booster back to `100%`, and the TV shows a clear message if a video blocks audio processing.
+- **More reliable playback commands**: Commands sent to the player now retry automatically if they fail while a video is still loading, and the ad cleaner never wraps itself twice.
 
 ## [2.5.1] - 2026-12-25
 
-### Added
-- **Audio Only / full black screen mode** (**Playback** tab and `0` key). Shows a solid black overlay while audio keeps playing. Press `0`, `OK`, `Back`, or click the screen to turn it back on.
-- **Mini progress bar + SponsorBlock segment markers** (**Appearance** tab). A thin `2px` line at the bottom edge of the screen with a colored dot for each SponsorBlock segment.
-- **Cinema mode (*Clean Watch*)** (**Appearance** tab). Hides the title overlay, info cards, end screen, and live chat while watching.
-- **Menu accent color themes** (**Appearance** tab). Choose **Red**, **White**, **Blue**, **Green**, or **Amber** for the active tab indicator, toggle buttons, and mini progress bar.
-- **More languages in I18N**. Now supports **Indonesia**, **English**, **Malay (`ms`)**, **Español (`es`)**, **日本語 (`ja`)**, and **العربية (`ar`, auto RTL)**, with safe fallback to EN/ID.
-- **Automatic SponsorBlock cache limit** (`SB_CACHE_MAX = 40`). Prevents memory growth on low-RAM Samsung Tizen 5.0 TVs.
-- **Plain lyrics auto-scroll speed** (**Karaoke** tab). Choose **Slow (0.75×)**, **Normal (1×)**, or **Fast (1.35×)** for LRCLIB lyrics without timestamps.
-- **Hide channel watermark** (**Blocking** tab). Hides the small logo / subscribe button in the video corner.
-- **`Buy Me a Coffee` menu (System tab)**. Shows a QR popup loaded lazily from GitHub Raw, so it adds no RAM load or `.wgt` size. Close it with `OK`, `Back`, `Esc`, or a click.
-- **Performance mode** (**System** tab). Choose **Power Saver** (background check interval 1.5× slower) or **Responsive** (standard interval).
-- **Hide Super Thanks / Gift / Super Chat buttons** (**Blocking** tab). Cleans donation buttons from the watch screen (on by default).
+### Diubah (UI Menu Mod Panel Gelap Transparan Ringan)
+- **Panel apung kanan gelap semi-transparan minimalis**: header ringkas (`YouTube MOD ●` + badge `v2.5.1` + tombol tutup `×`), kartu pengaturan membulat dengan sakelar *pill* dan chip nilai, 6 tab ikon horizontal di bawah (`Block`, `Play`, `Karaoke`, `Look`, `Shorts`, `System`), kredit `by:ar_sep · v2.5.1`, serta *gesture bar* tipis.
+- **Ringan di TV Tizen 5.0**: menghapus widget dekoratif berat (status bar jam, *gauge* SVG, *quick toggle pill*, dan *dock*), menghapus `innerHTML` di `renderMenu()`, serta menjaga mode bawaan `Solid` tanpa *backdrop blur*.
+- **Seluruh mode latar tetap transparan**: `Glass` (`rgba(18,22,32,0.62)` + `blur(6px)`), `Solid` default (`rgba(18,22,32,0.78)`), dan `Gelap Pekat` (`rgba(16,20,28,0.90)`).
 
-### Fixed
-- **Karaoke auto-next failed to find lyrics**. Added a short wait when the new video's `author`/`duration` is not ready, plus one auto-retry before marking the state `'empty'`. Search logic and lyric timing are unchanged.
-- **Remote navigation for the bottom tab bar**. Fixed `Up`/`Down` for the one-row 6-tab bar at the bottom. `Up` goes to the settings list above, `Left`/`Right` changes tabs, and `Down` from the last list row goes to the tab bar.
-- **Subtitles could not be turned on**. `subtitlesOn()` now checks both `isSubtitlesOn()` and `getOption('captions', 'track')`. `toggleSubtitles()` calls `loadModule('captions')`, picks the best track (`pickBestCaptionTrack()`, active language → English → first track), sets it with `setOption('captions', 'track', pick)` + `reload`, updates the switch right away (`renderMenu()`), and shows a toast if the video has no subtitles.
+### Diperbaiki
+- **Karaoke auto-next gagal menemukan lirik**: menambahkan jeda tunggu ringan bila `author`/`duration` video baru belum siap serta 1× *auto-retry* sebelum mengunci status `'empty'` (tanpa mengubah logika pencarian maupun tempo lirik).
+- **Navigasi remote bar tab bawah**: menyesuaikan tombol `Atas`/`Bawah` untuk tata letak 1 baris horizontal 6 tab di bawah (`Atas` masuk ke daftar pengaturan di atas, `Kiri`/`Kanan` pindah tab, `Bawah` dari baris terakhir daftar turun ke bar tab).
+- **Subtitle tidak bisa dihidupkan**: `subtitlesOn()` kini memeriksa `isSubtitlesOn()` sekaligus `getOption('captions', 'track')`; `toggleSubtitles()` memanggil `loadModule('captions')`, memilih *track* terbaik (`pickBestCaptionTrack()`, prioritas bahasa aktif → Inggris → *track* pertama), menyetelnya via `setOption('captions', 'track', pick)` + `reload`, memperbarui status sakelar otomatis (`renderMenu()`), dan menampilkan toast jika video tidak memiliki subtitle.
 
-### Improved
-- **Redesigned the mod menu panel**. A minimal dark translucent floating right panel. It has a short header (`YouTube MOD ●` + `v2.5.1` badge + `×` close button), rounded setting cards with pill switches and value chips, 6 horizontal icon tabs at the bottom (`Block`, `Play`, `Karaoke`, `Look`, `Shorts`, `System`), the credit `by:ar_sep · v2.5.1`, and a thin gesture bar.
-- **Light on Tizen 5.0 TVs**. Removed heavy decorative widgets (clock status bar, SVG gauge, quick toggle pill, and dock). Removed `innerHTML` in `renderMenu()`. Kept `Solid` as the default mode without backdrop blur.
-- **All background modes stay translucent**: `Glass` (`rgba(18,22,32,0.62)` + `blur(6px)`), default `Solid` (`rgba(18,22,32,0.78)`), and `Gelap Pekat` (`rgba(16,20,28,0.90)`).
-- **Removed the `Open Shorts (Test)` menu** from the **Shorts** tab to keep the list short.
-- **Tidied the 6 menu tabs**. Removed duplicate rows `Close` (Appearance) and `shortsAdBlock` (Shorts). Merged the SponsorBlock segment count into the `SponsorBlock` subtitle (Blocking). Shortened `shortsDiag`. Moved `Reset` to the **System** tab. Fixed the **Karaoke** tab order. Moved the `Diagnostic Log` / `memCleanRunSub` text into the `STR` dictionary.
+### Dihapus
+- **Menu `Buka Shorts (Uji)`** dihapus dari tab **Shorts** agar daftar lebih ringkas.
+- **Perapian isi 6 tab menu**: menghapus baris duplikat `Tutup` (Tampilan) dan `shortsAdBlock` (Shorts), menggabung jumlah segmen SponsorBlock ke subtitle `SponsorBlock` (Blokir), meringkas `shortsDiag`, memindahkan `Reset` ke tab **Sistem**, merapikan urutan tab **Karaoke**, dan memindahkan teks `Diagnostic Log` / `memCleanRunSub` ke kamus `STR`.
+
+### Ditambahkan
+- **Mode Audio Only / Layar Hitam Penuh** (tab **Putar** & tombol `0`): menampilkan overlay hitam pekat sementara audio tetap berjalan; tekan `0`, `OK`, `Kembali`, atau klik layar untuk menyalakan kembali.
+- **Mini Progress Bar + Penanda Segmen SponsorBlock** (tab **Tampilan**): garis tipis `2px` di tepi bawah layar lengkap dengan titik warna tiap segmen SponsorBlock.
+- **Mode Bioskop (*Clean Watch*)** (tab **Tampilan**): menyembunyikan overlay judul, kartu info, *end screen*, dan chat live saat menonton.
+- **Tema Warna Aksen Menu Mod** (tab **Tampilan**): pilihan **Merah**, **Putih**, **Biru**, **Hijau**, dan **Amber** untuk indikator tab aktif, tombol toggle, dan mini progress bar.
+- **Bahasa Tambahan di I18N**: kini mendukung **Indonesia**, **English**, **Melayu (`ms`)**, **Español (`es`)**, **日本語 (`ja`)**, dan **العربية (`ar`, otomatis RTL)** dengan *fallback* aman ke EN/ID.
+- **Batas Cache Otomatis SponsorBlock** (`SB_CACHE_MAX = 40`): mencegah pembengkakan memori pada TV Samsung Tizen 5.0 ber-RAM kecil.
+- **Kecepatan Auto-Scroll Lirik Polos** (tab **Karaoke**): pilihan **Lambat (0.75×)**, **Normal (1×)**, dan **Cepat (1.35×)** untuk lirik LRCLIB tanpa *timestamp*.
+- **Sembunyikan Watermark Channel** (tab **Blokir**): menghilangkan logo kecil / tombol subscribe di sudut video.
+- **Menu `Traktir Kopi` / `Buy Me a Coffee` (tab Sistem)**: menampilkan *popup* kode QR secara *lazy* dari GitHub Raw (tanpa menambah beban RAM atau ukuran `.wgt`), tertutup dengan `OK`, `Kembali`, `Esc`, atau klik.
+- **Mode Performa** (tab **Sistem**): pilihan **Hemat Daya** (interval pengecekan latar 1,5× lebih jarang) vs **Responsif** (interval standar).
+- **Sembunyikan Tombol Super Thanks / Gift / Super Chat** (tab **Blokir**): merapikan layar putar dari tombol donasi (default aktif).
 
 ## [2.5.0] - 2026-12-25
 
-### Added
-- **Menu navigation improvements (6 UX fixes)**:
-  - Two-step confirm for **Reset** (`Press OK again within 5 seconds`). The `Right` button no longer resets by accident.
-  - Pressing `Up` from the first list row returns focus to the tab bar above.
-  - The **SponsorBlock categories** submenu now shows a title breadcrumb (`‹ SponsorBlock Categories`) and a `‹ Back` row at the top.
-  - The menu remembers the last tab and row position during the session.
-  - Click/pointer support on tabs, breadcrumb, and every option row.
-  - An item position indicator (`1/9`) in the header and quick `Ch+ / Ch-` (`Page Up / Page Down`) jump by 4 rows.
-  - Clicking outside the panel (transparent area) closes the menu automatically. Added a gentle `:hover` effect for air mouse / touchpad.
-  - Global shortcuts (`Green`, `Blue`, `Rewind`) are isolated with `!menuOpen()` so they do not fire while the mod menu is open.
-  - `Glass` blur is lighter (`12px` → `8px`) for smoother use on Tizen 5.0/5.5 TVs.
-- **Appearance tab: menu text size (`Small` / `Medium` / `Large`)**. Saved in `localStorage` (`ytmod_menu_text_size`, default `Medium`). Panel width adjusts automatically to stay balanced on the TV.
-- **Bigger hint text and nicer typography**. The hint row (`Arrows: pick tab/option • OK: open/change • Back: back`) is larger, centered, and framed in a soft pill so it is easy to read from across the room.
+### Diubah (Desain Menu Mod Minimalis Modern)
+- **Tampilan menu mod didesain ulang menjadi panel kanan minimalis semi-transparan**: diposisikan sebagai *drawer* ringkas di sisi kanan layar (`~33%` lebar layar) dengan latar belakang sedikit transparan agar video tetap terlihat jelas; tab tersusun horizontal 3×2 rapi, pemisah *hairline* halus, animasi geser dari kanan, dan aksen merah YouTube (`#ff2e2e`) pada tab aktif serta *toggle switch*.
+- **Header lebih bersih & lebih ringan**: menghapus efek 3D orbit, partikel, *underline* neon, dan `drop-shadow` bertumpuk (`yt3d-*`) dan menggantinya dengan badge merek horizontal sederhana agar navigasi jauh lebih ringan di Samsung Tizen 5.0+.
+- **Daftar pengaturan rata (*flat rows*)**: baris tanpa kotak tebal dengan pemisah tipis, *pill* nilai minimalis, dan *scrollbar* ramping; tetap mendukung mode latar `Glass`, `Solid`, dan `Gelap Pekat` serta efek *fade*.
 
-### Fixed
-- **SponsorBlock loop on music videos (start and end of song)**:
-  - Added per-video skipped segment tracking (`skippedSegments`), a 1.2-second cooldown (`skipCooldownUntil`), and checks for `v.seeking` / `v.ended` / `v.readyState`. This stops repeated skips while the TV is buffering or jumps back to an earlier keyframe.
-  - Merged overlapping or nearby segments into one jump so they do not trigger chained skips.
-  - Kept end-of-video segments (`outro` / `music_offtopic`) from jumping past `v.duration` (clamped to `duration - 0.25`). The video now ends normally and does not loop back to the start.
-  - Validated API segments (ignore invalid ones, ones 0.25 seconds or shorter, or ones that start at the very end). Segment state resets on video change, segment reload, or settings reset.
-  - Fixed a variable shadowing bug in `skipTick()` (`var t = v.currentTime` overwrote the translation function `t()`). This caused `TypeError: t is not a function` when a skip toast appeared.
+### Ditambahkan
+- **Penyempurnaan navigasi menu mod (6 peningkatan UX)**:
+  - Konfirmasi dua langkah untuk tombol **Reset** (`Tekan OK lagi dalam 5 detik`); tombol `Kanan` tidak lagi mengeksekusi reset secara tidak sengaja.
+  - Menekan `Atas` dari baris pertama daftar otomatis mengembalikan fokus ke bar tab di atas.
+  - Submenu **Kategori SponsorBlock** kini menampilkan *breadcrumb* judul (`‹ Kategori SponsorBlock`) serta baris `‹ Kembali` di bagian teratas.
+  - Menu mengingat tab dan posisi baris terakhir selama sesi aktif.
+  - Dukungan klik/pointer (`click`) pada tab, *breadcrumb*, dan setiap baris opsi.
+  - Indikator posisi item (`1/9`) di header serta tombol lompat cepat `Ch+ / Ch-` (`Page Up / Page Down`) per 4 baris.
+  - Klik di luar panel (area transparan) menutup menu otomatis, serta efek `:hover` halus untuk *air mouse* / touchpad.
+  - Shortcut global (`Hijau`, `Biru`, `Rewind`) diisolasi dengan `!menuOpen()` agar tidak terpicu saat menu mod terbuka.
+  - Blur mode `Glass` diringankan (`12px` → `8px`) agar lebih mulus di TV Tizen 5.0/5.5.
+- **Tab Tampilan — Ukuran teks menu (`Kecil` / `Sedang` / `Besar`)**: pilihan ukuran huruf panel menu mod tersimpan di `localStorage` (`ytmod_menu_text_size`, default `Sedang`) dan menyesuaikan lebar panel secara otomatis agar tetap proporsional di TV.
+- **Teks petunjuk & tipografi diperbesar dan dipercantik**: baris petunjuk (`Panah: pilih tab/opsi • OK: buka/ubah • Kembali: kembali`) kini lebih besar, terpusat, dan dibingkai pill halus agar mudah dibaca dari jarak jauh.
 
-### Improved
-- **Redesigned mod menu into a modern, minimal right panel**. A compact translucent drawer on the right side (`~33%` screen width) keeps the video visible. Tabs are laid out in a neat 3×2 grid, with thin hairline dividers, a slide-in-from-right animation, and a YouTube red accent (`#ff2e2e`) for the active tab and toggle switches.
-- **Cleaner, lighter header**. Removed 3D orbit effects, particles, neon underline, and stacked `drop-shadow` (`yt3d-*`). A simple horizontal brand badge replaces them, making navigation much faster on Samsung Tizen 5.0+.
-- **Flat setting rows**. Rows have no heavy boxes, using thin dividers, small value pills, and a thin scrollbar. `Glass`, `Solid`, and `Gelap Pekat` background modes and fade effects are still supported.
+### Diperbaiki
+- **SponsorBlock loop pada video musik (awal & akhir lagu)**:
+  - Menambahkan pelacakan segmen yang sudah dilewati per video (`skippedSegments`), jeda pendinginan 1,2 detik (`skipCooldownUntil`), dan pengecekan `v.seeking` / `v.ended` / `v.readyState` agar *skip* tidak terpicu berulang kali saat TV masih *buffering* atau jatuh ke *keyframe* sebelumnya.
+  - Menggabungkan segmen yang tumpang tindih atau berdekatan menjadi satu lompatan agar tidak memicu *skip* berantai.
+  - Menjaga segmen di akhir video (`outro` / `music_offtopic`) agar tidak melompat melewati `v.duration` (di-*clamp* ke `duration - 0.25`) sehingga video selesai secara normal dan tidak kembali looping ke awal.
+  - Memvalidasi segmen dari API (mengabaikan segmen invalid, berdurasi <= 0,25 detik, atau yang dimulai di ujung akhir video) serta mereset status saat ganti video, muat ulang segmen, atau reset pengaturan.
+  - Memperbaiki *bug* variable shadowing di `skipTick()` (`var t = v.currentTime` menimpa fungsi translasi `t()`) yang menyebabkan `TypeError: t is not a function` saat menampilkan toast notifikasi *skip*.
 
 ## [2.4.9] - 2026-12-23
 
-### Improved
-- **Lighter thumbnail observer**. Removed global `style` attribute watching and `querySelectorAll('*')`. It now only handles new nodes (`addedNodes`) and `src` changes on `<img>`. The safety interval is now 8 seconds (was 2.5 seconds).
-- **Less forced reflow and fewer ad/Shorts checks**. Explicit ad slots are hidden with pure CSS. `hideBrowseAdTiles` is throttled to 2 seconds with a text cache. `hasVisibleSponsoredBadge` stops at 250 nodes. `collapseShortsSidebarGap` uses a status cache. `shortsTick` interval is now 800ms, and the digital clock updates every 15 seconds.
-- **Lighter default menu look**. The default menu transparency mode is now **`Solid`** (no `backdrop-filter: blur(14px)`). In non-`Glass` modes or when fade effects are off, `.yt3d-*` animations, orbit, particles, and stacked `drop-shadow` are turned off with CSS.
-- **Low-spec TV profile (`app-quality-root`) stays on by default**. Old and entry-level TVs stay light. You can still override it manually with `localStorage.setItem('ytmod_force_hq_ui', '1')`.
-- **One `JSON.parse` wrapper**. Combined the two monkey-patch layers into one wrapper with an early return for non-object values.
-- **Auto minify in `build.sh`**. Added ES5 minification with `terser` for `loader.js` and `tv_user.js` (or a plain copy fallback if `terser` is missing). `.wgt` content size dropped from about 174 KB to about 92 KB (about 33 KB compressed).
+### Dioptimalkan (Performa Ringan untuk Smart TV)
+- **Observer thumbnail lebih ringan**: menghapus pemantauan atribut `style` global dan `querySelectorAll('*')`; kini hanya memproses node baru (`addedNodes`) dan perubahan `src` pada `<img>`, dengan interval pengaman 8 detik (sebelumnya 2,5 detik).
+- **Kurangi *forced reflow* & polling iklan/Shorts**: slot iklan eksplisit disembunyikan via CSS murni; `hideBrowseAdTiles` di-*throttle* 2 detik dengan cache panjang teks; `hasVisibleSponsoredBadge` dibatasi 250 node; `collapseShortsSidebarGap` memakai cache status; interval `shortsTick` diubah ke 800ms dan jam digital ke 15 detik.
+- **Tampilan menu default lebih ringan**: mode transparansi menu default diubah ke **`Solid`** (tanpa `backdrop-filter: blur(14px)`). Di mode non-`Glass` atau saat efek fade mati, animasi `.yt3d-*`, orbit, partikel, dan `drop-shadow` bertumpuk dinonaktifkan lewat CSS.
+- **Profil TV spek rendah (`app-quality-root`)**: dibiarkan aktif secara default agar TV lama/entry-level tetap ringan (tetap dapat di-override manual lewat `localStorage.setItem('ytmod_force_hq_ui', '1')`).
+- **Satu wrapper `JSON.parse`**: menggabungkan dua lapisan monkey-patch `JSON.parse` menjadi satu wrapper tunggal dengan *early return* untuk nilai non-objek.
+- **Minifikasi otomatis di `build.sh`**: menambahkan minifikasi ES5 via `terser` untuk `loader.js` dan `tv_user.js` (dengan fallback salin biasa jika `terser` tidak terpasang). Ukuran isi `.wgt` turun dari ~174 KB menjadi ~92 KB (~33 KB terkompresi).
 
-### Fixed
-- **Digital Clock toggle in the mod menu**. Connected `setClockEnabled()` directly to `renderClock()` through `syncClockFn`. Unified the red button logic (`keyCode 403`) so changes show right away from the menu or remote.
+### Diperbaiki
+- **Toggle Jam Digital di menu mod**: menghubungkan `setClockEnabled()` langsung ke `renderClock()` melalui `syncClockFn` dan menyatukan logika tombol merah (`keyCode 403`) agar perubahan tampil seketika dari menu maupun remote.
 
 ## [2.4.8] - 2026-12-23
 
-### Added
-- **Appearance tab — Mod menu transparency**: choose `Glass`, `Solid`, or `Gelap Pekat`.
-- **Appearance tab — Smooth fade-in / fade-out effect** for the mod menu and toasts.
-- **Blocking tab — Hide Shopping / Products in videos**: filters shopping overlays and cards in both JSON and DOM.
-- **System tab — Check for updates from GitHub Releases**: checks the latest version at `arifstia/youtube-mod-rust`.
-- **System tab — Memory Saver mode (auto-clean DOM cache)**: periodically removes hidden ad nodes and caps internal cache size.
+### Ditambahkan
+- **Tab Tampilan — Transparansi Menu Mod**: pilihan `Glass`, `Solid`, atau `Gelap Pekat`.
+- **Tab Tampilan — Efek Fade-In / Fade-Out Halus** untuk menu mod dan toast.
+- **Tab Blokir — Sembunyikan Belanja / Produk di Video**: menyaring overlay dan kartu belanja di JSON maupun DOM.
+- **Tab Sistem — Cek Update dari GitHub Release**: memeriksa versi terbaru di `arifstia/youtube-mod-rust`.
+- **Tab Sistem — Mode Hemat Memori (Auto-Clean Cache DOM)**: membersihkan node iklan tersembunyi & membatasi ukuran cache internal secara berkala.
 
 ## [2.4.7] - 2026-12-23
 
-### Fixed
-- **Stronger Home/Browse ad blocking (`Bersponsor • ...`, `Press and hold for ad options`)**:
-  - `stripShortsAndAds` now walks through `tvBrowseRenderer`, `tvSurfaceContentRenderer`, `horizontalListRenderer`, `gridRenderer`, `itemSectionRenderer`, `tiles`, and `continuationItems` to greater depth. Home ad cards are removed from the JSON response before drawing.
-  - `isAdObject` now recognizes more YouTube TV ad renderers (`adPlacementRenderer`, `promotedVideoRenderer`, `displayAdRenderer`, `brandVideoSingletonRenderer`, `TILE_CONTENT_TYPE_AD`) and text/URLs (`Bersponsor`, `Sponsored`, `Press and hold for ad options`, `aboutThisAd`, `yt.be/qr/`).
-  - `hideBrowseAdTiles` now scans `ytlr-tile-renderer` cards directly (it no longer stops at 800 hidden elements). It recognizes both the bullet `•` (`\u2022`) and middle dot `·` (`\u00b7`).
+### Diperbaiki
+- **Blokir iklan Beranda/Browse (`Bersponsor • ...`, `Tekan lama untuk opsi iklan`) diperkuat**:
+  - `stripShortsAndAds` kini menelusuri `tvBrowseRenderer`, `tvSurfaceContentRenderer`, `horizontalListRenderer`, `gridRenderer`, `itemSectionRenderer`, `tiles`, dan `continuationItems` hingga kedalaman lebih dalam agar kartu iklan di beranda terhapus sejak dari respons JSON sebelum dirender.
+  - `isAdObject` kini mengenali lebih banyak renderer iklan YouTube TV (`adPlacementRenderer`, `promotedVideoRenderer`, `displayAdRenderer`, `brandVideoSingletonRenderer`, `TILE_CONTENT_TYPE_AD`, serta teks/URL `Bersponsor`, `Sponsored`, `Tekan lama untuk opsi iklan`, `aboutThisAd`, `yt.be/qr/`).
+  - `hideBrowseAdTiles` kini memindai kartu `ytlr-tile-renderer` secara langsung (tidak lagi berhenti di 800 elemen tersembunyi) dan mengenali karakter bullet `•` (`\u2022`) maupun titik tengah `·` (`\u00b7`).
 
 ## [2.4.6] - 2026-12-22
 
-### Improved
-- **Moved to a pure-ES5 loader (Tizen 5.0+ to 10.0 support)**. It no longer needs Rust/WASM. It is lighter, loads faster, and works on older Samsung TVs (Tizen 5.0+).
-- **YouTube Shorts support via Cobalt 26 User-Agent**. Shorts show up on Tizen 10.0 / Chromium 130 TVs.
-- **Auto-reload when toggling Shorts**. Turning **Show Shorts** on or off closes the menu, shows a bilingual toast, and reloads the app automatically. This keeps the sidebar clean with no gaps or overlapping icons.
-- **Blue button (reload) fix**. Prevents hangs on the `"Loading YouTube..."` screen and crash loops.
-- **Bilingual Karaoke toast and status (ID/EN)** that follow the menu language.
-- **Stricter Karaoke lyric matching**. Stops wrong lyrics that do not match the song title.
-- **No Shorts auto-scroll feature** (removed on request).
-- **Same app ID**: `AyYTRust01.YouTubeModRust` (`package="AyYTRust01"`). It installs over older versions without creating two apps on the TV.
-- **New app icon** (`icon.png`).
+### Diubah & Diperbarui
+- **Migrasi ke loader pure-ES5 (dukungan Tizen 5.0+ hingga 10.0)**: tidak lagi memerlukan Rust/WASM sehingga lebih ringan, cepat dimuat, dan kompatibel dengan TV Samsung lama (Tizen 5.0+).
+- **Dukungan YouTube Shorts via Cobalt 26 User-Agent**: Shorts muncul di TV Tizen 10.0 / Chromium 130.
+- **Auto-reload saat toggle Shorts**: menghidupkan atau mematikan *Tampilkan Shorts* langsung menutup menu, menampilkan toast dwibahasa, lalu memuat ulang aplikasi otomatis agar sidebar bersih tanpa jarak kosong atau ikon tumpang tindih.
+- **Perbaikan tombol Biru (reload)**: mencegah hang di layar *"Memuat YouTube..."* dan crash loop.
+- **Toast & status Karaoke dwibahasa (ID/EN)** mengikuti pilihan bahasa di menu.
+- **Pencocokan lirik Karaoke lebih ketat** agar tidak menampilkan lirik ngawur/tidak sesuai judul lagu.
+- **Tanpa fitur auto-scroll Shorts** (dihapus atas permintaan).
+- **ID Aplikasi tetap sama**: `AyYTRust01.YouTubeModRust` (`package="AyYTRust01"`), sehingga langsung menimpa versi lama tanpa membuat dua aplikasi di TV.
+- **Ikon aplikasi baru** (`icon.png`).
+
 
 ## [2.4.5] - 2026-12-22
 
 ### Added
-- 3D settings header. The sidebar title now shows "YouTube / Mod Settings" with orbiting rings, floating particles, and a glowing underline.
-- Vocal cut modes: Balanced (250 Hz - 4.2 kHz), Aggressive (175 Hz - 5.8 kHz, default), and Total (L-R, sub-bass below 120 Hz kept). They use cascaded 24 dB/oct filters, makeup gain, and a safety limiter.
-- "Reload lyrics" action in the Karaoke tab.
+
+- 3D settings header: the sidebar title now renders "YouTube / Pengaturan Mod" with orbiting rings, floating particles and a glowing underline.
+- Vocal cut modes: Balanced (250 Hz - 4.2 kHz), Aggressive (175 Hz - 5.8 kHz, default) and Total (L-R, sub-bass below 120 Hz kept), using cascaded 24 dB/oct filters, makeup gain and a safety limiter.
+- "Muat ulang lirik / Reload lyrics" action in the Karaoke tab.
 
 ### Fixed
-- Lyrics loading now tracks state. It times out after 9 seconds and retries automatically (4 s / 8 s / 15 s / 25 s). It stops on video change, ignores stale video titles, and skips empty LRC lines.
-- Vocal removal now reports AudioContext/CORS errors instead of failing silently. It resumes a suspended AudioContext and checks the video element every second.
+
+- Lyrics loading now tracks state, times out after 9 seconds, retries automatically (4 s / 8 s / 15 s / 25 s), aborts on video change, ignores stale video titles and skips empty LRC lines.
+- Vocal removal reports AudioContext/CORS errors instead of failing silently, resumes a suspended AudioContext and checks the video element every second.
 - Default vocal strength is now 100%.
 
 ## [2.4.4] - 2026-12-22
 
 ### Added
-- Thumbnail quality setting (360p / 720p / 1080p, default 1080p). It upgrades ytimg thumbnails, including srcset, CSS background tiles, recycled elements, and shadow DOM. It falls back automatically when a size is missing.
-- Polished settings UI: glass panel, pill values, danger/info row styles, and transitions.
+
+- Thumbnail quality setting (360p / 720p / 1080p, default 1080p) that upgrades ytimg thumbnails, including srcset, CSS background tiles, recycled elements and shadow DOM, with automatic fallback when a size is missing.
+- Polished settings UI: glass panel, pill values, danger/info row styles and transitions.
 
 ### Fixed
-- Removed a duplicate legacy menu stylesheet that overrode the new design. Restored the watch-overlay and karaoke CSS.
+
+- Removed a duplicate legacy menu stylesheet that overrode the new design, and restored the watch-overlay and karaoke CSS.
 
 ## [2.4.0] - 2026-12-22
 
 ### Added
-- Ad-blocking toggle, screen dim level, lyrics font size, microphone echo, and vocal-removal strength in the settings menu.
-- Skip undo with the Rewind key. It restores the position for 8 seconds after a skip.
-- Plain lyrics fallback when there are no synced lyrics, spread across the video duration.
-- Loading and error status on the loader screen, plus a version label in the settings sidebar.
+
+- Ad-blocking toggle, screen dim level, lyrics font size, microphone echo and vocal-removal strength in the settings menu.
+- Skip undo with the Rewind key (restores the position for 8 seconds after a skip).
+- Plain-lyrics fallback when no synced lyrics exist, spread across the video duration.
+- Loading and error status on the loader screen, and a version label in the settings sidebar.
 
 ### Fixed
+
 - Better lyric matching: cleaner titles and author names, several query variants, and channel-name dedupe.
 
 ## [2.3.10] - 2026-12-22
 
-### Improved
-- Minimum Tizen version is now 6.5 (Chromium 80). The app is an ES module with WebAssembly, and the wasm-bindgen glue uses optional chaining. The manifest previously still said 2.4.
+### Changed
+
+- Minimum Tizen version is now 6.5 (Chromium 80): the app is an ES module with WebAssembly and the wasm-bindgen glue uses optional chaining. Previously the manifest still said 2.4.
 
 ## [2.3.9] - 2026-12-21
 
 ### Fixed
-- Vocal removal now uses a frequency-selective Mid/Side filter. It keeps bass and highs and cancels only the center vocal band. It disconnects its audio nodes cleanly when toggled.
+
+- Vocal removal now uses a frequency-selective Mid/Side filter (keeps bass and highs, cancels only the center vocal band) and disconnects its audio nodes cleanly when toggled.
 
 ## [2.3.8] - 2026-12-21
 
-### Improved
-- New Karaoke tab. Karaoke mode, lyrics sync, vocal removal, microphone, and microphone volume are grouped there.
+### Changed
+
+- New Karaoke tab: karaoke mode, lyrics sync, vocal removal, microphone and microphone volume are grouped there.
 
 ## [2.3.7] - 2026-12-21
 
-### Improved
-- The settings list now uses a custom transform-based scroller with its own scrollbar instead of native scrolling. The last row stays visible on Tizen.
+### Changed
+
+- The settings list now uses a custom transform-based scroller with its own scrollbar instead of native scrolling, so the last row stays visible on Tizen.
 
 ## [2.3.6] - 2026-12-21
 
 ### Fixed
-- Direction-aware Left/Right for quality, speed, sleep timer, and microphone gain.
+
+- Direction-aware Left/Right for quality, speed, sleep timer and microphone gain.
 - Turning subtitles off now goes through the player's own toggle.
-- Karaoke status text only draws on the watch page and keeps its style.
-- Settings injection now checks the settings category list instead of the page title.
-- The menu scroll timer no longer stacks.
+- Karaoke status text only renders on the watch page and keeps its style.
+- Settings injection checks the settings category list instead of the page title.
+- Menu scroll timer no longer stacks.
 
 ## [2.3.5] - 2026-12-21
 
 ### Fixed
-- The last card in the settings list (and in the category submenu) was cut off. The list now keeps a bottom margin and scrolls again after layout settles.
+
+- The last card in the settings list (and in the category submenu) was clipped: the list now keeps a bottom margin and re-applies the scroll after layout settles.
 
 ## [2.3.4] - 2026-12-21
 
-### Improved
-- Settings panel reduced to 40% width and 62% height, with smaller text.
+### Changed
+
+- Settings panel reduced to 40% width and 62% height with a smaller type scale.
 
 ## [2.3.3] - 2026-12-21
 
-### Improved
-- Settings panel is now half-width and translucent, with smaller text.
+### Changed
+
+- Settings panel is half-width and translucent, with a smaller type scale.
 
 ### Fixed
-- The settings list now scrolls to the last row (the list itself is the scroll container).
+
+- The settings list now scrolls to the last row (the list is the scroll container).
 
 ## [2.3.2] - 2026-12-21
 
-### Improved
-- Redesigned the on-TV settings overlay. It has a category sidebar (Blocking / Playback / Appearance), card rows with switches, emoji labels, and a category submenu.
+### Changed
+
+- Redesigned the on-TV settings overlay: category sidebar (Blocking / Playback / Appearance), card rows with switches, emoji labels, and a category submenu.
 
 ## [2.3.1] - 2026-12-21
 
 ### Added
+
 - Per-video lyrics sync offset (0.5 s steps, -5 s to +5 s) in the settings menu.
 
 ### Fixed
-- Prefer the LRCLIB result whose track duration is closest to the video. This reduces wrong lyrics.
+
+- Prefer the LRCLIB result whose track duration is closest to the video, reducing mismatched lyrics.
 
 ## [2.3.0] - 2026-12-21
 
 ### Added
+
 - Microphone input with monitoring through the TV speakers and adjustable gain.
 - Vocal removal (center-channel cancellation) for karaoke playback.
 
 ## [2.2.1] - 2026-12-21
 
 ### Added
-- The YouTube settings button ("Setelan") now also opens the mod settings menu, on top of YouTube's own panel.
+
+- The YouTube settings button ("Setelan") also opens the mod settings menu, on top of YouTube's own panel.
 
 ## [2.2.0] - 2026-12-21
 
 ### Added
-- Karaoke mode: synced lyrics from LRCLIB over the video, turned on/off from the settings menu.
+
+- Karaoke mode: synced lyrics from LRCLIB over the video, toggled from the settings menu.
 
 ## [2.1.5] - 2026-12-21
 
 ### Added
-- Player-level controls in the settings menu: video quality lock (1080p/720p), subtitle toggle, autoplay-next toggle, and playback speed, using YouTube's own player API.
-- Categories are now a submenu, so the settings list fits a 720p TV screen without scrolling.
+
+- Player-level controls in the settings menu: video quality lock
+  (1080p/720p), subtitle toggle, autoplay-next toggle and playback speed via
+  YouTube's own player API.
+- Categories are now a submenu, so the settings list fits a 720p TV screen
+  without scrolling.
 
 ### Fixed
-- Audio kept playing in the background after leaving the watch page when a quality switch replaced the video element. The app now tracks and pauses every media element that ever played.
 
-### Improved
+- Audio kept playing in the background after leaving the watch page when a
+  quality switch had replaced the video element: every media element that ever
+  played is tracked and paused.
+
+### Changed
+
 - Semantic selector fallbacks for metadata dots and timestamps.
 
 ## [2.1.2] - 2026-12-21
 
 ### Added
-- Playback speed control (0.75×–2×) in the settings menu. It is saved and applied to the video again.
-- Sleep timer (15/30/60/90 minutes). Remaining time shows in the menu, and playback pauses automatically when time is up.
-- Menu language switch (Indonesian/English), a reset-settings entry, and the active segment count on the SponsorBlock row.
-- Scrollable settings list and a hold-Green fallback to open the menu when the Yellow key is not delivered.
+
+- Playback speed control (0.75×–2×) in the settings menu, persisted and
+  re-applied to the video.
+- Sleep timer (15/30/60/90 minutes) with the remaining time shown in the menu
+  and automatic pause when it expires.
+- Menu language switch (Indonesian/English), a reset-settings entry, and the
+  active segment count on the SponsorBlock row.
+- Scrollable settings list and a hold-Green fallback to open the menu when the
+  Yellow key is not delivered.
 
 ## [2.1.1] - 2026-12-21
 
 ### Added
-- On-TV settings menu. Press **Yellow** to open an overlay that can toggle SponsorBlock, every skip category, and the digital clock. Use the remote to move (Up/Down to pick, Left/Right/OK to change, Back to close).
-- Menu changes are saved in `localStorage` and reload the skip segments for the current video.
+
+- On-TV settings menu: press **Yellow** to open an overlay that can toggle
+  SponsorBlock, every skip category and the digital clock, navigable with the
+  remote (Up/Down to pick, Left/Right/OK to change, Back to close).
+- Menu changes are stored in `localStorage` and reload the skip segments for the
+  current video.
 
 ### Fixed
-- Tizen color keys were registered with wrong names (`ColorF0Green`, `ColorF0Yellow`, `ColorF0Blue`). Only Red was correct. They are now registered as `ColorF0Red`, `ColorF1Green`, `ColorF2Yellow`, and `ColorF3Blue`, so Green/Yellow/Blue keys are delivered to the app.
+
+- Tizen colour keys were registered with the wrong names (`ColorF0Green`,
+  `ColorF0Yellow`, `ColorF0Blue`); only Red was correct. They are now registered
+  as `ColorF0Red`, `ColorF1Green`, `ColorF2Yellow` and `ColorF3Blue`, so the
+  Green/Yellow/Blue keys are actually delivered to the app.
 
 ## [2.0.2] - 2026-12-21
 
 ### Fixed
-- Remaining black boxes on the watch screen. YouTube TV's low-end `app-quality-root` profile is removed from the document. Metadata separator dots and timestamps are made transparent. The right-hand icon pill matches the normal translucent controls.
+
+- Remaining black boxes on the watch screen: YouTube TV's low-end
+  `app-quality-root` profile is stripped from the document, metadata separator
+  dots and timestamps are made transparent, and the right-hand icon pill is
+  matched to the normal translucent controls.
 
 ## [2.0.1] - 2026-12-21
 
 ### Fixed
-- Black background behind the watch-overlay video title and channel metadata. `yt-formatted-string` backgrounds are transparent with a soft text shadow so text stays readable over bright frames.
+
+- Black background behind the watch-overlay video title and channel metadata:
+  `yt-formatted-string` backgrounds are transparent with a soft text shadow for
+  readability over bright frames.
 
 ## [2.0.0] - 2026-12-21
 
+### Changed
+
+- Replaced the external TizenTube import with the project's own TV user script
+  embedded in the WASM at compile time (no third-party CDN).
+
 ### Added
-- SponsorBlock auto-skip with per-category defaults and `localStorage` overrides.
+
+- SponsorBlock auto-skip with per-category defaults and `localStorage`
+  overrides.
 - Ad request blocking for `fetch`/XHR on top of the `JSON.parse` ad strip.
 - Remote shortcuts: Red = clock, Green = SponsorBlock, Blue = reload.
-
-### Improved
-- Replaced the external TizenTube import with the project's own TV user script, embedded in the WASM at compile time (no third-party CDN).
 
 ## [1.2.0] - 2026-12-21
 
 ### Added
+
 - Built-in no-ads `JSON.parse` patch and a project screenshot.
 
 ## [1.1.0] - 2026-12-17
 
 ### Added
+
 - Initial release: Rust/WASM loader for YouTube TV on Tizen.

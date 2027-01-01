@@ -6,7 +6,7 @@
 
 **YouTube TV bebas iklan dengan SponsorBlock, DSP Audio Penuh, lirik Karaoke, dan pintasan remote praktis — dibuat ringan untuk TV Samsung Tizen (5.0+).**
 
-Dibuat oleh [arifstia](https://github.com/arifstia) · **GRATIS — dilarang diperjualbelikan** · [CC BY-NC 4.0](LICENSE) © 2026
+Dibuat oleh [arifstia](https://github.com/arifstia) · CC BY-NC 4.0 © 2026–2027
 
 [![Release](https://img.shields.io/github/v/release/arifstia/youtube-mod-rust?style=for-the-badge&color=e11d48)](https://github.com/arifstia/youtube-mod-rust/releases/latest)
 [![License](https://img.shields.io/github/license/arifstia/youtube-mod-rust?style=for-the-badge&color=2563eb)](LICENSE)
@@ -15,21 +15,21 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · **GRATIS — dilarang dip
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![Menu pengaturan YouTube Mod di atas YouTube TV — panel apung bingkai HP dengan ikon SVG modern dan Dynamic Island by: ar_sep v2.5.7](settings-menu.png)
+![Menu pengaturan YouTube Mod di atas YouTube TV — panel apung bingkai HP dengan ikon SVG modern dan Dynamic Island by: ar_sep v2.5.8](settings-menu.png)
 
 </div>
 
 ## Fitur Utama
 
+- **Blokir Channel ber-PIN (baru di v2.5.8)** — Blokir channel langsung dari halaman channel atau video yang sedang diputar, sembunyikan dari Beranda dan History, serta kelola dengan PIN 4 digit yang ramah remot (sudah dites seharian di TV Samsung, aman tanpa lag).
 - **Bebas iklan (termasuk panel QR belanja)** — Memblokir iklan video, pelacak iklan, dan panel produk/belanja berkode QR berwarna ungu di video biasa maupun Shorts.
 - **Lewati sponsor otomatis (SponsorBlock)** — Otomatis melompati segmen sponsor, intro, outro, dan promosi diri menggunakan data komunitas dari [SponsorBlock](https://sponsor.ajay.app/). Tekan tombol **Hijau** di remote kapan saja untuk nyala/mati cepat.
 - **DSP Audio Penuh (ala soundbar)** — Dilengkapi **Equalizer 5-Band** (`60` / `250` / `1k` / `4k` / `12k Hz`), preset soundbar (`Off` / `Music` / `Movie` / `Dialog` / `Night` / `Custom`), **Bass Boost** (`0` / `+3` / `+6` / `+9 dB`), **Mode Dialog Bioskop**, dan **Kompresor Real-Time** (`Off` / `Soft` / `Night`).
 - **Mode Karaoke bawaan** — Menampilkan lirik sinkron (via [LRCLIB](https://lrclib.net)), pengaturan ukuran dan sinkronisasi waktu lirik, **vocal cut 10 langkah lebih halus** (`10%`–`100%`), dan pantauan mikrofon opsional.
 - **Mode Audio Only (layar hitam)** — Tekan angka **0** di remote untuk mematikan layar menjadi hitam sementara suara tetap jalan — cocok untuk mendengarkan musik malam hari atau menghemat daya.
-- **Preset identitas TV Cobalt 27 (Exp)** — Menambah identitas ke-4 eksperimental (`Cobalt/27.lts.30.1041523-gold`, `Starboard/18`, profil Samsung `KANTSU2E`) di samping `Cobalt`, `Samsung Cobalt 25`, dan `Native Tizen`, plus deteksi otomatis versi Tizen lewat `tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version')`.
-- **Menu bingkai HP & 5 tema** — Panel apung ringkas dengan ikon SVG modern, Dynamic Island (`by: ar_sep v2.5.7`), 5 pilihan tema (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), serta mode transparansi yang lebih jelas dibaca (**Glass**, **Solid**, **Opaque**).
+- **Menu bingkai HP & 5 tema** — Panel apung ringkas dengan ikon SVG modern, Dynamic Island (`by: ar_sep v2.5.8`), 5 pilihan tema (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), serta mode transparansi yang lebih jelas dibaca (**Glass**, **Solid**, **Opaque**).
 - **Pintasan remote cepat** — Gunakan **CH+ / CH-** atau tombol **Merah** untuk lompat maju/mundur (`10` / `30` / `60` detik) tanpa menekan arah kiri/kanan berkali-kali.
-- **Ringan & deteksi otomatis Tizen < 7** — JavaScript ES5 murni (~`71 KB` `.wgt` hasil minifikasi) dengan cek integritas SHA-256 (`verifyIntegrity`). Otomatis mengaktifkan **Mode Ringan** saat instalasi pertama pada TV Tizen 6 ke bawah, dan default bahasa awal **English**.
+- **Ringan & deteksi otomatis Tizen < 7** — JavaScript ES5 murni (~`78.8 KB` `.wgt` hasil minifikasi). Otomatis mengaktifkan **Mode Ringan** saat instalasi pertama pada TV Tizen 6 ke bawah, dan default bahasa awal **English**.
 - **8 bahasa lengkap** — Menu tersedia penuh dalam **English** (default), **Indonesia**, **Melayu**, **Español**, **日本語**, **العربية** (otomatis kanan-ke-kiri / RTL), **Tiếng Việt**, dan **ภาษาไทย**.
 
 ## Pintasan Tombol Remote
@@ -45,7 +45,7 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · **GRATIS — dilarang dip
 | **Rewind** | Batalkan lompatan SponsorBlock terakhir (dalam 8 detik) |
 | **Biru** | Muat ulang aplikasi |
 
-## Menu Pengaturan (10 Tab)
+## Menu Pengaturan (11 Tab)
 
 - **Blocking / Blokir** — Pemblokir iklan, sakelar & kategori SponsorBlock, sembunyikan overlay belanja/produk QR, sembunyikan watermark channel, sembunyikan Super Thanks/Gift/Super Chat, sembunyikan end screen, dan sembunyikan komentar.
 - **Playback / Putar** — Kunci kualitas video (`Auto` / `4K` / `1440p` / `1080p` / `720p`), subtitle, putar otomatis video berikutnya, kecepatan putar (`0.75×`–`2×`), timer tidur, Mode Audio Only, Buffer agresif, Lompat jarak (`CH+`/`RED`), Penguat volume (`100%`–`200%`), dan Pillarbox video.
@@ -55,8 +55,9 @@ Dibuat oleh [arifstia](https://github.com/arifstia) · **GRATIS — dilarang dip
 - **Shorts** — Tampilkan atau sembunyikan Shorts (kualitas video tetap tajam walau Shorts disembunyikan) dan diagnostik Shorts terlokalisasi.
 - **System / Sistem** — Cek pembaruan, mode performa (`Eco` / `Fast`), identitas TV (`Cobalt` / `Samsung Cobalt 25` / `Cobalt 27 (Exp)` / `Native Tizen`), pembersih memori, QR Traktir Kopi, dan Reset semua pengaturan.
 - **Recycle Bin** — Log diagnostik, hapus log diagnostik, dan bersihkan memori sekarang.
-- **About / Tentang** — Info versi (`v2.5.7`), Cek Pembaruan, status Identitas TV, info Klien YouTube, dan QR Traktir Kopi.
+- **About / Tentang** — Info versi (`v2.5.8`), Cek Pembaruan, status Identitas TV, info Klien YouTube, dan QR Traktir Kopi.
 - **Bug Report & Saran** — Membuka langsung modal 3 tombol QR (`QR GitHub`, `Telegram @Bian_Sep`, `Tutup`) yang sudah terisi otomatis dengan versi mod, klien YouTube, Identitas TV, dan versi Tizen.
+- **Blokir Channel** — Sembunyikan channel tertentu secara lokal di TV (Beranda & History) dengan PIN 4 digit ramah remot, konfirmasi ulang saat buat PIN baru, jeda 5 menit setelah 5x salah, daftar blokir dengan buka satu per satu, hapus semua blokir, dan auto-reload aman.
 
 ## Cara Pasang
 
@@ -100,7 +101,7 @@ Cocok untuk pengguna terminal atau Termux di Android.
 
 ## Build dari Kode Sumber
 
-Cukup siapkan `bash` dan Python 3 (`terser` opsional, otomatis dipakai untuk meminifikasi `loader.js` dan `tv_user.js` menjadi `.wgt` ~`71 KB`):
+Cukup siapkan `bash` dan Python 3 (`terser` opsional, otomatis dipakai untuk meminifikasi `loader.js` dan `tv_user.js` menjadi `.wgt` ~`60.9 KB`):
 
 ```bash
 bash build.sh        # menghasilkan youtube-mod-rust.wgt (unsigned)
@@ -122,14 +123,13 @@ File utama di repositori ini:
 
 | Keterangan | Nilai |
 | :--- | :--- |
-| Versi | `2.5.7` |
+| Versi | `2.5.5` |
 | Platform | Samsung Tizen TV 5.0+ |
 | Bahasa Kode | JavaScript ES5 murni |
-| Lisensi | [CC BY-NC 4.0](LICENSE) (Gratis / Non-Komersial) |
+| Lisensi | [MIT](LICENSE) |
 
 ## Catatan & Kredit
 
-- Proyek ini **GRATIS / non-komersial** di bawah **CC BY-NC 4.0** — **dilarang diperjualbelikan**. Sumber: https://github.com/arifstia/youtube-mod-rust
 - Proyek ini independen dan tidak berafiliasi dengan Google, YouTube, maupun Samsung.
 - Data segmen sponsor berasal dari [SponsorBlock](https://sponsor.ajay.app/).
 - Lirik sinkron berasal dari [LRCLIB](https://lrclib.net).
@@ -145,6 +145,4 @@ Jika mod ini bermanfaat untuk pengalaman menontonmu di TV, kamu bisa mendukung p
 
 ## Lisensi
 
-[Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](LICENSE)
-
-Proyek ini **GRATIS** dan **dilarang diperjualbelikan**. Lihat [LICENSE](LICENSE).
+[MIT](LICENSE)

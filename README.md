@@ -6,7 +6,7 @@
 
 **Ad-free YouTube TV with SponsorBlock, Full Audio DSP, Karaoke lyrics, and handy remote shortcuts — built lightweight for Samsung Tizen TVs (5.0+).**
 
-Made by [arifstia](https://github.com/arifstia) · **FREE — not for sale** · [CC BY-NC 4.0](LICENSE) © 2026
+Made by [arifstia](https://github.com/arifstia) · CC BY-NC 4.0 © 2026–2027
 
 [![Release](https://img.shields.io/github/v/release/arifstia/youtube-mod-rust?style=for-the-badge&color=e11d48)](https://github.com/arifstia/youtube-mod-rust/releases/latest)
 [![License](https://img.shields.io/github/license/arifstia/youtube-mod-rust?style=for-the-badge&color=2563eb)](LICENSE)
@@ -15,21 +15,21 @@ Made by [arifstia](https://github.com/arifstia) · **FREE — not for sale** · 
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![YouTube Mod settings menu over YouTube TV — phone-frame floating panel with modern SVG icons and Dynamic Island credit by: ar_sep v2.5.7](settings-menu.png)
+![YouTube Mod settings menu over YouTube TV — phone-frame floating panel with modern SVG icons and Dynamic Island credit by: ar_sep v2.5.8](settings-menu.png)
 
 </div>
 
 ## What's Inside
 
+- **PIN-protected Block Channel (new in v2.5.8)** — Block specific channels right from a channel page or playing video, keep them hidden across Home and History, and manage everything with a remote-friendly 4-digit PIN (tested for a full day on Samsung TV with zero lag).
 - **No ads (including QR shopping panels)** — Blocks video ads, ad trackers, and the purple shopping/product QR side panels on both regular videos and Shorts.
 - **Automatic sponsor skipping (SponsorBlock)** — Automatically skips sponsored segments, intros, outros, and self-promotion using community data from [SponsorBlock](https://sponsor.ajay.app/). Press **Green** on your remote to turn it on or off anytime.
 - **Full Audio DSP (Soundbar-style)** — Built-in **5-band Equalizer** (`60` / `250` / `1k` / `4k` / `12k Hz`), soundbar presets (`Off` / `Music` / `Movie` / `Dialog` / `Night` / `Custom`), **Bass Boost** (`0` / `+3` / `+6` / `+9 dB`), **Cinema Dialog Mode**, and a **Real-Time Compressor** (`Off` / `Soft` / `Night`).
 - **Built-in Karaoke mode** — Displays synced lyrics (via [LRCLIB](https://lrclib.net)), adjustable lyric timing and size, smoother **10-step vocal cut** (`10%`–`100%`), and optional microphone monitoring.
 - **Audio Only mode (black screen)** — Press **0** on your remote to turn the screen black while music keeps playing — great for listening at night or saving power.
-- **Cobalt 27 (Exp) TV identity preset** — Adds an experimental 4th identity (`Cobalt/27.lts.30.1041523-gold`, `Starboard/18`, Samsung `KANTSU2E` profile) alongside `Cobalt`, `Samsung Cobalt 25`, and `Native Tizen`, plus automatic Tizen version detection via `tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version')`.
-- **Phone-frame menu with 5 themes** — Compact floating menu with modern SVG icons, a Dynamic Island pill (`by: ar_sep v2.5.7`), 5 selectable themes (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), and readable transparency modes (**Glass**, **Solid**, **Opaque**).
+- **Phone-frame menu with 5 themes** — Compact floating menu with modern SVG icons, a Dynamic Island pill (`by: ar_sep v2.5.8`), 5 selectable themes (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), and readable transparency modes (**Glass**, **Solid**, **Opaque**).
 - **Fast remote controls** — Use **CH+ / CH-** or **Red** to jump forward/backward (`10s` / `30s` / `60s`) without pressing arrow keys repeatedly.
-- **Lightweight & Tizen < 7 auto-detect** — Pure ES5 JavaScript (~`71 KB` minified `.wgt`) with SHA-256 integrity verification (`verifyIntegrity`). Automatically turns on **Light Mode** on first install for Tizen 6 and older TVs, and defaults to **English**.
+- **Lightweight & Tizen < 7 auto-detect** — Pure ES5 JavaScript (~`78.8 KB` minified `.wgt`). Automatically turns on **Light Mode** on first install for Tizen 6 and older TVs, and defaults to **English**.
 - **8 languages included** — Full menus in **English** (default), **Indonesia**, **Melayu**, **Español**, **日本語**, **العربية** (automatic right-to-left layout), **Tiếng Việt**, and **ภาษาไทย**.
 
 ## Remote Control Shortcuts
@@ -45,7 +45,7 @@ Made by [arifstia](https://github.com/arifstia) · **FREE — not for sale** · 
 | **Rewind** | Undo the last SponsorBlock skip (within 8 seconds) |
 | **Blue** | Reload the app |
 
-## Settings Menu (10 Tabs)
+## Settings Menu (11 Tabs)
 
 - **Blocking** — Ad blocker, SponsorBlock toggle & categories, hide shopping/product QR overlays, hide channel watermark, hide Super Thanks/Gift/Super Chat, hide end screens, and hide comments.
 - **Playback** — Lock video quality (`Auto` / `4K` / `1440p` / `1080p` / `720p`), subtitles, autoplay next, playback speed (`0.75×`–`2×`), sleep timer, Audio Only mode, Aggressive buffering, Remote seek step (`CH+`/`RED`), Volume Booster (`100%`–`200%`), and Pillarbox video.
@@ -55,8 +55,9 @@ Made by [arifstia](https://github.com/arifstia) · **FREE — not for sale** · 
 - **Shorts** — Show or hide Shorts (keeps video quality sharp even when Shorts are hidden) and view localized Shorts diagnostics.
 - **System** — Check for updates, performance mode (`Eco` / `Fast`), TV identity (`Cobalt` / `Samsung Cobalt 25` / `Cobalt 27 (Exp)` / `Native Tizen`), memory cleaner, Buy Me a Coffee QR, and Reset all settings.
 - **Recycle Bin** — Diagnostic log viewer, clear diagnostic log, and clean memory now.
-- **About** — Version info (`v2.5.7`), Check for Updates, active TV Identity, YouTube Client info, and Buy Me a Coffee QR.
+- **About** — Version info (`v2.5.8`), Check for Updates, active TV Identity, YouTube Client info, and Buy Me a Coffee QR.
 - **Bug Report & Ideas** — Opens a direct 3-button QR modal (`QR GitHub`, `Telegram @Bian_Sep`, `Close`) pre-filled with mod version, YouTube client, TV Identity, and Tizen version.
+- **Block Channel** — Hide unwanted channels locally on the TV (Home & History) with remote-friendly 4-digit PIN protection, mandatory confirm step on setup, 5-minute lockout after 5 wrong tries, one-by-one unblock, clear all, and safe auto-reload.
 
 ## Installation
 
@@ -100,7 +101,7 @@ For terminal users or Android Termux.
 
 ## Build from Source
 
-You only need `bash` and Python 3 (`terser` is optional, used automatically to minify `loader.js` and `tv_user.js` to ~`71 KB` `.wgt`):
+You only need `bash` and Python 3 (`terser` is optional, used automatically to minify `loader.js` and `tv_user.js` to ~`60.9 KB` `.wgt`):
 
 ```bash
 bash build.sh        # creates unsigned youtube-mod-rust.wgt
@@ -122,14 +123,13 @@ Files included in this repo:
 
 | Item | Value |
 | :--- | :--- |
-| Version | `2.5.7` |
+| Version | `2.5.5` |
 | Platform | Samsung Tizen TV 5.0+ |
 | Language | Pure ES5 JavaScript |
-| License | [CC BY-NC 4.0](LICENSE) (Free / Non-Commercial) |
+| License | [MIT](LICENSE) |
 
 ## Notes & Credits
 
-- This project is **FREE / non-commercial** under **CC BY-NC 4.0** — **not for sale** (`dilarang diperjualbelikan`). Source: https://github.com/arifstia/youtube-mod-rust
 - This project is independent and not affiliated with Google, YouTube, or Samsung.
 - Skip segments come from [SponsorBlock](https://sponsor.ajay.app/).
 - Synced lyrics come from [LRCLIB](https://lrclib.net).
@@ -145,6 +145,4 @@ If this mod makes your TV experience better, feel free to support its developmen
 
 ## License
 
-[Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](LICENSE)
-
-This project is **FREE** and may **not be sold** (`GRATIS — dilarang diperjualbelikan`). See [LICENSE](LICENSE).
+[MIT](LICENSE)

@@ -209,6 +209,7 @@
         st.id = 'ytmod-tv-style';
         st.textContent =
             'yt-formatted-string{background-color:transparent !important;}' +
+            '.ytmod-ch-hidden{display:none !important;visibility:hidden !important;pointer-events:none !important;width:0 !important;height:0 !important;min-width:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important;}' +
             'ytlr-ad-slot-renderer,ytlr-ad-renderer,ytlr-in-feed-ad-layout-renderer,ytlr-promoted-sparkles-web-renderer,[data-type="ad"]{display:none !important;}' +
             '.clJQEe{background-color:rgba(255,255,255,.1) !important;}' +
             '.app-quality-root .V7jTHe,.app-quality-root .g6XRz,.app-quality-root ytlr-progress-bar span{background-color:transparent !important;}' +
@@ -277,7 +278,7 @@
             '.mcard.info{cursor:default;}' +
             '.m-bottom{flex:none;border-top:1px solid rgba(255,255,255,.08);background:rgba(12,15,24,.34);padding:8px 8px 6px;}' +
             '.m-tabs{display:flex;align-items:stretch;justify-content:space-between;}' +
-            '.m-clock-big{display:none}#ytmod-tv-menu .m-shell.is-home .m-clock-big{display:block;padding:14px 22px;font-size:54px;font-weight:700;color:#fff}#ytmod-tv-menu .m-shell.is-home .m-main{display:none}#ytmod-tv-menu .m-shell.is-app .m-tabs{display:none}#ytmod-tv-menu .m-shell.is-app .m-crumb{display:flex}#ytmod-tv-menu .m-shell.is-home .m-bottom{flex:1;display:flex;flex-direction:column;justify-content:space-between;border:0;background:none}#ytmod-tv-menu .m-shell.is-home .m-tabs{flex-wrap:wrap;justify-content:flex-start}#ytmod-tv-menu .m-shell.is-home .mtab{flex:0 0 33.33%;box-sizing:border-box;font-size:13px;color:#fff;padding:14px 4px 12px}#ytmod-tv-menu .m-shell.is-home .mtab-ico{width:66px;height:66px;display:flex;align-items:center;justify-content:center;border-radius:19px;margin-bottom:8px;color:#fff;background:#334155;border:2.5px solid transparent;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22)}#ytmod-tv-menu .m-shell.is-home .mtab-ico svg{width:32px;height:32px;display:block}#ytmod-tv-menu .m-shell.is-app .m-crumb svg{width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:8px;color:#fff}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(1) .mtab-ico{background:linear-gradient(135deg,#ef4444,#b91c1c)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(2) .mtab-ico{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(3) .mtab-ico{background:linear-gradient(135deg,#a855f7,#7e22ce)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(4) .mtab-ico{background:linear-gradient(135deg,#14b8a6,#0f766e)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(5) .mtab-ico{background:linear-gradient(135deg,#06b6d4,#4f46e5)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(6) .mtab-ico{background:linear-gradient(135deg,#ec4899,#be185d)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(7) .mtab-ico{background:linear-gradient(135deg,#64748b,#334155)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(8) .mtab-ico{background:linear-gradient(135deg,#f59e0b,#c2410c)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(9) .mtab-ico{background:linear-gradient(135deg,#0ea5e9,#0369a1)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(10) .mtab-ico{background:linear-gradient(135deg,#f43f5e,#be123c)}#ytmod-tv-menu .m-shell.is-home .mtab.focus .mtab-ico{border-color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.22)}' +
+            '.m-clock-big{display:none}#ytmod-tv-menu .m-shell.is-home .m-clock-big{display:block;padding:14px 22px;font-size:54px;font-weight:700;color:#fff}#ytmod-tv-menu .m-shell.is-home .m-main{display:none}#ytmod-tv-menu .m-shell.is-app .m-tabs{display:none}#ytmod-tv-menu .m-shell.is-app .m-crumb{display:flex}#ytmod-tv-menu .m-shell.is-home .m-bottom{flex:1;display:flex;flex-direction:column;justify-content:space-between;border:0;background:none}#ytmod-tv-menu .m-shell.is-home .m-tabs{flex-wrap:wrap;justify-content:flex-start}#ytmod-tv-menu .m-shell.is-home .mtab{flex:0 0 33.33%;box-sizing:border-box;font-size:13px;color:#fff;padding:14px 4px 12px}#ytmod-tv-menu .m-shell.is-home .mtab-ico{width:66px;height:66px;display:flex;align-items:center;justify-content:center;border-radius:19px;margin-bottom:8px;color:#fff;background:#334155;border:2.5px solid transparent;box-shadow:0 6px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22)}#ytmod-tv-menu .m-shell.is-home .mtab-ico svg{width:32px;height:32px;display:block}#ytmod-tv-menu .m-shell.is-app .m-crumb svg{width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:8px;color:#fff}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(1) .mtab-ico{background:linear-gradient(135deg,#ef4444,#b91c1c)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(2) .mtab-ico{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(3) .mtab-ico{background:linear-gradient(135deg,#a855f7,#7e22ce)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(4) .mtab-ico{background:linear-gradient(135deg,#14b8a6,#0f766e)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(5) .mtab-ico{background:linear-gradient(135deg,#06b6d4,#4f46e5)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(6) .mtab-ico{background:linear-gradient(135deg,#ec4899,#be185d)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(7) .mtab-ico{background:linear-gradient(135deg,#64748b,#334155)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(8) .mtab-ico{background:linear-gradient(135deg,#f59e0b,#c2410c)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(9) .mtab-ico{background:linear-gradient(135deg,#0ea5e9,#0369a1)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(10) .mtab-ico{background:linear-gradient(135deg,#f43f5e,#be123c)}#ytmod-tv-menu .m-shell.is-home .mtab:nth-child(11) .mtab-ico{background:linear-gradient(135deg,#dc2626,#7f1d1d)}#ytmod-tv-menu .m-shell.is-home .mtab.focus .mtab-ico{border-color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.22)}' +
             '@-webkit-keyframes ytmodMarquee{0%{-webkit-transform:translateX(156px);transform:translateX(156px);}100%{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}@keyframes ytmodMarquee{0%{-webkit-transform:translateX(156px);transform:translateX(156px);}100%{-webkit-transform:translateX(-100%);transform:translateX(-100%);}}#ytmod-tv-menu#ytmod-tv-menu .m-shell{width:460px!important;min-width:460px!important;max-width:460px!important;height:auto!important;max-height:86vh!important;box-sizing:border-box;background:rgba(17,24,39,.90);-webkit-backdrop-filter:none;backdrop-filter:none;border:10px solid #000!important;border-radius:42px!important;overflow:hidden}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home{height:76vh!important;max-height:86vh!important;}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app{height:76vh!important;max-height:86vh!important;}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-notch{flex:none;width:156px;height:28px;border-radius:14px;background:#000;margin:10px auto 0;overflow:hidden;position:relative;display:flex;align-items:center;border:1px solid rgba(255,255,255,.10)}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-notch-txt{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:0.4px;color:#fff;padding-right:18px;-webkit-animation:ytmodMarquee 5.8s linear infinite;animation:ytmodMarquee 5.8s linear infinite}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-head{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-clock-big{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:400;padding:14px 24px 8px}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-time{font-size:20px;white-space:nowrap;font-weight:700;color:#fff}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-active{color:#e2e8f0}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-x{width:42px;height:42px;line-height:42px;text-align:center;border-radius:21px;background:rgba(31,41,55,.72);color:#fff;font-size:18px;cursor:pointer}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-bottom{order:3;flex:none;justify-content:flex-end}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-hint{font-size:9px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-row{display:flex;justify-content:space-between;margin-bottom:12px}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-bar{height:6px;border-radius:3px;background:#475569}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-speed-fill{height:6px;border-radius:3px;background:#60a5fa}' +
             '#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-bottom{order:1;flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:18px 20px 10px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-speed{display:none!important}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-hint{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home .m-gesture{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-home::after{content:"";order:4;flex:none;margin:auto auto 12px;width:140px;height:5px;border-radius:3px;background:rgba(255,255,255,.85)}#ytmod-tv-menu#ytmod-tv-menu .m-shell .m-credit{display:none!important}' +
             '#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .m-head{display:none}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .m-crumb{background:none;border:0;padding:8px 4px;font-size:24px;font-weight:700}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .m-crumb-arr{font-size:30px;margin-right:14px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .mcard.info{margin:0;border:0;border-radius:0;background:rgba(31,41,55,.82);padding-top:8px;padding-bottom:8px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .mcard:not(.info)+.mcard.info{margin-top:10px;border-radius:20px 20px 0 0;padding-top:16px}#ytmod-tv-menu#ytmod-tv-menu .m-shell.is-app .mcard.info:last-child{border-radius:0 0 20px 20px;padding-bottom:16px}' +
@@ -4545,7 +4546,7 @@
         try {
             for (var i = 0; i < localStorage.length; i++) {
                 var k = localStorage.key(i);
-                if (k && k.indexOf('ytmod_') === 0) keys.push(k);
+                if (k && k.indexOf('ytmod_') === 0 && k !== BLOCKED_KEY && k !== PIN_KEY && k !== PIN_WAIT_KEY) keys.push(k);
             }
             for (var j = 0; j < keys.length; j++) localStorage.removeItem(keys[j]);
         } catch (_) {}
@@ -4588,7 +4589,7 @@
 
     /* ---------- v2.5.1 mod helpers ---------- */
 
-    var APP_VERSION = '2.5.7';
+    var APP_VERSION = '2.5.8';
     setTimeout(function () { syncLoaderPref('setUaMode', uaMode()); syncLoaderPref('setLang', lang()); }, 1500);
     var AUDIO_ONLY_KEY = 'ytmod_audio_only';
     var MINI_PROG_KEY = 'ytmod_mini_progress';
@@ -5133,6 +5134,484 @@
         about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8.2" r="0.9" fill="currentColor" stroke="none"/></svg>',
         bug: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="15" r="0.8" fill="currentColor" stroke="none"/></svg>'
     };
+    /* ---------- blokir channel (hybrid v2.5.8: PIN row + cooldown + CH_SKIP + confirm PIN + browse page + DOM sweep + auto-reload + 8 bahasa) ---------- */
+    var BLOCKED_KEY = 'ytmod_blocked_channels';
+    var chByVideo = {};
+    var chLastBrowseCh = null;
+    var chLeftVid = '';
+    var CH_I18N = {
+        id: {
+            tab: 'Blokir Channel', blocked: 'Diblokir: ', unblocked: 'Blokir dibuka: ',
+            chBlockedNow: 'Channel ini diblokir', tooMany: 'Terlalu banyak salah. Tunggu 5 menit',
+            wrongPin: 'PIN salah', pinSaved: 'PIN tersimpan', pinMismatch: 'PIN tidak cocok, ulangi',
+            enterPin: 'Masukkan PIN', createPin: 'Buat PIN baru', confirmNewPin: 'Konfirmasi PIN baru',
+            digit: 'Angka ', confirmPin: 'Konfirmasi PIN', pinHint: 'Kiri/kanan ubah angka, lalu OK di sini',
+            pinConfirmHint: 'Masukkan ulang 4 angka PIN yang sama, lalu OK',
+            blockCh: 'Blokir channel', blockedList: 'Daftar channel diblokir', unblock: 'Buka blokir',
+            curChSub: 'Channel aktif. OK untuk blokir & reload',
+            curBrowseSub: 'Halaman channel aktif. OK untuk blokir & reload',
+            noCh: 'Tidak ada channel untuk diblokir',
+            noChSub: 'Buka halaman channel (disarankan) atau putar video, lalu buka menu ini',
+            okUnblock: 'OK untuk buka blokir & reload', empty: 'Belum ada channel yang diblokir',
+            createPinRow: 'Buat PIN 4 angka', changePin: 'Ganti PIN', clearAll: 'Hapus semua blokir',
+            clearAllSub: 'Kosongkan daftar channel yang diblokir', cleared: 'Semua blokir dihapus'
+        },
+        en: {
+            tab: 'Block Channel', blocked: 'Blocked: ', unblocked: 'Unblocked: ',
+            chBlockedNow: 'This channel is blocked', tooMany: 'Too many attempts. Wait 5 minutes',
+            wrongPin: 'Wrong PIN', pinSaved: 'PIN saved', pinMismatch: 'PINs do not match, try again',
+            enterPin: 'Enter PIN', createPin: 'Create a PIN', confirmNewPin: 'Confirm new PIN',
+            digit: 'Digit ', confirmPin: 'Confirm PIN', pinHint: 'Left/right to change digits, then OK here',
+            pinConfirmHint: 'Re-enter the same 4-digit PIN, then OK',
+            blockCh: 'Block channel', blockedList: 'Blocked channels', unblock: 'Unblock',
+            curChSub: 'Active channel. OK to block & reload',
+            curBrowseSub: 'Active channel page. OK to block & reload',
+            noCh: 'No channel to block',
+            noChSub: 'Open a channel page (recommended) or play a video, then open this menu',
+            okUnblock: 'OK to unblock & reload', empty: 'No blocked channels',
+            createPinRow: 'Create a 4-digit PIN', changePin: 'Change PIN', clearAll: 'Clear all blocks',
+            clearAllSub: 'Remove all blocked channels', cleared: 'All blocks cleared'
+        },
+        ms: {
+            tab: 'Sekat Saluran', blocked: 'Disekat: ', unblocked: 'Sekatan dibuka: ',
+            chBlockedNow: 'Saluran ini disekat', tooMany: 'Terlalu banyak cubaan. Tunggu 5 minit',
+            wrongPin: 'PIN salah', pinSaved: 'PIN disimpan', pinMismatch: 'PIN tidak sepadan, cuba lagi',
+            enterPin: 'Masukkan PIN', createPin: 'Buat PIN baharu', confirmNewPin: 'Sahkan PIN baharu',
+            digit: 'Angka ', confirmPin: 'Sahkan PIN', pinHint: 'Kiri/kanan tukar angka, lalu OK di sini',
+            pinConfirmHint: 'Masukkan semula 4 angka PIN yang sama, lalu OK',
+            blockCh: 'Sekat saluran', blockedList: 'Senarai saluran disekat', unblock: 'Buka sekatan',
+            curChSub: 'Saluran aktif. OK untuk sekat & muat semula',
+            curBrowseSub: 'Halaman saluran aktif. OK untuk sekat & muat semula',
+            noCh: 'Tiada saluran untuk disekat',
+            noChSub: 'Buka halaman saluran (disyorkan) atau mainkan video, lalu buka menu ini',
+            okUnblock: 'OK untuk buka sekatan & muat semula', empty: 'Tiada saluran yang disekat',
+            createPinRow: 'Buat PIN 4 angka', changePin: 'Tukar PIN', clearAll: 'Kosongkan semua sekatan',
+            clearAllSub: 'Buang semua saluran disekat', cleared: 'Semua sekatan dikosongkan'
+        },
+        es: {
+            tab: 'Bloquear canal', blocked: 'Bloqueado: ', unblocked: 'Desbloqueado: ',
+            chBlockedNow: 'Este canal está bloqueado', tooMany: 'Demasiados intentos. Espera 5 minutos',
+            wrongPin: 'PIN incorrecto', pinSaved: 'PIN guardado', pinMismatch: 'Los PIN no coinciden, reintenta',
+            enterPin: 'Introducir PIN', createPin: 'Crear PIN nuevo', confirmNewPin: 'Confirmar PIN nuevo',
+            digit: 'Dígito ', confirmPin: 'Confirmar PIN', pinHint: 'Izq./der. cambia el número y pulsa OK',
+            pinConfirmHint: 'Vuelve a introducir el mismo PIN y pulsa OK',
+            blockCh: 'Bloquear canal', blockedList: 'Canales bloqueados', unblock: 'Desbloquear',
+            curChSub: 'Canal activo. OK para bloquear y recargar',
+            curBrowseSub: 'Página del canal. OK para bloquear y recargar',
+            noCh: 'No hay canal para bloquear',
+            noChSub: 'Abre la página del canal (recomendado) o reproduce un video',
+            okUnblock: 'OK para desbloquear y recargar', empty: 'Sin canales bloqueados',
+            createPinRow: 'Crear PIN de 4 dígitos', changePin: 'Cambiar PIN', clearAll: 'Borrar todos',
+            clearAllSub: 'Quitar todos los canales bloqueados', cleared: 'Bloqueos borrados'
+        },
+        ja: {
+            tab: 'チャンネルブロック', blocked: 'ブロックしました: ', unblocked: '解除しました: ',
+            chBlockedNow: 'このチャンネルはブロック中です', tooMany: '試行回数が多すぎます。5分お待ちください',
+            wrongPin: 'PINが違います', pinSaved: 'PINを保存しました', pinMismatch: 'PINが一致しません',
+            enterPin: 'PINを入力', createPin: '新しいPINを作成', confirmNewPin: 'PINを再確認',
+            digit: '桁 ', confirmPin: 'PINを確定', pinHint: '左右で数字を変更し、ここでOK',
+            pinConfirmHint: '同じ4桁のPINを再入力してOK',
+            blockCh: 'チャンネルをブロック', blockedList: 'ブロック一覧', unblock: 'ブロック解除',
+            curChSub: '現在のチャンネル。OKでブロック＆再読込',
+            curBrowseSub: '現在のチャンネルページ。OKでブロック＆再読込',
+            noCh: 'ブロック対象なし',
+            noChSub: 'チャンネルページ（推奨）か動画を開いてから実行してください',
+            okUnblock: 'OKで解除＆再読込', empty: 'ブロック中のチャンネルはありません',
+            createPinRow: '4桁のPINを作成', changePin: 'PIN変更', clearAll: 'すべて解除',
+            clearAllSub: 'ブロック一覧を空にする', cleared: 'すべて解除しました'
+        },
+        ar: {
+            tab: 'حظر القناة', blocked: 'تم الحظر: ', unblocked: 'تم إلغاء الحظر: ',
+            chBlockedNow: 'هذه القناة محظورة', tooMany: 'محاولات كثيرة جداً. انتظر 5 دقائق',
+            wrongPin: 'رمز PIN غير صحيح', pinSaved: 'تم حفظ رمز PIN', pinMismatch: 'الرمز غير متطابق، أعد المحاولة',
+            enterPin: 'أدخل رمز PIN', createPin: 'إنشاء رمز PIN', confirmNewPin: 'تأكيد رمز PIN',
+            digit: 'الرقم ', confirmPin: 'تأكيد PIN', pinHint: 'يمين/يسار لتغيير الرقم ثم OK',
+            pinConfirmHint: 'أعد إدخال نفس الرمز المكون من 4 أرقام ثم OK',
+            blockCh: 'حظر القناة', blockedList: 'القنوات المحظورة', unblock: 'إلغاء الحظر',
+            curChSub: 'القناة الحالية. OK للحظر وإعادة التحميل',
+            curBrowseSub: 'صفحة القناة. OK للحظر وإعادة التحميل',
+            noCh: 'لا توجد قناة للحظر',
+            noChSub: 'افتح صفحة القناة (موصى به) أو شغّل فيديو ثم افتح القائمة',
+            okUnblock: 'OK لإلغاء الحظر وإعادة التحميل', empty: 'لا توجد قنوات محظورة',
+            createPinRow: 'إنشاء PIN من 4 أرقام', changePin: 'تغيير PIN', clearAll: 'مسح الكل',
+            clearAllSub: 'إزالة جميع القنوات المحظورة', cleared: 'تم مسح الكل'
+        },
+        vi: {
+            tab: 'Chặn kênh', blocked: 'Đã chặn: ', unblocked: 'Đã bỏ chặn: ',
+            chBlockedNow: 'Kênh này đã bị chặn', tooMany: 'Sai quá nhiều lần. Chờ 5 phút',
+            wrongPin: 'Sai mã PIN', pinSaved: 'Đã lưu mã PIN', pinMismatch: 'Mã PIN không khớp, thử lại',
+            enterPin: 'Nhập mã PIN', createPin: 'Tạo mã PIN mới', confirmNewPin: 'Xác nhận PIN mới',
+            digit: 'Số ', confirmPin: 'Xác nhận PIN', pinHint: 'Trái/phải đổi số rồi nhấn OK',
+            pinConfirmHint: 'Nhập lại đúng 4 số PIN rồi nhấn OK',
+            blockCh: 'Chặn kênh', blockedList: 'Danh sách kênh bị chặn', unblock: 'Bỏ chặn',
+            curChSub: 'Kênh hiện tại. OK để chặn & tải lại',
+            curBrowseSub: 'Trang kênh hiện tại. OK để chặn & tải lại',
+            noCh: 'Không có kênh để chặn',
+            noChSub: 'Mở trang kênh (khuyên dùng) hoặc phát video rồi mở menu này',
+            okUnblock: 'OK để bỏ chặn & tải lại', empty: 'Chưa chặn kênh nào',
+            createPinRow: 'Tạo PIN 4 số', changePin: 'Đổi PIN', clearAll: 'Xóa tất cả',
+            clearAllSub: 'Bỏ chặn toàn bộ kênh', cleared: 'Đã xóa tất cả'
+        },
+        th: {
+            tab: 'บล็อกช่อง', blocked: 'บล็อกแล้ว: ', unblocked: 'ปลดบล็อกแล้ว: ',
+            chBlockedNow: 'ช่องนี้ถูกบล็อกอยู่', tooMany: 'ลองผิดหลายครั้ง โปรดรอ 5 นาที',
+            wrongPin: 'PIN ไม่ถูกต้อง', pinSaved: 'บันทึก PIN แล้ว', pinMismatch: 'PIN ไม่ตรงกัน ลองอีกครั้ง',
+            enterPin: 'ใส่ PIN', createPin: 'สร้าง PIN ใหม่', confirmNewPin: 'ยืนยัน PIN ใหม่',
+            digit: 'หลักที่ ', confirmPin: 'ยืนยัน PIN', pinHint: 'ซ้าย/ขวาเปลี่ยนตัวเลข แล้วกด OK ที่นี่',
+            pinConfirmHint: 'ใส่ PIN 4 หลักเดิมอีกครั้ง แล้วกด OK',
+            blockCh: 'บล็อกช่อง', blockedList: 'รายการช่องที่บล็อก', unblock: 'ปลดบล็อก',
+            curChSub: 'ช่องปัจจุบัน กด OK เพื่อบล็อกและโหลดใหม่',
+            curBrowseSub: 'หน้าช่องปัจจุบัน กด OK เพื่อบล็อกและโหลดใหม่',
+            noCh: 'ไม่มีช่องให้บล็อก',
+            noChSub: 'เปิดหน้าช่อง (แนะนำ) หรือเล่นวิดีโอ แล้วเปิดเมนูนี้',
+            okUnblock: 'OK เพื่อปลดบล็อกและโหลดใหม่', empty: 'ยังไม่มีช่องที่บล็อก',
+            createPinRow: 'สร้าง PIN 4 หลัก', changePin: 'เปลี่ยน PIN', clearAll: 'ล้างทั้งหมด',
+            clearAllSub: 'ปลดบล็อกทุกช่องในรายการ', cleared: 'ล้างรายการทั้งหมดแล้ว'
+        }
+    };
+    function chText(key) {
+        var c = lang();
+        var pack = CH_I18N[c] || CH_I18N.en;
+        return pack[key] || CH_I18N.en[key] || key;
+    }
+    var chCacheRaw = null;
+    var chCacheList = [];
+    function chBlocked() {
+        var raw = storageGet(BLOCKED_KEY) || '[]';
+        if (raw !== chCacheRaw) {
+            chCacheRaw = raw;
+            try { var a = JSON.parse(raw); chCacheList = Array.isArray(a) ? a : []; } catch (_) { chCacheList = []; }
+        }
+        return chCacheList;
+    }
+    function chNorm(n) { return String(n || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+    function chMatch(list, c) {
+        var cn = c && c.name ? chNorm(c.name) : '';
+        var cid = c && c.id ? String(c.id) : '';
+        for (var i = 0; i < list.length; i++) {
+            var it = list[i];
+            if (cid && it.id && it.id === cid) return true;
+            if (cn && it.name && chNorm(it.name) === cn) return true;
+        }
+        return false;
+    }
+    function chReload() {
+        try { playerCallReset('pauseVideo'); } catch (_) {}
+        try {
+            var p = playerEl();
+            if (p && p.pauseVideo) p.pauseVideo();
+        } catch (_) {}
+        try {
+            if (window.opener && window.opener !== window) {
+                window.opener.postMessage({ action: 'reload' }, '*');
+                return;
+            }
+        } catch (_) {}
+        try {
+            if (location.hash && location.hash.indexOf('FEwhat_to_watch') === -1) {
+                location.hash = '#/browse?c=FEwhat_to_watch';
+            } else {
+                location.reload();
+            }
+        } catch (_) {}
+    }
+    function chAdd(c) {
+        var a = chBlocked().slice();
+        if (!chMatch(a, c)) {
+            a.push({ name: c.name || c.id, id: c.id || '' });
+            storageSet(BLOCKED_KEY, JSON.stringify(a));
+        }
+        try { chSweepDom(); } catch (_) {}
+        toast(chText('blocked') + (c.name || c.id));
+        setTimeout(chReload, 450);
+    }
+    function chRemove(i) {
+        var a = chBlocked().slice();
+        var gone = a.splice(i, 1)[0];
+        storageSet(BLOCKED_KEY, JSON.stringify(a));
+        chLeftVid = '';
+        try { chSweepDom(); } catch (_) {}
+        if (gone) toast(chText('unblocked') + gone.name);
+        setTimeout(chReload, 450);
+    }
+    function chClearAll() {
+        storageSet(BLOCKED_KEY, '[]');
+        chLeftVid = '';
+        try { chSweepDom(); } catch (_) {}
+        toast(chText('cleared'));
+        setTimeout(chReload, 450);
+    }
+    function chString(o) {
+        if (!o) return '';
+        if (o.simpleText) return String(o.simpleText);
+        var out = '';
+        for (var i = 0; o.runs && i < o.runs.length; i++) out += o.runs[i].text || '';
+        return out;
+    }
+    function chFindId(node, d) {
+        if (!node || typeof node !== 'object' || d > 12) return '';
+        if (typeof node.browseId === 'string' && node.browseId.indexOf('UC') === 0) return node.browseId;
+        for (var k in node) {
+            var r = chFindId(node[k], d + 1);
+            if (r) return r;
+        }
+        return '';
+    }
+    function chOfItem(it, needId) {
+        if (!it || typeof it !== 'object') return null;
+        var r = it.tileRenderer || it.videoRenderer || it.compactVideoRenderer || it.gridVideoRenderer || it.playlistVideoRenderer || it.richItemRenderer;
+        if (r && r.content && r.content.videoRenderer) r = r.content.videoRenderer;
+        if (!r) return null;
+        var name = chString(r.shortBylineText || r.longBylineText || r.ownerText);
+        if (!name) {
+            try { name = chString(r.metadata.tileMetadataRenderer.lines[0].lineRenderer.items[0].lineItemRenderer.text); } catch (_) {}
+        }
+        var id = (needId || !name) ? chFindId(r, 0) : '';
+        return (name || id) ? { name: name, id: id } : null;
+    }
+    var CH_SKIP = { streamingData: 1, trackingParams: 1, frameworkUpdates: 1, responseContext: 1, thumbnail: 1, thumbnails: 1, loggingContext: 1, playerConfig: 1, storyboards: 1, captions: 1 };
+    function chWalk(node, d, list, needId) {
+        if (!node || typeof node !== 'object' || d > 20) return;
+        for (var k in node) {
+            var v = node[k];
+            if (!v || typeof v !== 'object' || CH_SKIP[k]) continue;
+            if (Array.isArray(v)) {
+                for (var i = v.length - 1; i >= 0; i--) {
+                    var c = chOfItem(v[i], needId);
+                    if (!c) chWalk(v[i], d + 1, list, needId);
+                    else if (chMatch(list, c)) v.splice(i, 1);
+                }
+            } else {
+                chWalk(v, d + 1, list, needId);
+            }
+        }
+    }
+    function chFilter(res) {
+        if (!res || typeof res !== 'object') return;
+        var vd = res.videoDetails || (res.playerResponse && res.playerResponse.videoDetails);
+        if (vd && vd.videoId) chByVideo[vd.videoId] = { name: vd.author || '', id: vd.channelId || '' };
+        if (res.header && res.header.c4TabbedHeaderRenderer) {
+            var c4 = res.header.c4TabbedHeaderRenderer;
+            if (c4.channelId || c4.title) {
+                chLastBrowseCh = { name: String(c4.title || ''), id: String(c4.channelId || ''), at: Date.now() };
+            }
+        }
+        var list = chBlocked();
+        if (list.length && (res.contents || res.continuationContents || res.onResponseReceivedActions || res.entries || res.items)) {
+            chWalk(res, 0, list, list.some(function (e) { return !!e.id; }));
+        }
+    }
+    function chBrowseIdFromHash() {
+        try {
+            var m = String(location.hash || '').match(/[?&/]c=(UC[A-Za-z0-9_-]{20,})/);
+            if (m && m[1]) return m[1];
+            m = String(location.hash || '').match(/channel\/(UC[A-Za-z0-9_-]{20,})/);
+            if (m && m[1]) return m[1];
+        } catch (_) {}
+        return '';
+    }
+    function chCurrent() {
+        var vid = videoIdFromHash();
+        if (vid) {
+            var known = chByVideo[vid];
+            var info = currentVideoInfo();
+            var name = (known && known.name) || (info.videoId === vid ? info.author : '');
+            var id = (known && known.id) || '';
+            if (name || id) return { name: name, id: id, vid: vid, fromBrowse: false };
+        }
+        var bid = chBrowseIdFromHash();
+        if (bid) {
+            var bName = (chLastBrowseCh && chLastBrowseCh.id === bid) ? chLastBrowseCh.name : '';
+            return { name: bName || bid, id: bid, vid: '', fromBrowse: true };
+        }
+        if (chLastBrowseCh && chLastBrowseCh.id && (Date.now() - chLastBrowseCh.at < 180000) && String(location.hash || '').indexOf('browse') !== -1) {
+            return { name: chLastBrowseCh.name || chLastBrowseCh.id, id: chLastBrowseCh.id, vid: '', fromBrowse: true };
+        }
+        return null;
+    }
+    function chSweepDom() {
+        try {
+            var list = chBlocked();
+            var nodes = document.querySelectorAll('ytlr-tile-renderer, ytlr-video-renderer, ytlr-guide-entry-renderer, ytlr-compact-video-renderer, ytlr-rich-item-renderer');
+            for (var ti = 0; ti < nodes.length && ti < 250; ti++) {
+                var tl = nodes[ti];
+                if (!list.length) {
+                    if (tl.getAttribute('data-ytmod-chblocked') === '1') {
+                        tl.classList.remove('ytmod-ch-hidden');
+                        tl.style.display = '';
+                        tl.removeAttribute('data-ytmod-chblocked');
+                    }
+                    continue;
+                }
+                var txt = chNorm(tl.textContent || '');
+                if (!txt) continue;
+                var hit = false;
+                for (var bi = 0; bi < list.length; bi++) {
+                    var nm = list[bi].name ? chNorm(list[bi].name) : '';
+                    var id = list[bi].id ? String(list[bi].id).toLowerCase() : '';
+                    if ((nm && nm.length >= 2 && txt.indexOf(nm) !== -1) || (id && txt.indexOf(id) !== -1)) {
+                        hit = true;
+                        break;
+                    }
+                }
+                if (hit) {
+                    if (tl.getAttribute('data-ytmod-chblocked') !== '1') {
+                        tl.classList.add('ytmod-ch-hidden');
+                        tl.style.display = 'none';
+                        tl.setAttribute('data-ytmod-chblocked', '1');
+                    }
+                } else if (tl.getAttribute('data-ytmod-chblocked') === '1') {
+                    tl.classList.remove('ytmod-ch-hidden');
+                    tl.style.display = '';
+                    tl.removeAttribute('data-ytmod-chblocked');
+                }
+            }
+        } catch (_) {}
+    }
+    function chGuard() {
+        chSweepDom();
+        var list = chBlocked();
+        if (!list.length) return;
+        var c = chCurrent();
+        if (!c || c.fromBrowse) { chLeftVid = ''; return; }
+        if (!chMatch(list, c)) return;
+        try { playerCallReset('pauseVideo'); } catch (_) {}
+        try {
+            var p = playerEl();
+            if (p && p.pauseVideo) p.pauseVideo();
+        } catch (_) {}
+        if (chLeftVid !== c.vid && !menuOpen()) {
+            chLeftVid = c.vid;
+            toast(chText('chBlockedNow'));
+            try { location.hash = '#/browse?c=FEwhat_to_watch'; } catch (_) {}
+        }
+    }
+    __ytmodEvery('chBlock', chGuard, 1000);
+
+    var PIN_KEY = 'ytmod_block_pin';
+    var PIN_WAIT_KEY = 'ytmod_block_pin_wait';
+    var chUnlocked = false; chPinFirst = '';
+    var chDigits = [0, 0, 0, 0];
+    var chPinFirst = '';
+    var chTries = 0;
+    var chChanging = false;
+    function chAskPin() {
+        chDigits = [0, 0, 0, 0];
+        chPinFirst = '';
+        chOpen('chpin');
+    }
+    function chSubmitPin() {
+        var pin = chDigits.join('');
+        var saved = chChanging ? '' : storageGet(PIN_KEY);
+        if (menuPage === 'chpinconfirm') {
+            if (pin !== chPinFirst) {
+                chPinFirst = '';
+                chDigits = [0, 0, 0, 0];
+                chOpen('chpin');
+                toast(chText('pinMismatch'));
+                return;
+            }
+            storageSet(PIN_KEY, pin);
+            chPinFirst = '';
+            chChanging = false;
+            chTries = 0;
+            chUnlocked = true;
+            toast(chText('pinSaved'));
+            menuPage = 'main';
+            menuIndex = 0;
+            menuScrollY = 0;
+            return;
+        }
+        if (saved) {
+            if (Date.now() < (parseInt(storageGet(PIN_WAIT_KEY), 10) || 0)) {
+                toast(chText('tooMany'));
+                return;
+            }
+            if (pin !== saved) {
+                if (++chTries >= 5) { chTries = 0; storageSet(PIN_WAIT_KEY, String(Date.now() + 300000)); }
+                chAskPin();
+                toast(chText('wrongPin'));
+                return;
+            }
+            chTries = 0;
+            chUnlocked = true;
+            menuPage = 'main';
+            menuIndex = 0;
+            menuScrollY = 0;
+        } else {
+            chPinFirst = pin;
+            chDigits = [0, 0, 0, 0];
+            chOpen('chpinconfirm');
+        }
+    }
+    function chPinRows() {
+        var rows = chDigits.map(function (n, i) {
+            return { kind: 'value', label: chText('digit') + (i + 1), value: String(n), change: function (dir) {
+                chDigits[i] = (chDigits[i] + (dir < 0 ? 9 : 1)) % 10;
+            } };
+        });
+        rows.push({
+            kind: 'action',
+            danger: true,
+            label: chText('confirmPin'),
+            sub: menuPage === 'chpinconfirm' ? chText('pinConfirmHint') : chText('pinHint'),
+            change: chSubmitPin
+        });
+        return rows;
+    }
+
+    function chOpen(page) { menuPage = page; menuFocus = 'content'; menuIndex = 0; menuScrollY = 0; }
+    function chTitle() {
+        if (menuPage === 'chpinconfirm') return chText('confirmNewPin');
+        if (menuPage === 'chpin') return storageGet(PIN_KEY) && !chChanging ? chText('enterPin') : chText('createPin');
+        if (menuPage === 'chpick') return chText('blockCh');
+        if (menuPage === 'chlist') return chText('blockedList');
+        return chText('unblock');
+    }
+    function chRows() {
+        if (menuPage === 'chpin' || menuPage === 'chpinconfirm') return chPinRows();
+        var list = chBlocked();
+        var rows = [];
+        function info(label, sub) { rows.push({ kind: 'info', label: label, sub: sub }); }
+        if (menuPage === 'chpick') {
+            var cur = chCurrent();
+            if (cur && !chMatch(list, cur)) {
+                rows.push({
+                    kind: 'action',
+                    danger: true,
+                    label: cur.name || cur.id,
+                    sub: cur.fromBrowse ? chText('curBrowseSub') : chText('curChSub'),
+                    change: function () { chAdd(cur); }
+                });
+            }
+            if (!rows.length) info(chText('noCh'), chText('noChSub'));
+        } else {
+            list.forEach(function (c, i) {
+                if (menuPage === 'chlist') info(c.name, c.id);
+                else rows.push({ kind: 'action', danger: true, label: c.name, sub: chText('okUnblock'), change: function () { chRemove(i); } });
+            });
+            if (menuPage === 'chunblock' && list.length > 1) {
+                rows.push({ kind: 'action', danger: true, label: chText('clearAll'), sub: chText('clearAllSub'), change: chClearAll });
+            }
+            if (!list.length) info(chText('empty'));
+        }
+        return rows;
+    }
+    function chHomeRows() {
+        function row(page, label) {
+            return { kind: 'submenu', value: '>', label: label, change: function () { chOpen(page); } };
+        }
+        if (!chUnlocked) {
+            return [{ kind: 'submenu', value: '>', label: storageGet(PIN_KEY) ? chText('enterPin') : chText('createPinRow'), change: chAskPin }];
+        }
+        return [
+            row('chpick', chText('blockCh')),
+            row('chlist', chText('blockedList') + ' (' + chBlocked().length + ')'),
+            row('chunblock', chText('unblock')),
+            { kind: 'submenu', value: '>', label: chText('changePin'), change: function () { chChanging = true; chAskPin(); } }
+        ];
+    }
+
     function menuTabs() {
         return [
             { id: 'block', icon: TAB_SVGS.block, label: t('tabBlock') },
@@ -5144,7 +5623,8 @@
             { id: 'system', icon: TAB_SVGS.system, label: t('tabSystem') },
             { id: 'recycle', icon: TAB_SVGS.recycle, label: t('tabRecycle') },
             { id: 'about', icon: TAB_SVGS.about, label: t('tabAbout') },
-            { id: 'bug', icon: TAB_SVGS.bug, label: t('tabBug') }
+            { id: 'bug', icon: TAB_SVGS.bug, label: t('tabBug') },
+            { id: 'chblock', icon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>', label: chText('tab') }
         ];
     }
     function activeCount() {
@@ -5307,6 +5787,8 @@
         return rows;
     }
     function currentRows() {
+        if (menuPage.indexOf('ch') === 0) return chRows();
+        if (menuPage === 'main' && menuTabs()[menuTab] && menuTabs()[menuTab].id === 'chblock') return chHomeRows();
         return menuPage === 'categories' ? categoryRows() : tabRows(menuTabs()[menuTab].id);
     }
 
@@ -5814,6 +6296,9 @@
             if (menuPage === 'categories') {
                 menuCrumbTxtEl.textContent = t('categories');
                 menuCrumbEl.style.display = 'flex';
+            } else if (menuPage.indexOf('ch') === 0) {
+                menuCrumbTxtEl.textContent = chTitle();
+                menuCrumbEl.style.display = 'flex';
             } else {
                 menuCrumbEl.style.display = 'none';
             }
@@ -5966,6 +6451,7 @@
         return !!(menuEl && menuEl.style.display !== 'none');
     }
     function openMenu() {
+        chUnlocked = false; chPinFirst = '';
         ensureMenu();
         applyVisualMods();
         if (menuCloseTimer) { clearTimeout(menuCloseTimer); menuCloseTimer = null; }
@@ -5988,6 +6474,8 @@
         }
     }
     function closeMenu() {
+        chChanging = false;
+        chUnlocked = false; chPinFirst = '';
         if (!menuEl) return;
         resetConfirmUntil = 0;
         if (menuCloseTimer) { clearTimeout(menuCloseTimer); menuCloseTimer = null; }
@@ -6048,6 +6536,15 @@
     }
     function menuBack() {
         resetConfirmUntil = 0;
+        if (menuPage.indexOf('ch') === 0) {
+            chChanging = false;
+            if (menuPage === 'chpinconfirm') { chPinFirst = ''; chDigits = [0, 0, 0, 0]; chOpen('chpin'); return; }
+            menuIndex = menuPage === 'chpick' ? 0 : (menuPage === 'chlist' ? 1 : 2);
+            menuPage = 'main';
+            menuScrollY = 0;
+            renderMenu();
+            return;
+        }
         if (menuPage === 'categories') {
             menuPage = 'main';
             menuIndex = 2;
@@ -6148,7 +6645,7 @@
             else if (code === KEY_UP) {
                 if (menuTab >= 3) menuMove(-3);
             } else if (code === KEY_DOWN) {
-                if (menuTab + 3 < menuTabs().length) menuMove(3); else if (menuTab < 6 && menuTabs().length > 6) menuMove(menuTabs().length - 1 - menuTab);
+                if (menuTab + 3 < menuTabs().length) menuMove(3); else if (menuTab < 9 && menuTabs().length > 9) menuMove(menuTabs().length - 1 - menuTab);
             } else if (code === KEY_ENTER) {
                 if (menuTabs()[menuTab] && menuTabs()[menuTab].id === 'bug') {
                     showBugReport();
@@ -6768,10 +7265,12 @@
             try { stripYouThere(res, 0); } catch (_) {}
             try { stripShortsAndAds(res, 0); } catch (_) {}
             if (adBlockEnabled() || hideShopEnabled()) { try { purgeAdKeys(res, 0); } catch (_) {} }
+            try { chFilter(res); } catch (_) {}
             return res;
         };
         parseWrap.__ytmodSettings = true;
         registerCleaner(function (res) {
+            try { chFilter(res); } catch (_) {}
             if (devInspectEnabled()) { try { devInspectScan(res, 'F', 0); } catch (_) {} }
             try { patchSettings(res); } catch (_) {}
             try { stripYouThere(res, 0); } catch (_) {}
