@@ -2,22 +2,33 @@
 
 All notable changes to this project are listed here in plain, easy-to-understand language.
 
-## [2.5.8] - 2027-01-01
+## [2.5.9] - 2027-01-01
 
-This release focuses on a feature many parents have been asking for: **blocking specific channels right from your TV without any hassle**, complete with remote-friendly PIN protection. Tested for a full day on a Samsung TV — smooth, stable, and lag-free.
+A lightweight quality-of-life update inspired by a GitHub feature request: **hide unnecessary tabs from the YouTube TV sidebar** right from one dedicated menu tab — without adding extra menu clutter or slowing down your TV.
 
 ### What's New
-- **New `Block Channel` tab (11th main menu tab)**: Hide unwanted channels locally on the TV, complete with a blocked list, one-by-one unblock, and **Clear all blocks**. Fully translated across all **8 menu languages**.
-- **Remote-friendly 4-digit PIN**: Uses native menu rows (*Left/Right* to change each digit, *OK* to continue), so it never fights your TV's D-pad navigation. Creating or changing a PIN now requires **confirming it a second time** to prevent typos.
-- **Wrong-PIN lockout**: Entering the wrong PIN 5 times in a row locks the menu for **5 minutes**. Closing or reopening the menu automatically locks it again.
-- **Block from either a channel page or a playing video**: Detects the active channel from both channel pages (`c4TabbedHeaderRenderer`) and currently playing videos.
-- **Auto-reload after blocking or unblocking**: Safely reloads YouTube via `postMessage` (or returns to Home) so changes take effect right away.
+- **Renamed `Shorts` tab → `Sidebar Tabs` (`Tab Sidebar`)**: Keeps the main menu tidy at **11 tabs** while grouping all YouTube sidebar visibility controls in one place (available across all **8 languages**).
+- **Per-tab sidebar toggles**: Choose whether to show or hide **Music**, **Movies**, **Gaming**, **Live**, **News**, **Sports**, and **Podcasts** (all shown by default so nothing disappears unexpectedly).
+- **Core navigation stays protected**: **Search**, **Home**, **Library**, **Subscriptions**, and **Settings** are never hidden.
 
-### Fixed & Improved
-- **Blocked channels actually disappear from Home & History**: Combines lightweight JSON filtering (`CH_SKIP` + cached `localStorage` reads to keep CPU usage low) with a fast CSS sweep (`.ytmod-ch-hidden` / `chSweepDom()`), and brings them back immediately once unblocked.
-- **Safer handling when a blocked video plays**: Stops playback and returns to Home directly instead of firing `Escape`, which could trigger the app exit prompt on some Tizen TVs.
-- **Full-day tested**: Verified over a full day of real use on a Samsung TV with stable performance and no lag.
+### How It Stays Fast & Accurate
+- **JSON-level filtering by `browseId` & `iconType`**: Reuses the existing sidebar traversal inside `stripShortsAndAds()` with cached `localStorage` reads, so it stays lightweight and works reliably regardless of your TV's language.
 
+## [2.5.8] - 2027-01-01
+
+Rilis ini fokus pada satu hal yang banyak diminta orang tua: **memblokir channel tertentu langsung dari TV tanpa ribet**, lengkap dengan perlindungan PIN yang ramah remot dan sudah dites seharian penuh di TV Samsung — aman, lancar, tanpa lag.
+
+### Yang Baru
+- **Tab baru `Blokir Channel` (tab ke-11 di menu utama)**: Kini bisa menyembunyikan channel tertentu secara lokal di TV lengkap dengan daftar blokir, opsi buka blokir satu per satu, dan **Hapus semua blokir**. Tersedia penuh dalam **8 bahasa** mengikuti bahasa menu.
+- **PIN 4 digit anti-macet di remot**: Input angka memakai baris menu bawaan (*Kiri/Kanan* untuk ganti digit, *OK* untuk lanjut) sehingga tidak bentrok dengan tombol navigasi TV. Saat pertama kali membuat atau mengganti PIN, pengguna diminta **konfirmasi ulang PIN** agar tidak salah ketik.
+- **Pengaman salah PIN**: Jika salah memasukkan PIN 5 kali berturut-turut, menu otomatis terkunci sementara selama **5 menit**. Begitu menu ditutup atau dibuka ulang, status PIN kembali terkunci.
+- **Bisa blokir dari halaman channel maupun video**: Mendeteksi channel baik dari halaman channel (`c4TabbedHeaderRenderer`) maupun video yang sedang diputar.
+- **Auto-reload setelah blokir/buka blokir**: YouTube langsung memuat ulang dengan aman lewat `postMessage` (atau kembali ke Beranda) agar perubahan langsung terasa.
+
+### Diperbaiki & Dioptimalkan
+- **Channel terblokir benar-benar hilang di Beranda & History**: Menggabungkan filter JSON cepat (`CH_SKIP` + cache teks `localStorage` supaya hemat CPU) dengan sapuan CSS ringan (`.ytmod-ch-hidden` / `chSweepDom()`), lalu otomatis muncul lagi saat blokir dibuka.
+- **Lebih aman saat video terblokir diputar**: Video langsung dihentikan dan dialihkan ke Beranda tanpa memicu tombol `Escape` yang kadang memunculkan dialog keluar aplikasi di beberapa TV Tizen.
+- **Teruji pemakaian harian**: Sudah dites 1 hari penuh di TV Samsung dengan hasil stabil dan tanpa lag.
 
 ## [2.5.7] - 2026-12-30
 

@@ -15,21 +15,21 @@ Made by [arifstia](https://github.com/arifstia) · CC BY-NC 4.0 © 2026–2027
 
 [English](README.md) | [Bahasa Indonesia](README.id.md)
 
-![YouTube Mod settings menu over YouTube TV — phone-frame floating panel with modern SVG icons and Dynamic Island credit by: ar_sep v2.5.8](settings-menu.png)
+![YouTube Mod settings menu over YouTube TV — phone-frame floating panel with modern SVG icons and Dynamic Island credit by: ar_sep v2.5.9](settings-menu.png)
 
 </div>
 
 ## What's Inside
 
-- **PIN-protected Block Channel (new in v2.5.8)** — Block specific channels right from a channel page or playing video, keep them hidden across Home and History, and manage everything with a remote-friendly 4-digit PIN (tested for a full day on Samsung TV with zero lag).
+- **PIN-protected Block Channel (new in v2.5.9)** — Block specific channels right from a channel page or playing video, keep them hidden across Home and History, and manage everything with a remote-friendly 4-digit PIN (tested for a full day on Samsung TV with zero lag).
 - **No ads (including QR shopping panels)** — Blocks video ads, ad trackers, and the purple shopping/product QR side panels on both regular videos and Shorts.
 - **Automatic sponsor skipping (SponsorBlock)** — Automatically skips sponsored segments, intros, outros, and self-promotion using community data from [SponsorBlock](https://sponsor.ajay.app/). Press **Green** on your remote to turn it on or off anytime.
 - **Full Audio DSP (Soundbar-style)** — Built-in **5-band Equalizer** (`60` / `250` / `1k` / `4k` / `12k Hz`), soundbar presets (`Off` / `Music` / `Movie` / `Dialog` / `Night` / `Custom`), **Bass Boost** (`0` / `+3` / `+6` / `+9 dB`), **Cinema Dialog Mode**, and a **Real-Time Compressor** (`Off` / `Soft` / `Night`).
 - **Built-in Karaoke mode** — Displays synced lyrics (via [LRCLIB](https://lrclib.net)), adjustable lyric timing and size, smoother **10-step vocal cut** (`10%`–`100%`), and optional microphone monitoring.
 - **Audio Only mode (black screen)** — Press **0** on your remote to turn the screen black while music keeps playing — great for listening at night or saving power.
-- **Phone-frame menu with 5 themes** — Compact floating menu with modern SVG icons, a Dynamic Island pill (`by: ar_sep v2.5.8`), 5 selectable themes (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), and readable transparency modes (**Glass**, **Solid**, **Opaque**).
+- **Phone-frame menu with 5 themes** — Compact floating menu with modern SVG icons, a Dynamic Island pill (`by: ar_sep v2.5.9`), 5 selectable themes (**Midnight**, **Ocean**, **Purple**, **Crimson**, **Emerald**), and readable transparency modes (**Glass**, **Solid**, **Opaque**).
 - **Fast remote controls** — Use **CH+ / CH-** or **Red** to jump forward/backward (`10s` / `30s` / `60s`) without pressing arrow keys repeatedly.
-- **Lightweight & Tizen < 7 auto-detect** — Pure ES5 JavaScript (~`78.8 KB` minified `.wgt`). Automatically turns on **Light Mode** on first install for Tizen 6 and older TVs, and defaults to **English**.
+- **Lightweight & Tizen < 7 auto-detect** — Pure ES5 JavaScript (~`81.7 KB` minified `.wgt`). Automatically turns on **Light Mode** on first install for Tizen 6 and older TVs, and defaults to **English**.
 - **8 languages included** — Full menus in **English** (default), **Indonesia**, **Melayu**, **Español**, **日本語**, **العربية** (automatic right-to-left layout), **Tiếng Việt**, and **ภาษาไทย**.
 
 ## Remote Control Shortcuts
@@ -52,10 +52,10 @@ Made by [arifstia](https://github.com/arifstia) · CC BY-NC 4.0 © 2026–2027
 - **Karaoke** — Karaoke toggle, reload lyrics, timing sync, lyric size, plain-text auto-scroll speed, vocal cut mode & 10-step strength (`10%`–`100%`), microphone volume & echo.
 - **Appearance** — On-screen clock, night screen dimmer, Cinema mode, mini progress bar, thumbnail quality, language (8 languages), **5 menu themes**, menu transparency (`Glass` / `Solid` / `Opaque`), font size, accent color, and fade effects.
 - **Audio DSP** — Soundbar preset (`Off` / `Music` / `Movie` / `Dialog` / `Night` / `Custom`), Cinema Dialog mode, Bass Boost (`0`–`+9 dB`), Real-Time Compressor (`Off` / `Soft` / `Night`), 5-band Equalizer (`-9` to `+9 dB`), and Reset DSP.
-- **Shorts** — Show or hide Shorts (keeps video quality sharp even when Shorts are hidden) and view localized Shorts diagnostics.
+- **Sidebar Tabs** — Show or hide **Shorts**, **Music**, **Movies**, **Gaming**, **Live**, **News**, **Sports**, and **Podcasts** from the TV sidebar (core tabs stay protected) plus localized Shorts diagnostics.
 - **System** — Check for updates, performance mode (`Eco` / `Fast`), TV identity (`Cobalt` / `Samsung Cobalt 25` / `Cobalt 27 (Exp)` / `Native Tizen`), memory cleaner, Buy Me a Coffee QR, and Reset all settings.
 - **Recycle Bin** — Diagnostic log viewer, clear diagnostic log, and clean memory now.
-- **About** — Version info (`v2.5.8`), Check for Updates, active TV Identity, YouTube Client info, and Buy Me a Coffee QR.
+- **About** — Version info (`v2.5.9`), Check for Updates, active TV Identity, YouTube Client info, and Buy Me a Coffee QR.
 - **Bug Report & Ideas** — Opens a direct 3-button QR modal (`QR GitHub`, `Telegram @Bian_Sep`, `Close`) pre-filled with mod version, YouTube client, TV Identity, and Tizen version.
 - **Block Channel** — Hide unwanted channels locally on the TV (Home & History) with remote-friendly 4-digit PIN protection, mandatory confirm step on setup, 5-minute lockout after 5 wrong tries, one-by-one unblock, clear all, and safe auto-reload.
 

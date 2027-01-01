@@ -2219,7 +2219,7 @@
             tabPlay: 'Pemutaran',
             tabKaraoke: 'Karaoke',
             tabLook: 'Tampilan',
-            tabShorts: 'Shorts',
+            tabShorts: 'Tab Sidebar',
             tabSystem: 'Sistem',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
@@ -2457,7 +2457,7 @@
             tabPlay: 'Playback',
             tabKaraoke: 'Karaoke',
             tabLook: 'Appearance',
-            tabShorts: 'Shorts',
+            tabShorts: 'Sidebar Tabs',
             tabSystem: 'System',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
@@ -2695,7 +2695,7 @@
             tabPlay: 'Main',
             tabKaraoke: 'Karaoke',
             tabLook: 'Paparan',
-            tabShorts: 'Shorts',
+            tabShorts: 'Tab Bar Sisi',
             tabSystem: 'Sistem',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
@@ -2933,7 +2933,7 @@
             tabPlay: 'Reproducción',
             tabKaraoke: 'Karaoke',
             tabLook: 'Aspecto',
-            tabShorts: 'Shorts',
+            tabShorts: 'Pestañas',
             tabSystem: 'Sistema',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
@@ -3171,7 +3171,7 @@
             tabPlay: '再生',
             tabKaraoke: 'カラオケ',
             tabLook: '表示',
-            tabShorts: 'Shorts',
+            tabShorts: 'サイドバー',
             tabSystem: 'システム',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
@@ -3409,7 +3409,7 @@
             tabPlay: 'التشغيل',
             tabKaraoke: 'كاريوكي',
             tabLook: 'المظهر',
-            tabShorts: 'Shorts',
+            tabShorts: 'الشريط الجانبي',
             tabSystem: 'النظام',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
@@ -3647,7 +3647,7 @@
             tabPlay: 'Phát',
             tabKaraoke: 'Karaoke',
             tabLook: 'Hiển thị',
-            tabShorts: 'Shorts',
+            tabShorts: 'Thanh bên',
             tabSystem: 'Hệ thống',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
@@ -3885,7 +3885,7 @@
             tabPlay: 'เล่น',
             tabKaraoke: 'คาราโอเกะ',
             tabLook: 'หน้าตา',
-            tabShorts: 'Shorts',
+            tabShorts: 'แท็บด้านข้าง',
             tabSystem: 'ระบบ',
             tabRecycle: 'Recycle Bin',
             tabAudio: 'Audio DSP',
@@ -4589,7 +4589,7 @@
 
     /* ---------- v2.5.1 mod helpers ---------- */
 
-    var APP_VERSION = '2.5.8';
+    var APP_VERSION = '2.5.9';
     setTimeout(function () { syncLoaderPref('setUaMode', uaMode()); syncLoaderPref('setLang', lang()); }, 1500);
     var AUDIO_ONLY_KEY = 'ytmod_audio_only';
     var MINI_PROG_KEY = 'ytmod_mini_progress';
@@ -5612,6 +5612,98 @@
         ];
     }
 
+    /* ---------- tab sidebar (v2.5.9: sembunyikan tab samping YouTube TV per bagian) ---------- */
+    var SB_HIDDEN_KEY = 'ytmod_sb_hidden';
+    var __ytmodSbRaw = null;
+    var __ytmodSbMap = {};
+    var SB_TABS = [
+        { key: 'music',    ids: ['FEmusic', 'FEmusic_home', 'FEtopics_music'], icons: ['MUSIC', 'MUSIC_FILLED', 'YOUTUBE_MUSIC'] },
+        { key: 'movies',   ids: ['FEstorefront', 'FEmovies', 'FEentertainment', 'FEtopics_movies'], icons: ['MOVIES', 'MOVIES_FILLED', 'FILM', 'CLAPPERBOARD'] },
+        { key: 'gaming',   ids: ['FEgaming', 'FEtopics_gaming', 'UCOpNcN46UbXVtpKMrmU4Abg'], icons: ['GAMING', 'GAMING_FILLED', 'GAMEPAD'] },
+        { key: 'live',     ids: ['FElive', 'FEtopics_live', 'UC4R8DWoMoI7CAwX8_LjQHig'], icons: ['LIVE', 'LIVE_FILLED', 'BROADCAST'] },
+        { key: 'news',     ids: ['FEnews', 'FEtopics_news', 'UCYfdidRxbB8Qhf0Nx7ioOYw'], icons: ['NEWS', 'NEWS_FILLED', 'NEWSPAPER'] },
+        { key: 'sports',   ids: ['FEsports', 'FEtopics_sports', 'UCEgdi0XIXXZ-qJOFPf4JSKw'], icons: ['SPORTS', 'SPORTS_FILLED', 'TROPHY'] },
+        { key: 'podcasts', ids: ['FEpodcasts', 'FEtopics_podcasts'], icons: ['PODCASTS', 'PODCASTS_FILLED', 'PODCAST'] }
+    ];
+    var SB_PROTECTED_IDS = {
+        FEwhat_to_watch: 1, FEsubscriptions: 1, FElibrary: 1,
+        FEhistory: 1, FEsettings: 1, FEaccount: 1, FEsearch: 1
+    };
+    var SB_I18N = {
+        id: { music: 'Musik', movies: 'Film & TV', gaming: 'Game', live: 'Live', news: 'Berita', sports: 'Olahraga', podcasts: 'Podcast', sub: 'Tampilkan atau sembunyikan di sidebar TV', reload: 'Muat ulang YouTube untuk menerapkan perubahan sidebar', status: 'Status Shorts', shown: 'Tampil', hidden: 'Disembunyikan', langReg: 'Bahasa / Wilayah', pageHash: 'Alamat halaman', lastLog: 'Log terakhir' },
+        en: { music: 'Music', movies: 'Movies', gaming: 'Gaming', live: 'Live', news: 'News', sports: 'Sports', podcasts: 'Podcasts', sub: 'Show or hide in TV sidebar', reload: 'Reload YouTube to apply sidebar changes', status: 'Shorts Status', shown: 'Shown', hidden: 'Hidden', langReg: 'Language / Region', pageHash: 'Page hash', lastLog: 'Last log' },
+        ms: { music: 'Muzik', movies: 'Filem', gaming: 'Permainan', live: 'Langsung', news: 'Berita', sports: 'Sukan', podcasts: 'Podcast', sub: 'Papar atau sembunyikan di bar sisi TV', reload: 'Muat semula YouTube untuk terapkan perubahan bar sisi', status: 'Status Shorts', shown: 'Dipapar', hidden: 'Disembunyikan', langReg: 'Bahasa / Wilayah', pageHash: 'Alamat halaman', lastLog: 'Log terakhir' },
+        es: { music: 'Música', movies: 'Películas', gaming: 'Videojuegos', live: 'En vivo', news: 'Noticias', sports: 'Deportes', podcasts: 'Pódcasts', sub: 'Mostrar u ocultar en la barra lateral', reload: 'Recarga YouTube para aplicar los cambios', status: 'Estado de Shorts', shown: 'Visible', hidden: 'Oculto', langReg: 'Idioma / Región', pageHash: 'URL', lastLog: 'Último registro' },
+        ja: { music: '音楽', movies: '映画', gaming: 'ゲーム', live: 'ライブ', news: 'ニュース', sports: 'スポーツ', podcasts: 'ポッドキャスト', sub: 'サイドバーに表示 / 非表示', reload: '反映するにはYouTubeを再読み込みしてください', status: 'Shorts状態', shown: '表示', hidden: '非表示', langReg: '言語 / 地域', pageHash: 'ページハッシュ', lastLog: '最新ログ' },
+        ar: { music: 'الموسيقى', movies: 'الأفلام', gaming: 'الألعاب', live: 'بث مباشر', news: 'الأخبار', sports: 'الرياضة', podcasts: 'البودكاست', sub: 'إظهار أو إخفاء في الشريط الجانبي', reload: 'أعد تحميل YouTube لتطبيق التغييرات', status: 'حالة Shorts', shown: 'ظاهر', hidden: 'مخفي', langReg: 'اللغة / المنطقة', pageHash: 'الصفحة', lastLog: 'آخر سجل' },
+        vi: { music: 'Âm nhạc', movies: 'Phim', gaming: 'Trò chơi', live: 'Trực tiếp', news: 'Tin tức', sports: 'Thể thao', podcasts: 'Podcast', sub: 'Hiện hoặc ẩn trên thanh bên TV', reload: 'Tải lại YouTube để áp dụng thay đổi', status: 'Trạng thái Shorts', shown: 'Hiện', hidden: 'Ẩn', langReg: 'Ngôn ngữ / Vùng', pageHash: 'Trang', lastLog: 'Nhật ký cuối' },
+        th: { music: 'เพลง', movies: 'ภาพยนตร์', gaming: 'เกม', live: 'สด', news: 'ข่าว', sports: 'กีฬา', podcasts: 'พอดแคสต์', sub: 'แสดงหรือซ่อนในแถบด้านข้าง TV', reload: 'โหลด YouTube ใหม่เพื่อใช้การเปลี่ยนแปลง', status: 'สถานะ Shorts', shown: 'แสดง', hidden: 'ซ่อน', langReg: 'ภาษา / ภูมิภาค', pageHash: 'หน้า', lastLog: 'บันทึกล่าสุด' }
+    };
+    function sbText(key) {
+        var pack = SB_I18N[lang()] || SB_I18N.en;
+        return pack[key] || SB_I18N.en[key] || key;
+    }
+    function sbHiddenMap() {
+        var raw = storageGet(SB_HIDDEN_KEY) || '{}';
+        if (raw !== __ytmodSbRaw) {
+            __ytmodSbRaw = raw;
+            try {
+                var obj = JSON.parse(raw);
+                __ytmodSbMap = (obj && typeof obj === 'object') ? obj : {};
+            } catch (_) {
+                __ytmodSbMap = {};
+            }
+        }
+        return __ytmodSbMap;
+    }
+    function sbTabShown(key) {
+        return !sbHiddenMap()[key];
+    }
+    function setSbTabShown(key, show) {
+        var map = {};
+        var cur = sbHiddenMap();
+        for (var k in cur) if (cur[k]) map[k] = 1;
+        if (show) delete map[key];
+        else map[key] = 1;
+        storageSet(SB_HIDDEN_KEY, JSON.stringify(map));
+        __ytmodSbRaw = null;
+        toast(sbText('reload'));
+    }
+    function hasAnyHiddenSidebarTab() {
+        var m = sbHiddenMap();
+        for (var k in m) if (m[k]) return true;
+        return false;
+    }
+    function isHiddenSidebarEntry(it) {
+        if (!it || typeof it !== 'object') return false;
+        var entry = it.guideEntryRenderer || it.pivotBarItemRenderer;
+        if (!entry || typeof entry !== 'object') return false;
+        var nav = entry.navigationEndpoint || it.navigationEndpoint;
+        var bid = '';
+        if (nav && nav.browseEndpoint && nav.browseEndpoint.browseId) {
+            bid = String(nav.browseEndpoint.browseId);
+        }
+        if (bid && SB_PROTECTED_IDS[bid]) return false;
+        var icon = '';
+        if (entry.icon && entry.icon.iconType) icon = String(entry.icon.iconType).toUpperCase();
+        var map = sbHiddenMap();
+        for (var ti = 0; ti < SB_TABS.length; ti++) {
+            var spec = SB_TABS[ti];
+            if (!map[spec.key]) continue;
+            if (bid) {
+                for (var bi = 0; bi < spec.ids.length; bi++) {
+                    if (bid === spec.ids[bi]) return true;
+                }
+            }
+            if (icon) {
+                for (var ii = 0; ii < spec.icons.length; ii++) {
+                    if (icon === spec.icons[ii]) return true;
+                }
+            }
+        }
+        return false;
+    }
+
     function menuTabs() {
         return [
             { id: 'block', icon: TAB_SVGS.block, label: t('tabBlock') },
@@ -5702,11 +5794,20 @@
         } else if (id === 'shorts') {
             var sd = shortsDiagInfo();
             rows.push({ label: t('shortsShow'), sub: t('shortsShowSub'), on: shortsEnabled(), kind: 'toggle', change: function () { setShortsEnabled(!shortsEnabled()); } });
+            SB_TABS.forEach(function (spec) {
+                rows.push({
+                    label: sbText(spec.key),
+                    sub: sbText('sub'),
+                    on: sbTabShown(spec.key),
+                    kind: 'toggle',
+                    change: function () { setSbTabShown(spec.key, !sbTabShown(spec.key)); }
+                });
+            });
             rows.push({ label: t('shortsDiag'), sub: (sd.clientName || '-') + ' ' + (sd.clientVersion || ''), value: sd.isShorts ? 'SHORTS' : (sd.isWatch ? 'WATCH' : 'BROWSE'), kind: 'info' });
-            rows.push({ label: lang() === 'id' ? 'Status Shorts' : 'Shorts Status', value: shortsEnabled() ? (lang() === 'id' ? 'Tampil' : 'Shown') : (lang() === 'id' ? 'Disembunyikan' : 'Hidden'), kind: 'info' });
-            rows.push({ label: lang() === 'id' ? 'Bahasa / Wilayah' : 'Language / Region', value: sd.hl + ' / ' + sd.gl, kind: 'info' });
-            rows.push({ label: lang() === 'id' ? 'Alamat halaman' : 'Page hash', sub: sd.hash || '-', kind: 'info' });
-            rows.push({ label: lang() === 'id' ? 'Log terakhir' : 'Last log', sub: __ytmodLogs.length ? __ytmodLogs[__ytmodLogs.length - 1] : '-', kind: 'info' });
+            rows.push({ label: sbText('status'), value: shortsEnabled() ? sbText('shown') : sbText('hidden'), kind: 'info' });
+            rows.push({ label: sbText('langReg'), value: sd.hl + ' / ' + sd.gl, kind: 'info' });
+            rows.push({ label: sbText('pageHash'), sub: sd.hash || '-', kind: 'info' });
+            rows.push({ label: sbText('lastLog'), sub: __ytmodLogs.length ? __ytmodLogs[__ytmodLogs.length - 1] : '-', kind: 'info' });
         } else if (id === 'system') {
             rows.push({ label: t('perfMode'), sub: t('perfModeSub'), value: perfModeLabel(), kind: 'value', change: cyclePerfMode });
             rows.push({ label: t('liteAnim'), sub: t('liteAnimSub'), on: liteAnimEnabled(), kind: 'toggle', change: function () { setLiteAnimEnabled(!liteAnimEnabled()); } });
@@ -5913,6 +6014,18 @@
         var body = document.createElement('div');
         body.style.cssText = 'overflow-y:auto;max-height:60vh;font-size:13px;line-height:1.5;color:#e2e8f0;padding-right:6px;';
         var entries = isId ? [
+            ['v2.5.9', [
+                'Tab Shorts diubah menjadi Tab Sidebar (11 tab, 8 bahasa).',
+                'Sakelar tampil/sembunyi untuk Musik, Film & TV, Game, Live, Berita, Olahraga, dan Podcast (default tampil).',
+                'Tab inti (Search, Home, Library, Subscriptions, Settings) tetap aman.',
+                'Filter ringan di layer JSON berdasarkan browseId & iconType tanpa membebani TV.'
+            ]],
+            ['v2.5.8', [
+                'Tab baru Blokir Channel ber-PIN 4 digit ramah remot (konfirmasi ulang PIN baru & jeda 5 menit setelah 5x salah).',
+                'Dukung blokir dari halaman channel maupun video yang sedang diputar + auto-reload aman.',
+                'Channel terblokir disembunyikan dari Beranda & History (filter JSON CH_SKIP + sapuan CSS ringan).',
+                'Sudah dites 1 hari penuh di TV Samsung — stabil & tanpa lag.'
+            ]],
             ['v2.5.7', [
                 'Preset eksperimen Identitas TV baru: Cobalt 27 (Exp) (Cobalt/27.lts.30.1041523-gold, Starboard/18).',
                 'Terjemahan uaCobalt27 lengkap di 8 bahasa.'
@@ -5930,6 +6043,18 @@
                 'Tab Bug Report & Saran dengan QR GitHub & Telegram @Bian_Sep.'
             ]]
         ] : [
+            ['v2.5.9', [
+                'Renamed Shorts tab to Sidebar Tabs (11 tabs, 8 languages).',
+                'Show/hide toggles for Music, Movies, Gaming, Live, News, Sports, and Podcasts (shown by default).',
+                'Core tabs (Search, Home, Library, Subscriptions, Settings) stay protected.',
+                'Lightweight JSON filtering by browseId & iconType with minimal TV impact.'
+            ]],
+            ['v2.5.8', [
+                'New Block Channel tab with remote-friendly 4-digit PIN (confirm step on setup & 5-min lockout after 5 wrong tries).',
+                'Block from either a channel page or playing video with safe auto-reload.',
+                'Blocked channels hidden from Home & History (CH_SKIP JSON filter + fast CSS sweep).',
+                'Tested for a full day on Samsung TV — stable and lag-free.'
+            ]],
             ['v2.5.7', [
                 'New experimental TV Identity preset: Cobalt 27 (Exp) (Cobalt/27.lts.30.1041523-gold, Starboard/18).',
                 'Complete uaCobalt27 translations across all 8 languages.'
@@ -6538,7 +6663,7 @@
         resetConfirmUntil = 0;
         if (menuPage.indexOf('ch') === 0) {
             chChanging = false;
-            if (menuPage === 'chpinconfirm') { chPinFirst = ''; chDigits = [0, 0, 0, 0]; chOpen('chpin'); return; }
+            if (menuPage === 'chpinconfirm') { chPinFirst = ''; chDigits = [0, 0, 0, 0]; chOpen('chpin'); renderMenu(); return; }
             menuIndex = menuPage === 'chpick' ? 0 : (menuPage === 'chlist' ? 1 : 2);
             menuPage = 'main';
             menuScrollY = 0;
@@ -7127,7 +7252,8 @@
             var hideShop = hideShopEnabled();
             var hideSuper = hideSuperEnabled();
             var hideComments = hideCommentsEnabled();
-            if (!blockAds && !hideShorts && !hideShop && !hideSuper && !hideComments) return;
+            var hideSb = hasAnyHiddenSidebarTab();
+            if (!blockAds && !hideShorts && !hideShop && !hideSuper && !hideComments && !hideSb) return;
             if (blockAds) {
                 /* 2026 ad shapes: besides the four classic keys, YouTube now
                  * sends ad config in playerAdParams/dynamicAdSlots, sometimes
@@ -7180,6 +7306,7 @@
                         if (hideShop && isShoppingObject(it)) return false;
                         if (hideSuper && isSuperThanksObject(it)) return false;
                         if (hideComments && isCommentObject(it)) return false;
+                        if (hideSb && isHiddenSidebarEntry(it)) return false;
                         return true;
                     });
                     if (depth < 10) {
